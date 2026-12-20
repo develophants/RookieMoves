@@ -52,5 +52,8 @@
 		"chessground": "^9.2.1",
 		"stockfish": "^19.0.2"
 	},
+	"overrides": {
+		"tar": "^8.0.2"
+	},
 	"license": "GPL-3.0-or-later"
 }
