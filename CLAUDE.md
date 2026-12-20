@@ -12,7 +12,7 @@ Run all four before saying work is done. CI runs the same ones, plus a productio
 | ------------------ | -------------------------------------------------------------- |
 | `npm run check`    | Type check                                                     |
 | `npm run lint`     | Prettier and ESLint. `npx prettier --write .` fixes formatting |
-| `npx vitest --run` | Unit tests, including validation of every lesson file          |
+| `npx vitest --run` | Unit tests, lesson validation and a spelling check             |
 | `npm run test:e2e` | Browser tests (Playwright), against the dev server             |
 
 On Windows:
@@ -34,7 +34,7 @@ The reasons are in [docs/plan.md](docs/plan.md).
 
 ## Writing
 
-- American English everywhere: app copy, lessons, docs and commit messages.
+- American English everywhere: app copy, lessons, docs and commit messages. `src/lib/lessons/spelling.spec.ts` fails on common British spellings in the lessons, the app and the docs. When one gets past it, add it to the list there.
 - No personal details in the repository. Write "the project owner" and "the first testers".
 
 ## Code

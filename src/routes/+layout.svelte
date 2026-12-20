@@ -28,7 +28,15 @@
 		{@render children()}
 	</div>
 
-	<footer class="mx-auto w-full max-w-[1360px] px-4 py-6 text-sm text-ink-mute sm:px-8">
-		Free and open source. Your progress is saved in this browser only.
+	<footer
+		class="mx-auto flex w-full max-w-[1360px] flex-wrap justify-between gap-x-6 gap-y-2 px-4 py-6 text-sm text-ink-mute sm:px-8"
+	>
+		<p>Free and open source. Your progress is saved in this browser only.</p>
+		<a
+			href="https://github.com/develophants/RookieMoves"
+			class="font-medium underline underline-offset-2 hover:text-ink"
+		>
+			Source code on GitHub
+		</a>
 	</footer>
 </div>
