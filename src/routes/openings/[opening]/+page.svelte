@@ -195,12 +195,12 @@
 			<p class="text-[15px] font-bold text-ink">Reading the map</p>
 			<p class="flex items-center gap-2">
 				<span class="rounded-md bg-pine-wash px-2 py-0.5 text-[13px] font-semibold text-pine-deep">
-					2. Nf3
+					{opening.side === 'white' ? '2. Nf3' : 'Nc6'}
 				</span>your move
 			</p>
 			<p class="flex items-center gap-2">
 				<span class="rounded-md bg-[#eef1ee] px-2 py-0.5 text-[13px] font-semibold">
-					Nc6
+					{opening.side === 'white' ? 'Nc6' : '2. Nf3'}
 				</span>opponent’s move
 			</p>
 			<p class="leading-normal">

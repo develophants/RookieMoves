@@ -4,7 +4,14 @@
 	import Board from '#lib/board/Board.svelte';
 	import { legalMoves, type Shape } from '#lib/board/moves.ts';
 	import { tapChecks } from '#lib/lessons/checks.ts';
-	import { pliesOf, type Arrow, type Line, type Mark, type Opening } from '#lib/lessons/index.ts';
+	import {
+		pendingChip,
+		pliesOf,
+		type Arrow,
+		type Line,
+		type Mark,
+		type Opening
+	} from '#lib/lessons/index.ts';
 	import {
 		askEngine,
 		classify,
@@ -229,7 +236,7 @@
 						: { text: '···', style: 'hidden' };
 				}
 				return stage === 'find' || stage === 'show'
-					? { text: `${shownNumber}. ?`, style: 'pending' }
+					? { text: pendingChip(p), style: 'pending' }
 					: { text: p.chip, style: 'current' };
 			}
 			if (phase.kind === 'done' || p.index < at) return { text: p.chip, style: 'done' };
@@ -237,7 +244,7 @@
 			if (phase.kind === 'correct') return { text: p.chip, style: 'good' };
 			if (phase.kind === 'mistake') return { text: phase.move.label, style: 'bad' };
 			if (phase.kind === 'alt') return { text: phase.move.label, style: 'alt' };
-			return { text: `${moveNumber}. ?`, style: 'pending' };
+			return { text: pendingChip(p), style: 'pending' };
 		})
 	);
 
