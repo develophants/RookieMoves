@@ -11,7 +11,8 @@ Status: approved by the project owner on 2026-12-19, with one change (nothing is
 - Round four is built into the prototype where it does not need sign-in or the review session: the quiz card and its states on the overview, the quiz and prep pages, the board states of both, the Quizzes section and quiz lines on Home, and the level picker and line-complete wording in the lesson. Round five is built the same way. What is left of both is listed under milestone 3.
 - Four more lines were added after round five, which makes eleven: the Two Knights defended well (5…Na5), the copycat (2…Nf6), Black defending with 2…d6, and an early queen (2…Qf6). They are model-drafted and checked with the engine, and the testers have not seen them. A quiz still asks six lines, so it now leaves five out each time.
 - The checks run on GitHub for every pull request: type check, lint, unit tests, a production build, the browser tests, a secret scan and a scan of the workflow files.
-- The domain is rookiemoves.app.
+- The prototype is hosted on Vercel at [rookie-moves.vercel.app](https://rookie-moves.vercel.app), built from `main`. The browser tests pass against it.
+- The domain is rookiemoves.app. It is not pointed at the site yet.
 - Not built: sign-in, the database, review sessions, the lesson authoring scripts, and every screen other than home, opening overview, lesson and quiz.
 
 ## What the prototype taught us
@@ -136,12 +137,12 @@ Added from round five of the design:
 ### 2. Repository, checks and preview deploys
 
 - A GitHub repository, with the checks running on every pull request: type check, lint, unit tests including lesson validation, a production build, and the browser tests. **Done:** the repository is public, `main` changes only through a pull request with the checks green, and [the workflow](../.github/workflows/ci.yml) also scans every commit for secrets and scans itself for unsafe patterns. The browser tests still run against the dev server.
-- A Vercel project with preview deploys, and rookiemoves.app pointed at it. The `.app` domain only works over HTTPS, which Vercel provides.
+- A Vercel project with preview deploys, and rookiemoves.app pointed at it. The `.app` domain only works over HTTPS, which Vercel provides. **Done:** the project, which deploys `main` to production and gives each pull request a preview. The domain is still to do.
 - A spelling check in lesson validation that fails on common British spellings.
 
 **Done when** a push produces a preview link and a green check run.
 
-**Needs from the owner:** the Vercel project and the DNS records.
+**Needs from the owner:** the DNS records for rookiemoves.app.
 
 ### 3. The designed app
 
