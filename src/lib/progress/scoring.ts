@@ -7,8 +7,11 @@
  *   and 0 after a mistake, the second hint, or a revealed answer.
  * - A run's score is its accuracy times the level's cap, so only a clean run
  *   on Hard reaches 100.
- * - A line's mastery is its best level result, taking the latest run at each
- *   level.
+ * - A line's score is its best level result, taking the latest run at each
+ *   level. A line at 100 is "solid". "Mastered" is kept for a whole opening,
+ *   after three quiz passes (see quiz.ts).
+ * - Every level is open from the start. Coming back on other days is asked for
+ *   by the opening quiz (see quiz.ts), not by the levels.
  * - A line comes up for a refresh after an interval that grows with each
  *   clean run in a row. Past that point the score fades slowly.
  */
@@ -19,10 +22,21 @@ export const LEVELS: Level[] = ['easy', 'medium', 'hard'];
 export const LEVEL_NAME: Record<Level, string> = { easy: 'Easy', medium: 'Medium', hard: 'Hard' };
 export const LEVEL_CAP: Record<Level, number> = { easy: 40, medium: 70, hard: 100 };
 
-/** Days until a line is due again, by clean runs in a row. */
-export const INTERVAL_DAYS = [1, 3, 7, 14, 30];
+/**
+ * Days until a line is due again, by clean runs in a row. The gap grows with
+ * each one and stops at the last step, so nothing is ever known for good. The
+ * opening quiz spaces its passes on the same ladder.
+ */
+export const INTERVAL_DAYS = [1, 3, 7, 14, 30, 60, 90];
 
 const DAY = 24 * 60 * 60 * 1000;
+
+/** Whole calendar days from one time to another: 1 from late evening to the next morning. */
+export function daysBetween(from: number, to: number): number {
+	// Noon to noon, so a clock change in between cannot round a day away.
+	const noon = (time: number) => new Date(time).setHours(12, 0, 0, 0);
+	return Math.round((noon(to) - noon(from)) / DAY);
+}
 
 export interface MoveResult {
 	/** Hints taken on this move: 0, 1 (a clue) or 2 (the move was shown). */
@@ -45,7 +59,7 @@ export interface LineProgress {
 	lastRun?: number;
 }
 
-export type Status = 'new' | 'fresh' | 'refresh' | 'mastered';
+export type Status = 'new' | 'fresh' | 'refresh' | 'solid';
 
 export function emptyLine(): LineProgress {
 	return { learned: false, levels: {}, cleanRuns: 0 };
@@ -80,7 +94,7 @@ export function recordRun(
 	};
 }
 
-/** Mastery before any fading: the best of the latest run at each level. */
+/** A line's score before any fading: the best of the latest run at each level. */
 export function rawScore(line: LineProgress): number {
 	return Math.max(0, ...LEVELS.map((l) => runScore(l, line.levels[l]?.accuracy ?? 0)));
 }
@@ -96,7 +110,7 @@ export function isDue(line: LineProgress, now: number): boolean {
 	return due !== undefined && now >= due;
 }
 
-/** Mastery as shown: it loses 2% a day once a line is due, down to half. */
+/** A line's score as shown: it loses 2% a day once a line is due, down to half. */
 export function score(line: LineProgress, now: number): number {
 	const raw = rawScore(line);
 	const due = dueAt(line);
@@ -108,10 +122,10 @@ export function score(line: LineProgress, now: number): number {
 export function statusOf(line: LineProgress, now: number): Status {
 	if (line.lastRun === undefined) return 'new';
 	if (isDue(line, now)) return 'refresh';
-	return rawScore(line) === 100 ? 'mastered' : 'fresh';
+	return rawScore(line) === 100 ? 'solid' : 'fresh';
 }
 
-/** An opening's mastery is the average over all its lines; unplayed lines count as 0. */
+/** An opening's line score is the average over all its lines; unplayed lines count as 0. */
 export function openingScore(lines: LineProgress[], now: number): number {
 	if (!lines.length) return 0;
 	return Math.round(lines.reduce((sum, l) => sum + score(l, now), 0) / lines.length);

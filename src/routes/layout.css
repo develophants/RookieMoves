@@ -25,6 +25,10 @@
 	--color-idea: #2f5fb3;
 	--color-idea-deep: #244c93;
 	--color-idea-wash: #e7eef9;
+	/* Quiz prep: a practice space, so it borrows the idea blue and never the action green. */
+	--color-idea-mist: #f1f5fb;
+	--color-idea-line: #b9cbea;
+	--color-idea-ink: #1b3a70;
 
 	/* Danger and mistakes. */
 	--color-coral: #c8442f;

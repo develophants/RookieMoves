@@ -1,41 +1,56 @@
 <script lang="ts">
-	import { Chess } from 'chess.js';
 	import { onDestroy, untrack } from 'svelte';
 	import { resolve } from '$app/paths';
 	import Board from '#lib/board/Board.svelte';
 	import { legalMoves, type Shape } from '#lib/board/moves.ts';
-	import { judge } from '#lib/engine/stockfish.ts';
+	import { tapChecks } from '#lib/lessons/checks.ts';
 	import { pliesOf, type Arrow, type Line, type Mark, type Opening } from '#lib/lessons/index.ts';
 	import {
+		askEngine,
+		classify,
+		type Alternative,
+		type Mistake,
+		type Played
+	} from '#lib/lessons/judge.ts';
+	import {
 		accuracyOf,
+		LEVEL_CAP,
 		LEVEL_NAME,
 		LEVELS,
+		openingScore,
 		runScore,
 		score,
 		suggestedLevel,
 		type Level,
 		type MoveResult
 	} from '#lib/progress/scoring.ts';
+	import { QUIZ_MAX, QUIZ_PASSES } from '#lib/progress/quiz.ts';
 	import { progress } from '#lib/progress/store.svelte.ts';
+	import Feedback from '#lib/ui/Feedback.svelte';
 	import RichText from '#lib/ui/RichText.svelte';
 	import Ring from '#lib/ui/Ring.svelte';
+	import {
+		ACTION,
+		ACTION_PREP_OUTLINE,
+		CARD,
+		EYEBROW,
+		HEADING,
+		HINT_BOX,
+		IDEA_BOX,
+		PRIMARY,
+		QUIET,
+		SECONDARY
+	} from '#lib/ui/styles.ts';
+	import { numberWord, NumberWord } from '#lib/ui/words.ts';
 
 	let { opening, line }: { opening: Opening; line: Line } = $props();
-
-	/** A move the learner played that is not the lesson's move. */
-	interface Played {
-		from: string;
-		to: string;
-		label: string;
-		fen: string;
-	}
 
 	type Phase =
 		| { kind: 'ask' }
 		| { kind: 'correct' }
 		| { kind: 'checking'; move: Played }
-		| { kind: 'mistake'; move: Played; title: string; text: string; arrows: Arrow[]; marks: Mark[] }
-		| { kind: 'alt'; move: Played; text: string }
+		| Mistake
+		| Alternative
 		| {
 				kind: 'done';
 				run: number;
@@ -44,7 +59,18 @@
 				misses: number;
 				before: number;
 				after: number;
+				/** The opening's line score, which is the average over its lines. */
+				openingBefore: number;
+				openingAfter: number;
 		  };
+
+	/**
+	 * Where Learn mode is on the move it is teaching. On the learner's own moves:
+	 * `find` (try the move from its idea), `show` (the move is drawn, after a
+	 * wrong try or on request), `tap` (a quick question, on some moves), then
+	 * `why` (the explanation). The opponent's moves start at `tap` or `why`.
+	 */
+	type Stage = 'find' | 'show' | 'tap' | 'why';
 
 	const plies = $derived(pliesOf(opening, line));
 	const firstMine = $derived(plies.findIndex((p) => p.mine));
@@ -53,13 +79,31 @@
 	const them = $derived(opening.side === 'white' ? 'Black' : 'White');
 
 	const saved = untrack(() => progress.line(opening.id, line.id));
+	/** A learner on their first line of this opening is also asked about the shared opening moves. */
+	const newToOpening = untrack(
+		() => !opening.lines.some((l) => progress.line(opening.id, l.id).learned)
+	);
+	const checks = $derived(tapChecks(plies, line.from, them, newToOpening));
 
 	let mode = $state<'learn' | 'drill'>(saved.learned ? 'drill' : 'learn');
 	let level = $state<Level>(suggestedLevel(saved));
 	let flipped = $state(false);
 
-	// Learn mode: the ply whose move is on the board.
+	// Learn mode: the move being taught, and how far through it the learner is.
 	let learnAt = $state(0);
+	let stage = $state<Stage>('why');
+	/** The furthest move explained in this pass. Moves up to here are not asked again. */
+	let seen = $state(-1);
+	/** True when `show` follows a wrong try, not a request. */
+	let wrongTry = $state(false);
+	/** The learner's answer to the tap check on the move being taught. */
+	let tapped = $state<{ square: string; right: boolean } | undefined>();
+	/** Learn has just ended on the last line still to learn, which is what opens the quiz. */
+	let opened = $state(false);
+	/** Finishing Learn on this line would open the quiz. */
+	const opensQuiz = $derived(
+		opening.lines.every((l) => progress.line(opening.id, l.id).learned !== (l.id === line.id))
+	);
 
 	// Drill mode: the learner's ply being asked, and how it is going.
 	let at = $state(untrack(() => firstMine));
@@ -73,6 +117,9 @@
 	onDestroy(() => token++);
 
 	const shown = $derived(plies[learnAt]);
+	const shownBefore = $derived(learnAt > 0 ? plies[learnAt - 1] : undefined);
+	const shownNumber = $derived(Math.floor(shown.index / 2) + 1);
+	const check = $derived(checks.get(learnAt));
 	const asked = $derived(plies[at]);
 	const before = $derived(at > 0 ? plies[at - 1] : undefined);
 	const moveNumber = $derived(Math.floor(asked.index / 2) + 1);
@@ -98,14 +145,29 @@
 	const view = $derived.by((): View => {
 		if (mode === 'learn') {
 			const p = shown;
+			if (stage === 'find' || stage === 'show') {
+				return {
+					fen: p.fenBefore,
+					lastMove: shownBefore && [shownBefore.from, shownBefore.to],
+					// Once the move is drawn, it is the only one the board accepts.
+					dests: stage === 'find' ? legalMoves(p.fenBefore) : new Map([[p.from, [p.to]]]),
+					shapes: stage === 'show' ? [{ from: p.from, to: p.to, brush: 'move' }] : [],
+					squares: {},
+					label: `${me} to move${shownBefore ? ` after ${shownBefore.label}` : ''}.`
+				};
+			}
+			// The arrows would answer a tap check, so they wait for the explanation.
+			const explained = stage === 'why';
 			return {
 				fen: p.fenAfter,
 				lastMove: [p.from, p.to],
-				shapes: [
-					...(p.mine ? [{ from: p.from, to: p.to, brush: 'move' }] : []),
-					...toShapes(p.step.arrows, p.step.marks)
-				],
-				squares: {},
+				shapes: explained
+					? [
+							...(p.mine ? [{ from: p.from, to: p.to, brush: 'move' }] : []),
+							...toShapes(p.step.arrows, p.step.marks)
+						]
+					: [],
+				squares: explained && tapped ? { [tapped.square]: tapped.right ? 'good' : 'wrong' } : {},
 				label: `Position after ${p.label}.`
 			};
 		}
@@ -114,7 +176,6 @@
 			case 'ask': {
 				const shapes: Shape[] = [];
 				if (answerShown) shapes.push({ from: p.from, to: p.to, brush: 'hint' });
-				else if (level === 'easy') shapes.push({ from: p.from, to: p.to, brush: 'move' });
 				else if (hints === 1) shapes.push({ from: p.from, brush: 'hint' });
 				return {
 					fen: p.fenBefore,
@@ -160,8 +221,16 @@
 	const chips = $derived(
 		plies.map((p) => {
 			if (mode === 'learn') {
-				const style = p.index < learnAt ? 'done' : p.index === learnAt ? 'current' : 'future';
-				return { text: p.chip, style };
+				if (p.index < learnAt) return { text: p.chip, style: 'done' };
+				if (p.index > learnAt) {
+					// Moves the learner has not reached yet stay hidden, so the list is not a crib sheet.
+					return p.index <= seen
+						? { text: p.chip, style: 'future' }
+						: { text: '···', style: 'hidden' };
+				}
+				return stage === 'find' || stage === 'show'
+					? { text: `${shownNumber}. ?`, style: 'pending' }
+					: { text: p.chip, style: 'current' };
 			}
 			if (phase.kind === 'done' || p.index < at) return { text: p.chip, style: 'done' };
 			if (p.index > at) return { text: '···', style: 'hidden' };
@@ -183,8 +252,62 @@
 		alt: 'bg-idea-wash text-idea-deep'
 	};
 
+	/** Moves Learn mode to a move, at the stage that move starts from. */
+	function teach(index: number) {
+		learnAt = index;
+		tapped = undefined;
+		wrongTry = false;
+		if (index <= seen) stage = 'why';
+		else if (plies[index].mine) stage = 'find';
+		else explain();
+	}
+
+	/** The move is on the board: ask about it if there is a question, then explain it. */
+	function explain() {
+		if (checks.has(learnAt) && learnAt > seen && !tapped) {
+			stage = 'tap';
+			return;
+		}
+		stage = 'why';
+		seen = Math.max(seen, learnAt);
+	}
+
+	function startLearn() {
+		token++;
+		opened = false;
+		mode = 'learn';
+		seen = -1;
+		teach(0);
+	}
+
+	function learnNext() {
+		if (learnAt < plies.length - 1) return teach(learnAt + 1);
+		// The quiz opens with the last line learned. Say so before going on to the drill.
+		const opens = opensQuiz;
+		progress.markLearned(opening.id, line.id);
+		if (opens) {
+			opened = true;
+			return;
+		}
+		startDrill(suggestedLevel(progress.line(opening.id, line.id)));
+	}
+
+	function learnMove(from: string, to: string) {
+		if (from === shown.from && to === shown.to) return explain();
+		// A wrong try costs nothing in Learn. Draw the move and let them play it.
+		wrongTry = true;
+		stage = 'show';
+	}
+
+	function answerTap(square: string) {
+		if (mode !== 'learn' || stage !== 'tap' || !check) return;
+		tapped = { square, right: check.squares.includes(square) };
+		explain();
+	}
+
 	function startDrill(next: Level) {
 		token++;
+		opened = false;
 		level = next;
 		mode = 'drill';
 		at = firstMine;
@@ -194,93 +317,28 @@
 		phase = { kind: 'ask' };
 	}
 
-	function startLearn() {
-		token++;
-		mode = 'learn';
-		learnAt = 0;
-	}
-
-	function learnNext() {
-		if (learnAt < plies.length - 1) {
-			learnAt++;
-			return;
-		}
-		progress.markLearned(opening.id, line.id);
-		startDrill(suggestedLevel(progress.line(opening.id, line.id)));
-	}
-
 	function onmove(from: string, to: string) {
-		if (mode !== 'drill' || phase.kind !== 'ask') return;
+		if (mode === 'learn') {
+			if (stage === 'find' || stage === 'show') learnMove(from, to);
+			return;
+		}
+		if (phase.kind !== 'ask') return;
 		const p = asked;
-		const board = new Chess(p.fenBefore);
-		const made = board.move({ from, to, promotion: 'q' });
-		if (made.from === p.from && made.to === p.to) return correct();
-
-		const move: Played = {
-			from,
-			to,
-			label: p.color === 'white' ? `${moveNumber}. ${made.san}` : `${moveNumber}…${made.san}`,
-			fen: board.fen()
-		};
-		const isMove = (san: string) => {
-			const m = new Chess(p.fenBefore).move(san, { strict: true });
-			return m.from === from && m.to === to;
-		};
-
-		const mistake = p.step.mistakes?.find((m) => isMove(m.san));
-		if (mistake) {
-			missed = true;
-			phase = {
-				kind: 'mistake',
-				move,
-				title: mistake.title ?? 'A mistake',
-				text: mistake.text,
-				arrows: mistake.arrows ?? [],
-				marks: mistake.marks ?? []
-			};
-			return;
-		}
-		const alternative = p.step.alternatives?.find((a) => isMove(a.san));
-		if (alternative) {
-			phase = { kind: 'alt', move, text: alternative.text };
-			return;
-		}
+		const verdict = classify(p, from, to);
+		if (verdict.kind === 'correct') return correct();
+		if (verdict.kind !== 'unknown') return settle(verdict);
 
 		// Nobody wrote about this move, so ask the engine.
-		const reasonable = `${move.label} is a reasonable move, so it isn’t a mistake. It just isn’t the move this lesson teaches.`;
-		if (board.isGameOver()) {
-			phase = { kind: 'alt', move, text: reasonable };
-			return;
-		}
 		const id = ++token;
-		phase = { kind: 'checking', move };
-		judge(p.fenAfter, move.fen)
-			.then((verdict) => {
-				if (id !== token) return;
-				if (verdict.kind === 'reasonable') {
-					phase = { kind: 'alt', move, text: reasonable };
-					return;
-				}
-				missed = true;
-				let text = 'This move makes your position clearly worse than the lesson move does.';
-				const arrows: Arrow[] = [];
-				if (verdict.reply) {
-					const reply = new Chess(move.fen).move({ ...verdict.reply, promotion: 'q' });
-					const n = Math.floor((p.index + 1) / 2) + 1;
-					const label = reply.color === 'w' ? `${n}. ${reply.san}` : `${n}…${reply.san}`;
-					text += ` ${them}’s best reply is [${label}](threat).`;
-					arrows.push({ ...verdict.reply, kind: 'threat' });
-				}
-				phase = { kind: 'mistake', move, title: 'A mistake', text, arrows, marks: [] };
-			})
-			.catch(() => {
-				if (id !== token) return;
-				phase = {
-					kind: 'alt',
-					move,
-					text: `We couldn’t check ${move.label} just now. It isn’t the move this lesson teaches.`
-				};
-			});
+		phase = { kind: 'checking', move: verdict.move };
+		void askEngine(p, verdict.move, them).then((answer) => {
+			if (id === token) settle(answer);
+		});
+	}
+
+	function settle(verdict: Mistake | Alternative) {
+		if (verdict.kind === 'mistake') missed = true;
+		phase = verdict;
 	}
 
 	function correct() {
@@ -297,8 +355,15 @@
 		}, 1400);
 	}
 
+	const openingNow = () =>
+		openingScore(
+			opening.lines.map((l) => progress.line(opening.id, l.id)),
+			Date.now()
+		);
+
 	function finish() {
 		const was = score(progress.line(opening.id, line.id), Date.now());
+		const openingWas = openingNow();
 		progress.finishRun(opening.id, line.id, level, results);
 		phase = {
 			kind: 'done',
@@ -307,7 +372,9 @@
 			hintsUsed: results.reduce((sum, r) => sum + r.hints, 0),
 			misses: results.filter((r) => r.missed).length,
 			before: was,
-			after: score(progress.line(opening.id, line.id), Date.now())
+			after: score(progress.line(opening.id, line.id), Date.now()),
+			openingBefore: openingWas,
+			openingAfter: openingNow()
 		};
 	}
 
@@ -323,19 +390,29 @@
 		phase = { kind: 'ask' };
 	}
 
+	if (untrack(() => mode) === 'learn') untrack(() => teach(0));
+
 	const nextLevel = $derived(LEVELS[LEVELS.indexOf(level) + 1]);
-	const CARD = 'flex flex-col gap-3 rounded-2xl border border-line bg-paper p-5 sm:p-6';
-	const EYEBROW = 'text-[13px] font-semibold tracking-wide text-pine uppercase';
-	const PRIMARY =
-		'flex h-13 items-center justify-center rounded-xl bg-pine px-5 text-base font-semibold text-white hover:bg-pine-deep';
-	const SECONDARY =
-		'flex h-12 items-center justify-center rounded-xl border border-line-strong bg-paper px-5 text-[15px] font-semibold text-ink hover:bg-mist';
+
+	/** How much help each level shows. The levels differ in nothing else. */
+	const LEVEL_HELP: Record<Level, string> = {
+		easy: 'Idea shown',
+		medium: 'Idea on request',
+		hard: 'Nothing shown'
+	};
 </script>
 
 <main
 	class="mx-auto flex max-w-[1360px] flex-wrap items-start justify-center gap-6 px-3 py-5 sm:gap-8 sm:px-8"
 >
-	<section aria-label="Board" class="flex min-w-0 flex-[999_1_480px] justify-center">
+	<!--
+		Beside the panel the board stays put while the panel scrolls, so going from
+		a button at the bottom of the panel back to the board never needs scrolling.
+	-->
+	<section
+		aria-label="Board"
+		class="flex min-w-0 flex-[999_1_480px] justify-center lg:sticky lg:top-5"
+	>
 		<!-- The board never grows taller than the window, so no move needs scrolling. -->
 		<div class="flex w-full max-w-[min(720px,max(320px,calc(100dvh-12rem)))] flex-col gap-2.5">
 			<div class="flex h-7 items-center gap-2.5 text-[15px]">
@@ -356,6 +433,7 @@
 				squares={view.squares}
 				label={view.label}
 				{onmove}
+				onselect={answerTap}
 			/>
 			<div class="flex h-7 items-center gap-2.5 text-[15px]">
 				<span
@@ -412,18 +490,18 @@
 				</button>
 			</div>
 			{#if mode === 'drill'}
-				<div role="group" aria-label="Level" class="grid grid-cols-3 gap-2">
+				<div role="group" aria-label="Level" class="flex flex-col gap-1.5">
 					{#each LEVELS as l, n (l)}
 						<button
 							type="button"
 							aria-pressed={level === l}
 							onclick={() => startDrill(l)}
-							class="flex h-14 flex-col items-center justify-center gap-1.5 rounded-xl border {level ===
+							class="flex min-h-11 items-center gap-2.5 rounded-xl border px-3 py-1 text-left {level ===
 							l
 								? 'border-pine bg-pine text-white'
 								: 'border-line-strong bg-paper text-ink'}"
 						>
-							<span class="text-sm font-semibold">{LEVEL_NAME[l]}</span>
+							<span class="w-[58px] text-sm font-bold">{LEVEL_NAME[l]}</span>
 							<span class="flex gap-[3px]" aria-hidden="true">
 								{#each [0, 1, 2] as pip (pip)}
 									<i
@@ -436,6 +514,9 @@
 												: 'bg-line-strong'}"
 									></i>
 								{/each}
+							</span>
+							<span class="flex-1 text-[13px] leading-tight {level === l ? '' : 'text-ink-soft'}">
+								{LEVEL_HELP[l]} · up to {LEVEL_CAP[l]}
 							</span>
 						</button>
 					{/each}
@@ -468,92 +549,190 @@
 		<!-- On a phone the explanation sits right under the board, above the title and the move list. -->
 		<div class="flex flex-col gap-4 max-md:order-first">
 			{#if mode === 'learn'}
-				<div class={CARD}>
-					<p class={EYEBROW}>{shown.mine ? 'Your move' : `${them}’s move`} · why</p>
-					<h2 class="font-display text-[28px] leading-none font-bold">{shown.label}</h2>
-					<p class="text-lg leading-relaxed"><RichText text={shown.step.why} /></p>
-					{#if shown.step.aside}
-						<div class="mt-1 rounded-xl bg-mist px-3.5 py-3">
-							<p class="mb-1 text-sm font-bold">{shown.step.aside.title}</p>
-							<p class="text-sm leading-normal text-ink-soft">{shown.step.aside.text}</p>
+				{#if opened}
+					<div class="{CARD} items-center text-center">
+						<p class={EYEBROW}>Line learned · {line.title}</p>
+						<div
+							role="img"
+							aria-label="{opening.lines.length} of {opening.lines.length} lines learned"
+							class="flex size-[132px] flex-none items-center justify-center rounded-full bg-pine"
+						>
+							<div
+								class="flex size-[100px] flex-col items-center justify-center rounded-full bg-paper"
+							>
+								<b class="font-display text-[32px] leading-none">
+									{opening.lines.length}/{opening.lines.length}
+								</b>
+								<span class="mt-1 text-xs text-ink-mute">lines learned</span>
+							</div>
 						</div>
-					{/if}
-				</div>
-				<div class="flex gap-2.5">
-					<button
-						type="button"
-						class={[SECONDARY, learnAt === 0 && 'opacity-40']}
-						disabled={learnAt === 0}
-						onclick={() => (learnAt = Math.max(0, learnAt - 1))}
+						<h2 class="font-display text-3xl leading-tight font-bold">
+							That’s every line. The quiz is open.
+						</h2>
+						<p class="text-base leading-normal text-ink-soft">
+							That was the last line to learn. It shows as “Learned”, with a score of 0, until you
+							drill it.
+						</p>
+						<div class="flex w-full flex-col gap-1 rounded-xl bg-mist p-4 text-left">
+							<p class={EYEBROW}>New today</p>
+							<p class="text-[17px] font-bold">The {opening.name} quiz</p>
+							<p class="text-sm leading-normal text-ink-soft">
+								{NumberWord(Math.min(opening.lines.length, QUIZ_MAX))} scenarios, no hints, and {them}
+								picks the line. Pass it {numberWord(QUIZ_PASSES)} times, on different days, and the opening
+								is mastered. Quiz prep is the same thing with hints, and is not scored.
+							</p>
+						</div>
+					</div>
+					<a href={resolve('/openings/[opening]/quiz', { opening: opening.id })} class={PRIMARY}>
+						Start the quiz
+					</a>
+					<a
+						href={resolve('/openings/[opening]/quiz/prep', { opening: opening.id })}
+						class="{ACTION} {ACTION_PREP_OUTLINE}"
 					>
-						Previous
+						Quiz prep · not scored
+					</a>
+					<button type="button" class={SECONDARY} onclick={() => startDrill('easy')}>
+						Drill this line on Easy
 					</button>
-					<button type="button" class="{PRIMARY} flex-1" onclick={learnNext}>
-						{#if learnAt === plies.length - 1}
-							Start the drill
-						{:else}
-							Next: {plies[learnAt + 1].mine ? 'your move' : `${them} replies`}
+					<a
+						href={resolve('/openings/[opening]', { opening: opening.id })}
+						class="self-center p-3 text-[15px] font-semibold text-pine"
+					>
+						Back to {opening.name}
+					</a>
+				{:else if stage === 'find' || stage === 'show'}
+					<div class={CARD}>
+						<p class={EYEBROW}>Your move · {stage === 'find' ? 'find it' : 'play it'}</p>
+						<h2 class={HEADING}>
+							{stage === 'find' ? `Find ${me}’s move ${shownNumber}` : `Play ${shown.label}`}
+						</h2>
+						{#if shownBefore}
+							<p class="text-[17px] text-ink-soft">{them} played {shownBefore.label}.</p>
 						{/if}
-					</button>
-				</div>
+						<div class={IDEA_BOX}>
+							<b>The idea.</b>
+							{shown.step.hint}
+						</div>
+						<p class="text-sm text-ink-mute">
+							{#if stage === 'find'}
+								Try it on the board. A wrong try costs nothing here.
+							{:else}
+								{wrongTry ? 'Not that one. ' : ''}The arrow shows this line’s move. Play it and
+								you’ll see why it works.
+							{/if}
+						</p>
+					</div>
+					<div class="flex gap-2.5">
+						{#if learnAt > 0}
+							<button type="button" class={SECONDARY} onclick={() => teach(learnAt - 1)}>
+								Previous
+							</button>
+						{/if}
+						{#if stage === 'find'}
+							<button type="button" class="{SECONDARY} flex-1" onclick={() => (stage = 'show')}>
+								Show me the move
+							</button>
+						{/if}
+					</div>
+				{:else if stage === 'tap' && check}
+					<div class={CARD}>
+						<p class={EYEBROW}>Quick check</p>
+						<h2 class={HEADING}>{shown.label}</h2>
+						<p class="text-lg leading-relaxed">{check.text}</p>
+						<p class="text-sm text-ink-mute">Tap a square on the board.</p>
+					</div>
+				{:else}
+					<div class={CARD}>
+						<p class={EYEBROW}>{shown.mine ? 'Your move' : `${them}’s move`} · why</p>
+						<h2 class={HEADING}>{shown.label}</h2>
+						{#if tapped && check}
+							<p
+								class="rounded-lg px-3 py-2 text-[15px] font-semibold {tapped.right
+									? 'bg-pine-wash text-pine-deep'
+									: 'bg-amber-wash text-amber-deep'}"
+							>
+								{tapped.right
+									? `Yes, ${tapped.square}.`
+									: `Not ${tapped.square}. The answer is ${check.squares.join(' or ')}.`}
+							</p>
+						{/if}
+						<p class="text-lg leading-relaxed"><RichText text={shown.step.why} /></p>
+						{#if shown.step.aside}
+							<div class="mt-1 rounded-xl bg-mist px-3.5 py-3">
+								<p class="mb-1 text-sm font-bold">{shown.step.aside.title}</p>
+								<p class="text-sm leading-normal text-ink-soft">{shown.step.aside.text}</p>
+							</div>
+						{/if}
+					</div>
+					<div class="flex gap-2.5">
+						<button
+							type="button"
+							class={[SECONDARY, learnAt === 0 && 'opacity-40']}
+							disabled={learnAt === 0}
+							onclick={() => teach(learnAt - 1)}
+						>
+							Previous
+						</button>
+						<button type="button" class="{PRIMARY} flex-1" onclick={learnNext}>
+							{#if learnAt === plies.length - 1}
+								{opensQuiz ? 'Finish the line' : 'Start the drill'}
+							{:else}
+								Next: {plies[learnAt + 1].mine ? 'your move' : `${them} replies`}
+							{/if}
+						</button>
+					</div>
+				{/if}
 			{:else if phase.kind === 'ask'}
 				<div class={CARD}>
 					<p class={EYEBROW}>Your move · {LEVEL_NAME[level]}</p>
-					{#if level === 'easy'}
-						<h2 class="font-display text-[28px] leading-none font-bold">Play {asked.label}</h2>
-						<p class="text-lg leading-relaxed"><RichText text={asked.step.why} /></p>
+					<h2 class={HEADING}>Find {me}’s move {moveNumber}</h2>
+					{#if before}
+						<p class="text-[17px] text-ink-soft">{them} played {before.label}.</p>
+					{/if}
+					{#if level === 'easy' && asked.step.hint}
+						<div class={IDEA_BOX}>
+							<b>The idea.</b>
+							{asked.step.hint}
+						</div>
+					{:else if hints >= 1 && asked.step.hint}
+						<div class={HINT_BOX}>
+							<b>Hint.</b>
+							{asked.step.hint}
+						</div>
+					{/if}
+					{#if answerShown}
+						<div class={HINT_BOX}>
+							The lesson move is <b>{asked.label}</b>. Play it to continue.
+						</div>
+					{:else if level === 'easy'}
 						<p class="text-sm text-ink-mute">
-							Follow the arrow. Drag the piece, or tap it and then tap its square.
+							Easy gives you the idea. Find the move that fits it.
+						</p>
+					{:else if level === 'medium'}
+						<p class="text-sm text-ink-mute">
+							Hints lower this line’s score a little. Using one is fine; that’s what Medium is for.
 						</p>
 					{:else}
-						<h2 class="font-display text-[28px] leading-none font-bold">
-							Find {me}’s move {moveNumber}
-						</h2>
-						{#if before}
-							<p class="text-[17px] text-ink-soft">{them} played {before.label}.</p>
-						{/if}
-						{#if hints >= 1 && asked.step.hint}
-							<div
-								class="rounded-xl bg-amber-wash px-4 py-3.5 text-[17px] leading-normal text-[#4d330a]"
-							>
-								<b>Hint.</b>
-								{asked.step.hint}
-							</div>
-						{/if}
-						{#if answerShown}
-							<div
-								class="rounded-xl bg-amber-wash px-4 py-3.5 text-[17px] leading-normal text-[#4d330a]"
-							>
-								The lesson move is <b>{asked.label}</b>. Play it to carry on.
-							</div>
-						{:else if level === 'medium'}
-							<p class="text-sm text-ink-mute">
-								Hints lower this line’s score a little. Using one is fine; that’s what Medium is
-								for.
-							</p>
-						{:else}
-							<p class="text-sm text-ink-mute">No hints on Hard. Play the move from memory.</p>
-						{/if}
+						<p class="text-sm text-ink-mute">No hints on Hard. Play the move from memory.</p>
 					{/if}
 				</div>
-				{#if level === 'medium' && !answerShown}
-					<button type="button" class={SECONDARY} onclick={() => hints++}>
-						{hints === 0 ? 'Give me a hint' : 'Show the move'}
-					</button>
-				{:else if level === 'hard' && !answerShown}
-					<button
-						type="button"
-						class="h-11 self-start text-sm font-semibold text-ink-mute underline underline-offset-4"
-						onclick={showLessonMove}
-					>
-						Reveal the answer (counts as a miss)
-					</button>
+				{#if !answerShown}
+					{#if level === 'medium'}
+						<button type="button" class={SECONDARY} onclick={() => hints++}>
+							{hints === 0 ? 'Give me a hint' : 'Show the move'}
+						</button>
+					{:else}
+						<button type="button" class={QUIET} onclick={showLessonMove}>
+							{level === 'easy' ? 'Show the move' : 'Reveal the answer'} (counts as a miss)
+						</button>
+					{/if}
 				{/if}
 			{:else if phase.kind === 'correct'}
 				<div class="overflow-hidden rounded-2xl border border-line bg-paper">
 					<div class="bg-pine-wash px-6 py-3 font-bold text-pine-deep">Correct</div>
 					<div class="flex flex-col gap-2.5 px-6 pt-4 pb-5">
-						<h2 class="font-display text-[28px] leading-none font-bold">{asked.label}</h2>
+						<h2 class={HEADING}>{asked.label}</h2>
 						<p class="text-lg leading-relaxed"><RichText text={asked.step.why} /></p>
 						{#if at + 2 < plies.length}
 							<p class="text-sm text-ink-mute">{them} is replying…</p>
@@ -561,34 +740,22 @@
 					</div>
 				</div>
 			{:else if phase.kind === 'checking'}
-				<div class={CARD}>
-					<p class={EYEBROW}>Checking</p>
-					<h2 class="font-display text-[28px] leading-none font-bold">{phase.move.label}</h2>
-					<p class="text-[17px] text-ink-soft">
-						That isn’t the lesson move. Checking whether it is a mistake…
-					</p>
-				</div>
+				<Feedback verdict={phase} />
 			{:else if phase.kind === 'mistake'}
-				<div class="overflow-hidden rounded-2xl border border-line bg-paper">
-					<div class="bg-coral-wash px-6 py-3 font-bold text-coral-deep">{phase.title}</div>
-					<div class="flex flex-col gap-2.5 px-6 pt-4 pb-5">
-						<h2 class="font-display text-[28px] leading-none font-bold">{phase.move.label}?</h2>
-						<p class="text-lg leading-relaxed"><RichText text={phase.text} /></p>
-					</div>
-				</div>
-				<button type="button" class={PRIMARY} onclick={takeBack}>Take back and try again</button>
-				<button type="button" class={SECONDARY} onclick={showLessonMove}>
-					Show the lesson move
-				</button>
+				<Feedback verdict={phase} />
+				{#if level === 'easy'}
+					<!-- On Easy the move is drawn only after a wrong try. -->
+					<button type="button" class={PRIMARY} onclick={showLessonMove}>
+						Take back and show the move
+					</button>
+				{:else}
+					<button type="button" class={PRIMARY} onclick={takeBack}>Take back and try again</button>
+					<button type="button" class={SECONDARY} onclick={showLessonMove}>
+						Show the lesson move
+					</button>
+				{/if}
 			{:else if phase.kind === 'alt'}
-				<div class="overflow-hidden rounded-2xl border border-line bg-paper">
-					<div class="bg-idea-wash px-6 py-3 font-bold text-idea-deep">Not this lesson’s move</div>
-					<div class="flex flex-col gap-2.5 px-6 pt-4 pb-5">
-						<h2 class="font-display text-[28px] leading-none font-bold">{phase.move.label}</h2>
-						<p class="text-lg leading-relaxed">{phase.text}</p>
-						<p class="text-sm text-ink-mute">Doesn’t count against your score.</p>
-					</div>
-				</div>
+				<Feedback verdict={phase} />
 				<button type="button" class={PRIMARY} onclick={takeBack}>
 					Take back and play the lesson move
 				</button>
@@ -613,16 +780,28 @@
 							<p class="text-[13px] text-ink-mute">misses</p>
 						</div>
 					</div>
-					<p class="flex w-full justify-between text-base">
-						<span>This line’s mastery</span>
+					<p class="flex w-full justify-between gap-3 text-base">
+						<span>This line’s score</span>
 						<b class="tabular-nums">{phase.before}% → {phase.after}%</b>
 					</p>
-					{#if level !== 'hard'}
-						<p class="text-sm text-ink-mute">
-							{LEVEL_NAME[level]} counts for up to {runScore(level, 1)}%. Play it on Hard without
-							mistakes to master the line.
-						</p>
-					{/if}
+					<p class="flex w-full justify-between gap-3 text-base">
+						<span>{opening.name} line score</span>
+						<b class="tabular-nums">{phase.openingBefore}% → {phase.openingAfter}%</b>
+					</p>
+					<p class="text-sm text-ink-mute">
+						{LEVEL_NAME[level]} scores up to {runScore(level, 1)}.
+						{#if phase.hintsUsed || phase.misses}
+							Every move counts the same. One played after a hint counts as half and a miss counts
+							for nothing, so this run scored {phase.run}.
+						{/if}
+						{#if nextLevel && phase.run < runScore(level, 1)}
+							A clean run on {LEVEL_NAME[level]} scores {runScore(level, 1)}, and {LEVEL_NAME[
+								nextLevel
+							]} is offered after that.
+						{:else if level !== 'hard'}
+							A clean run on Hard scores 100.
+						{/if}
+					</p>
 				</div>
 				{#if nextLevel && phase.run === runScore(level, 1)}
 					<button type="button" class={PRIMARY} onclick={() => startDrill(nextLevel)}>
@@ -633,7 +812,7 @@
 					</button>
 				{:else}
 					<button type="button" class={PRIMARY} onclick={() => startDrill(level)}>
-						Run it again
+						Run it again{level === 'hard' ? '' : ` on ${LEVEL_NAME[level]}`}
 					</button>
 				{/if}
 				<a

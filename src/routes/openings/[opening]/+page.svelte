@@ -4,6 +4,7 @@
 	import { openingScore, score, statusOf, type Status } from '#lib/progress/scoring.ts';
 	import { progress } from '#lib/progress/store.svelte.ts';
 	import Ring from '#lib/ui/Ring.svelte';
+	import QuizCard from './QuizCard.svelte';
 	import type { PageProps } from './$types';
 
 	let { data }: PageProps = $props();
@@ -14,14 +15,18 @@
 		new: 'New',
 		fresh: 'Fresh',
 		refresh: 'Refresh',
-		mastered: 'Mastered'
+		// "Mastered" is kept for a whole opening, after three quiz passes.
+		solid: 'Solid'
 	};
 	const STATUS_STYLE: Record<Status, string> = {
 		new: 'bg-paper text-ink-soft ring-1 ring-inset ring-line-strong',
 		fresh: 'bg-pine-wash text-pine-deep',
 		refresh: 'bg-amber-wash text-amber-deep',
-		mastered: 'bg-pine-wash text-pine-deep'
+		solid: 'bg-pine-wash text-pine-deep'
 	};
+
+	/** Learned in Learn and not drilled yet. */
+	const LEARNED_STYLE = 'bg-paper text-pine-deep ring-[1.5px] ring-inset ring-pine';
 
 	const rows = $derived(
 		opening.lines.map((line) => {
@@ -30,7 +35,8 @@
 				line,
 				trigger: triggerOf(opening, line),
 				pct: score(p, now),
-				status: statusOf(p, now)
+				status: statusOf(p, now),
+				learned: p.learned
 			};
 		})
 	);
@@ -62,16 +68,19 @@
 			now
 		)
 	);
-	const started = $derived(rows.filter((r) => r.status !== 'new').length);
+	/** Lines that have been through Learn, which is what opens the quiz. */
+	const learned = $derived(rows.filter((r) => r.learned).length);
+	/** Learned in Learn but not drilled yet: it has no score, and it is not new either. */
+	const undrilled = (r: (typeof rows)[number]) => r.status === 'new' && r.learned;
+
+	/** A line to refresh comes first, then one still to learn, then the weakest one. */
 	const next = $derived(
-		rows.find((r) => r.status === 'refresh') ?? rows.find((r) => r.status === 'new') ?? rows[0]
+		rows.find((r) => r.status === 'refresh') ??
+			rows.find((r) => !r.learned) ??
+			rows.reduce((low, r) => (r.pct < low.pct ? r : low))
 	);
 	const nextLabel = $derived(
-		next.status === 'refresh'
-			? 'Refresh a line'
-			: next.status === 'new'
-				? 'Learn the next line'
-				: 'Practise'
+		next.status === 'refresh' ? 'Refresh a line' : next.learned ? 'Practice' : 'Learn the next line'
 	);
 </script>
 
@@ -118,7 +127,7 @@
 									})}
 									class="flex items-center gap-3.5 rounded-xl bg-[#f7f9f7] px-4 py-3 text-ink hover:bg-pine-wash/50"
 								>
-									<Ring pct={r.pct} status={r.status} />
+									<Ring pct={r.pct} status={undrilled(r) ? 'fresh' : r.status} />
 									<div class="min-w-0 flex-1">
 										<p class="flex flex-wrap items-baseline gap-2">
 											<span
@@ -128,14 +137,20 @@
 											</span>
 											<span class="font-bold">{r.line.title}</span>
 										</p>
-										<p class="mt-0.5 text-sm text-ink-mute">{r.line.summary}</p>
+										<p class="mt-0.5 text-sm text-ink-mute">
+											{undrilled(r)
+												? 'Learned, not drilled yet. Easy is the next step.'
+												: r.line.summary}
+										</p>
 									</div>
 									<span
-										class="rounded-full px-2.5 py-1 text-[13px] font-semibold whitespace-nowrap {STATUS_STYLE[
-											r.status
-										]}"
+										class="rounded-full px-2.5 py-1 text-[13px] font-semibold whitespace-nowrap {undrilled(
+											r
+										)
+											? LEARNED_STYLE
+											: STATUS_STYLE[r.status]}"
 									>
-										{STATUS_LABEL[r.status]}
+										{undrilled(r) ? 'Learned' : STATUS_LABEL[r.status]}
 									</span>
 								</a>
 							</li>
@@ -149,13 +164,24 @@
 	<aside class="flex min-w-0 flex-[1_1_300px] flex-col gap-5 lg:mt-28">
 		<section class="flex flex-col gap-4 rounded-2xl border border-line bg-paper p-6">
 			<div class="flex items-center gap-4">
-				<Ring pct={overall} status={started ? 'fresh' : 'new'} size={84} />
+				<Ring pct={overall} status={overall || learned ? 'fresh' : 'new'} size={84} />
 				<div>
-					<p class="text-[17px] font-bold">Opening mastery</p>
+					<p class="text-[17px] font-bold">Line score</p>
 					<p class="mt-0.5 text-sm leading-snug text-ink-mute">
-						{started} of {rows.length} lines started. 100% means every line clean on Hard.
+						{learned} of {rows.length} lines learned. The average of their scores.
 					</p>
 				</div>
+			</div>
+			<!-- One segment for each line, filled as far as its score. -->
+			<div class="flex gap-1" aria-hidden="true">
+				{#each rows as r (r.line.id)}
+					<span class="h-2 flex-1 overflow-hidden rounded bg-track">
+						<i
+							class="block h-full {r.status === 'refresh' ? 'bg-pine-faded' : 'bg-pine'}"
+							style:width="{r.pct}%"
+						></i>
+					</span>
+				{/each}
 			</div>
 			<a
 				href={resolve('/openings/[opening]/[line]', { opening: opening.id, line: next.line.id })}
@@ -164,6 +190,7 @@
 				{nextLabel}
 			</a>
 		</section>
+		<QuizCard {opening} />
 		<section class="flex flex-col gap-2.5 px-2 text-sm text-ink-soft">
 			<p class="text-[15px] font-bold text-ink">Reading the map</p>
 			<p class="flex items-center gap-2">

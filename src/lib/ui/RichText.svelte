@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { segments } from '#lib/lessons/index.ts';
 
-	/** Explanation text. A linked phrase takes the colour of its arrow on the board. */
+	/** Explanation text. A linked phrase takes the color of its arrow on the board. */
 	let { text }: { text: string } = $props();
 </script>
 

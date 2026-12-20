@@ -72,8 +72,8 @@ function search(fen: string): Promise<Analysis> {
 	});
 }
 
-/** Analyses one position. Calls are run one at a time. */
-export function analyse(fen: string): Promise<Analysis> {
+/** Analyzes one position. Calls are run one at a time. */
+export function analyze(fen: string): Promise<Analysis> {
 	const next = queue.then(async () => {
 		await start();
 		return search(fen);
@@ -87,8 +87,8 @@ export function analyse(fen: string): Promise<Analysis> {
  * have the opponent to move, so a higher score is worse for the learner.
  */
 export async function judge(fenAfterLesson: string, fenAfterPlayed: string): Promise<Verdict> {
-	const lesson = await analyse(fenAfterLesson);
-	const played = await analyse(fenAfterPlayed);
+	const lesson = await analyze(fenAfterLesson);
+	const played = await analyze(fenAfterPlayed);
 	const reply = played.best
 		? { from: played.best.slice(0, 2), to: played.best.slice(2, 4) }
 		: undefined;

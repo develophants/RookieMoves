@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
 	accuracyOf,
 	dayKey,
+	daysBetween,
 	emptyLine,
 	isDue,
 	openingScore,
@@ -32,7 +33,7 @@ describe('accuracy', () => {
 	});
 });
 
-describe('mastery', () => {
+describe('line scores', () => {
 	it('reaches 100 only with a clean run on Hard', () => {
 		let line = recordRun(emptyLine(), 'easy', clean(6), T0);
 		expect(rawScore(line)).toBe(40);
@@ -40,7 +41,7 @@ describe('mastery', () => {
 		expect(rawScore(line)).toBe(70);
 		line = recordRun(line, 'hard', clean(6), T0);
 		expect(rawScore(line)).toBe(100);
-		expect(statusOf(line, T0)).toBe('mastered');
+		expect(statusOf(line, T0)).toBe('solid');
 	});
 
 	it('uses the latest run at a level, even when it is worse', () => {
@@ -54,6 +55,9 @@ describe('mastery', () => {
 		expect(suggestedLevel(line)).toBe('easy');
 		line = recordRun(line, 'easy', clean(4), T0);
 		expect(suggestedLevel(line)).toBe('medium');
+		// Someone coming back to a line they know goes straight to Hard.
+		line = recordRun(recordRun(line, 'medium', clean(4), T0), 'hard', clean(4), T0);
+		expect(suggestedLevel(line)).toBe('hard');
 	});
 
 	it('averages an opening over all its lines', () => {
@@ -78,6 +82,16 @@ describe('review', () => {
 		expect(score(line, T0 + 2 * DAY)).toBe(100);
 		expect(score(line, T0 + 8 * DAY)).toBe(90);
 		expect(score(line, T0 + 400 * DAY)).toBe(50);
+	});
+});
+
+describe('calendar days', () => {
+	it('counts whole days, so late evening to the next morning is one', () => {
+		const lateEvening = new Date(2026, 11, 19, 23, 30).getTime();
+		const afterMidnight = new Date(2026, 11, 20, 0, 30).getTime();
+		expect(daysBetween(lateEvening, afterMidnight)).toBe(1);
+		expect(daysBetween(T0, T0 + 60_000)).toBe(0);
+		expect(daysBetween(T0, T0 + 7 * DAY)).toBe(7);
 	});
 });
 

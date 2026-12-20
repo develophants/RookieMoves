@@ -1,7 +1,7 @@
 <script lang="ts">
 	import type { Status } from '#lib/progress/scoring.ts';
 
-	/** A mastery ring. A line due for a refresh keeps its score but loses colour. */
+	/** A score ring. A line due for a refresh keeps its score but loses color. */
 	let { pct, status, size = 44 }: { pct: number; status: Status; size?: number } = $props();
 
 	const color = $derived(status === 'refresh' ? 'var(--color-pine-faded)' : 'var(--color-pine)');
