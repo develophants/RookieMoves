@@ -25,6 +25,9 @@
 		solid: 'bg-pine-wash text-pine-deep'
 	};
 
+	/** Learned in Learn and not drilled yet. */
+	const LEARNED_STYLE = 'bg-paper text-pine-deep ring-[1.5px] ring-inset ring-pine';
+
 	const rows = $derived(
 		opening.lines.map((line) => {
 			const p = progress.line(opening.id, line.id);
@@ -134,12 +137,18 @@
 											</span>
 											<span class="font-bold">{r.line.title}</span>
 										</p>
-										<p class="mt-0.5 text-sm text-ink-mute">{r.line.summary}</p>
+										<p class="mt-0.5 text-sm text-ink-mute">
+											{undrilled(r)
+												? 'Learned, not drilled yet. Easy is the next step.'
+												: r.line.summary}
+										</p>
 									</div>
 									<span
-										class="rounded-full px-2.5 py-1 text-[13px] font-semibold whitespace-nowrap {STATUS_STYLE[
-											r.status
-										]}"
+										class="rounded-full px-2.5 py-1 text-[13px] font-semibold whitespace-nowrap {undrilled(
+											r
+										)
+											? LEARNED_STYLE
+											: STATUS_STYLE[r.status]}"
 									>
 										{undrilled(r) ? 'Learned' : STATUS_LABEL[r.status]}
 									</span>

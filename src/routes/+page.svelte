@@ -50,7 +50,10 @@
 		const { passes } = c.standing;
 		if (c.standing.status === 'retake')
 			return `${passes === QUIZ_PASSES ? 'Mastered' : 'Last renewed'} ${when(c)}`;
-		return `${today(c) ? 'Opens today' : 'Open'} · try for pass ${passes + 1} of ${QUIZ_PASSES}`;
+		const open = today(c) ? 'Opens today' : 'Open';
+		return passes === 0
+			? `${open} · first try`
+			: `${open} · try for pass ${passes + 1} of ${QUIZ_PASSES}`;
 	}
 
 	function quizBody(c: Card): string {
@@ -82,7 +85,7 @@
 			case 'waiting':
 				return {
 					text: `Quiz passed ${passes} of ${QUIZ_PASSES} · opens ${opensWhen(wait, on)}`,
-					style: 'text-ink-mute'
+					style: 'text-pine-deep'
 				};
 			case 'mastered':
 				return { text: `Mastered · stands ${standsFor(wait, on)}`, style: 'text-pine-deep' };
@@ -175,7 +178,10 @@
 								You play {c.opening.side === 'white' ? 'White' : 'Black'}
 							</p>
 						</div>
-						<p class="font-display text-3xl font-bold text-pine">{c.pct}%</p>
+						<p class="text-right">
+							<b class="block font-display text-3xl leading-none font-bold text-pine">{c.pct}%</b>
+							<span class="text-xs text-ink-mute">line score</span>
+						</p>
 					</div>
 					<p class="text-[15px] leading-snug text-ink-soft">{c.opening.summary}</p>
 					<!-- One segment for each line, filled as far as its score. -->

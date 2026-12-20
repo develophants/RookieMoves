@@ -27,8 +27,7 @@
 		QUIZ_PASSES,
 		quizGap,
 		quizStanding,
-		shortDate,
-		standsFor
+		shortDate
 	} from '#lib/progress/quiz.ts';
 	import {
 		daysBetween,
@@ -50,7 +49,7 @@
 		CARD,
 		EYEBROW,
 		HEADING,
-		HINT_BOX,
+		IDEA_BOX,
 		PRIMARY,
 		QUIET,
 		SECONDARY
@@ -88,7 +87,6 @@
 		| { kind: 'ask' }
 		| { kind: 'correct' }
 		| { kind: 'checking'; move: Played }
-		| Mistake
 		| Alternative
 		/** The quiz after a wrong move: the lesson move is drawn and has to be played. */
 		| { kind: 'miss'; move: Played }
@@ -124,6 +122,10 @@
 	let phase = $state<Phase>({ kind: 'intro' });
 	/** Help on the move being asked, in prep: 0, 1 (the idea) or 2 (the move is drawn). */
 	let hints = $state(0);
+	/** In prep, the wrong move just tried on the move being asked. It has been taken back. */
+	let tried = $state<Played | undefined>();
+	/** In prep, how many moves back from the one just played the learner is looking. */
+	let back = $state(0);
 	let flipped = $state(false);
 	let outcomes = $state<Outcome[]>([]);
 	/** The opponent's move that gives the scenario's line away, e.g. "3…Nd4". */
@@ -148,6 +150,8 @@
 	/** The opponent has just played the move that sets this line apart. */
 	const chose = $derived(before !== undefined && before.label === trigger);
 	const revealed = $derived(hints >= 2);
+	/** The move on show while the learner looks back in prep. */
+	const looked = $derived(plies[at - back]);
 	const spotless = (o: Outcome) => !o.missed.length && !o.hints;
 	const clean = $derived(outcomes.filter(spotless).length);
 	/** Every scenario of the finished session was clean. */
@@ -198,6 +202,8 @@
 		numbers = [];
 		missed = false;
 		hints = 0;
+		tried = undefined;
+		back = 0;
 		phase = { kind: 'ask' };
 	}
 
@@ -206,6 +212,12 @@
 		const p = asked;
 		const verdict = classify(p, from, to);
 		if (verdict.kind === 'correct') return correct();
+		// Prep does not judge a wrong move. It takes it back and the learner tries again.
+		if (prep) {
+			missed = true;
+			tried = verdict.move;
+			return;
+		}
 		if (verdict.kind !== 'unknown') return settle(verdict);
 
 		const id = ++token;
@@ -217,8 +229,7 @@
 
 	function settle(verdict: Mistake | Alternative) {
 		// A sound move that is not the lesson's is taken back without counting against anyone.
-		if (verdict.kind === 'alt' || prep) {
-			if (verdict.kind === 'mistake') missed = true;
+		if (verdict.kind === 'alt') {
 			phase = verdict;
 			return;
 		}
@@ -236,6 +247,7 @@
 	function correct() {
 		results.push({ hints, missed });
 		numbers.push(moveNumber);
+		tried = undefined;
 		phase = { kind: 'correct' };
 		// Prep shows why the move was right and waits for the learner to read it.
 		if (prep) return;
@@ -251,7 +263,15 @@
 		at += 2;
 		missed = false;
 		hints = 0;
+		tried = undefined;
+		back = 0;
 		phase = { kind: 'ask' };
+	}
+
+	/** The next hint in prep: the idea first, then the move. */
+	function hint() {
+		tried = undefined;
+		hints++;
 	}
 
 	/** A quiz scenario counts as a Hard run of its line. A prep scenario counts for nothing. */
@@ -282,13 +302,6 @@
 		phase = { kind: 'ask' };
 	}
 
-	/** Prep draws the lesson move for free. */
-	function showMove() {
-		token++;
-		hints = 2;
-		phase = { kind: 'ask' };
-	}
-
 	interface View {
 		fen: string;
 		lastMove?: [string, string];
@@ -304,17 +317,18 @@
 		const p = asked;
 		switch (phase.kind) {
 			case 'ask': {
+				// The first hint rings the piece to move, and the second draws the move.
 				const shapes: Shape[] = [];
-				if (revealed) shapes.push({ from: p.from, to: p.to, brush: 'hint' });
-				else if (hints === 1) shapes.push({ from: p.from, brush: 'hint' });
+				if (hints >= 1) shapes.push({ from: p.from, brush: 'hint' });
+				if (revealed) shapes.push({ from: p.from, to: p.to, brush: 'move' });
 				return {
 					fen: p.fenBefore,
 					lastMove: before && [before.from, before.to],
 					// Once the move is drawn, it is the only one the board accepts.
 					dests: revealed ? new Map([[p.from, [p.to]]]) : legalMoves(p.fenBefore),
 					shapes,
-					squares: {},
-					label: `${me} to move${before ? ` after ${before.label}` : ''}.`
+					squares: tried ? { [tried.to]: 'wrong' } : {},
+					label: `${me} to move${before ? ` after ${before.label}` : ''}.${tried ? ` ${tried.label} was taken back.` : ''}`
 				};
 			}
 			case 'miss':
@@ -326,21 +340,24 @@
 					squares: {},
 					label: `${me} to move${before ? ` after ${before.label}` : ''}. The lesson move is ${p.label}.`
 				};
-			case 'correct':
+			case 'correct': {
+				// In prep the learner can step back through the moves so far. `looked` is the one shown.
+				const l = looked ?? p;
 				return {
-					fen: p.fenAfter,
-					lastMove: [p.from, p.to],
+					fen: l.fenAfter,
+					lastMove: [l.from, l.to],
 					// Prep explains the move, so it draws what the explanation points at.
 					shapes: prep
 						? [
-								{ from: p.from, to: p.to, brush: 'move' },
-								...(p.step.arrows ?? []).map((a) => ({ from: a.from, to: a.to, brush: a.kind })),
-								...(p.step.marks ?? []).map((k) => ({ from: k.square, brush: k.kind }))
+								...(l.mine ? [{ from: l.from, to: l.to, brush: 'move' }] : []),
+								...(l.step.arrows ?? []).map((a) => ({ from: a.from, to: a.to, brush: a.kind })),
+								...(l.step.marks ?? []).map((k) => ({ from: k.square, brush: k.kind }))
 							]
 						: [],
 					squares: prep ? {} : { [p.from]: 'good', [p.to]: 'good' },
-					label: `You played ${p.label}, the lesson move.`
+					label: back ? `Looking back at ${l.label}.` : `You played ${p.label}, the lesson move.`
 				};
+			}
 			case 'intro':
 			case 'between':
 			case 'results': {
@@ -356,18 +373,11 @@
 			}
 			default: {
 				const m = phase.move;
-				const mark = phase.kind === 'mistake' ? 'wrong' : phase.kind === 'alt' ? 'alt' : '';
 				return {
 					fen: m.fen,
 					lastMove: [m.from, m.to],
-					shapes:
-						phase.kind === 'mistake'
-							? [
-									...phase.arrows.map((a) => ({ from: a.from, to: a.to, brush: a.kind })),
-									...phase.marks.map((k) => ({ from: k.square, brush: k.kind }))
-								]
-							: [],
-					squares: mark ? { [m.from]: mark, [m.to]: mark } : {},
+					shapes: [],
+					squares: phase.kind === 'alt' ? { [m.from]: 'alt', [m.to]: 'alt' } : {},
 					label: `You played ${m.label}.`
 				};
 			}
@@ -382,8 +392,7 @@
 			.map((p) => {
 				if (p.index < at) return { text: p.chip, style: 'done' };
 				if (phase.kind === 'correct') return { text: p.chip, style: 'good' };
-				if (phase.kind === 'miss' || phase.kind === 'mistake')
-					return { text: phase.move.label, style: 'bad' };
+				if (phase.kind === 'miss') return { text: phase.move.label, style: 'bad' };
 				if (phase.kind === 'alt') return { text: phase.move.label, style: 'alt' };
 				return { text: `${moveNumber}. ?`, style: 'pending' };
 			});
@@ -396,9 +405,16 @@
 		alt: 'bg-idea-wash text-idea-deep'
 	};
 
+	/** The longest the quiz ever stays closed. */
+	const LONGEST = quizGap(Number.MAX_SAFE_INTEGER);
+
 	/** What this try is for, e.g. "try for pass 2 of 3". */
 	const tryFor = $derived(
-		passes < QUIZ_PASSES ? `try for pass ${passes + 1} of ${QUIZ_PASSES}` : 'renewal'
+		passes === 0
+			? 'first try'
+			: passes < QUIZ_PASSES
+				? `try for pass ${passes + 1} of ${QUIZ_PASSES}`
+				: 'renewal'
 	);
 
 	function passLabel(done: number): string {
@@ -502,15 +518,20 @@
 		}
 
 		if (page === 'closed') {
-			const mastered = passes >= QUIZ_PASSES;
+			if (passes >= QUIZ_PASSES) {
+				return {
+					kicker: `${name} · mastered`,
+					title: `Mastered. The quiz opens ${opensWhen(days, on)}.`,
+					sub: `The mastery stands until then. Passing the quiz when it opens makes it stand for ${next} days. Here is what you can do now.`,
+					pips: { passes, label: passLabel(passes) },
+					ladder: passes
+				};
+			}
 			return {
-				kicker: mastered
-					? `${name} quiz · mastered`
-					: `${name} quiz · passed ${passes} of ${QUIZ_PASSES}`,
+				kicker: `${name} quiz · passed ${passes} of ${QUIZ_PASSES}`,
 				title: `The quiz opens ${opensWhen(days, on)}.`,
-				sub: mastered
-					? `The ${name} is mastered, and that stands ${standsFor(days, on)}. Passing the quiz then makes the mastery stand for ${next} days. Here is what you can do now.`
-					: passes + 1 === QUIZ_PASSES
+				sub:
+					passes + 1 === QUIZ_PASSES
 						? `You passed it ${ago(since, passedAt)}, and that pass is safe. The next one masters the ${name}. Here is what you can do now.`
 						: `You passed it ${ago(since, passedAt)}, and that pass is safe. A night’s sleep before the next try is the part that makes it stick. Here is what you can do now.`,
 				pips: { passes, label: passLabel(passes) },
@@ -541,21 +562,57 @@
 		}
 
 		if (page === 'intro') {
+			const renewal = passes >= QUIZ_PASSES;
+			const six = {
+				mark: `${scenarios}`,
+				bold: `${NumberWord(scenarios)} scenarios in a row.`,
+				text: `The first starts from move one and the rest from where the lines split. ${them} picks a line at random each time.`
+			};
+			const hidden = {
+				mark: '?',
+				bold: 'Line names are hidden',
+				text: 'until the results, and so is the list of what’s coming.'
+			};
+			if (renewal) {
+				return {
+					kicker: `${name} quiz · renewal`,
+					title: `${NumberWord(scenarios)} games to renew your mastery.`,
+					sub: `You ${passes === QUIZ_PASSES ? 'mastered this' : 'last renewed this'} ${ago(since, passedAt)}. A pass today makes it stand for ${next} days. A try with a miss costs nothing, and the opening stays mastered.`,
+					bullets: [
+						six,
+						hidden,
+						{
+							mark: '×',
+							bold: 'No hints.',
+							text: 'A wrong move shows the lesson move and counts as a miss.'
+						},
+						{
+							mark: '→',
+							bold: `After a pass the quiz closes for ${next} days.`,
+							text:
+								next > quizGap(passes)
+									? `Each renewal makes the wait longer, up to ${LONGEST} days.`
+									: `That is the longest the wait gets.`
+						}
+					],
+					pips: {
+						passes,
+						label: passes === QUIZ_PASSES ? 'Mastered · not renewed yet' : passLabel(passes)
+					},
+					ladder: passes
+				};
+			}
 			return {
 				kicker: `${name} quiz · ${tryFor}`,
 				title: `${NumberWord(scenarios)} games. You won’t know which line is coming.`,
-				sub: `About ${minutes} minutes. Every scenario has to be clean for the try to count as a pass.`,
+				sub: `About ${minutes} minutes. Every scenario has to be clean for the try to count as a pass.${
+					passes === 0
+						? ` ${NumberWord(QUIZ_PASSES)} passes, on different days, master the opening.`
+						: ''
+				}`,
 				bullets: [
-					{
-						mark: `${scenarios}`,
-						bold: `${NumberWord(scenarios)} scenarios in a row.`,
-						text: `The first starts from move one and the rest from where the lines split. ${them} picks a line at random each time.`
-					},
-					{
-						mark: '?',
-						bold: 'Line names are hidden',
-						text: 'until the results, and so is the list of what’s coming.'
-					},
+					six,
+					hidden,
 					{
 						mark: '×',
 						bold: 'No hints.',
@@ -564,7 +621,9 @@
 					{
 						mark: '→',
 						bold: 'After a pass the quiz closes until a later day:',
-						text: `${count(next, 'day')} this time. Coming back after a gap is what makes an opening stick.`
+						text: `${
+							passes === 0 ? 'tomorrow, after a first pass' : `${count(next, 'day')} this time`
+						}. Coming back after a gap is what makes an opening stick.`
 					}
 				],
 				pips: { passes, label: passLabel(passes) },
@@ -628,6 +687,7 @@
 								? 'Renewal still open'
 								: `Still passed ${passes} of ${QUIZ_PASSES}`
 				},
+				ladder: passes,
 				listTitle,
 				rows,
 				foot:
@@ -708,6 +768,8 @@
 	);
 	const NOT_SCORED =
 		'rounded-full bg-paper font-semibold text-idea-deep ring-1 ring-idea-line ring-inset';
+	const HINT_BUTTON =
+		'flex h-12 w-full items-center justify-center rounded-xl border-[1.5px] border-dashed border-idea bg-idea-mist text-[15px] font-semibold text-idea-deep hover:bg-idea-wash';
 	const PREP_BUTTON =
 		'flex h-13 items-center justify-center rounded-xl bg-idea-deep px-5 text-base font-semibold text-white hover:bg-idea-ink';
 </script>
@@ -777,6 +839,8 @@
 				</a>
 				{#if due}
 					<a href={lineHref(due)} class="{ACTION} {ACTION_OUTLINE}">Refresh a line: {due.title}</a>
+				{:else if passes >= QUIZ_PASSES}
+					<a href={resolve('/')} class="{ACTION} {ACTION_OUTLINE}">Start another opening</a>
 				{/if}
 				<a href={overview} class={ACTION_LINK}>Back to {opening.name}</a>
 			{:else if page === 'intro' && prep}
@@ -807,10 +871,9 @@
 				<a href={overview} class={ACTION_LINK}>Back to {opening.name}</a>
 			{:else}
 				<a href={overview} class="{ACTION} {ACTION_SOLID}">Back to {opening.name}</a>
+				<a href={prepHref} class="{ACTION} {ACTION_PREP_OUTLINE}">Quiz prep · not scored</a>
 				{#if passes === QUIZ_PASSES}
 					<a href={resolve('/')} class="{ACTION} {ACTION_OUTLINE}">Start another opening</a>
-				{:else}
-					<a href={prepHref} class="{ACTION} {ACTION_PREP_OUTLINE}">Quiz prep · not scored</a>
 				{/if}
 			{/if}
 		{/snippet}
@@ -950,50 +1013,110 @@
 
 			<!-- On a phone this sits right under the board, above the move list. -->
 			<div class="flex flex-col gap-4 max-md:order-first">
-				{#if phase.kind === 'ask'}
+				{#if phase.kind === 'ask' && prep && revealed}
+					<!-- The second hint. The reason is kept back until the move is played. -->
+					<div class="overflow-hidden rounded-2xl border border-line bg-paper">
+						<div class="flex items-center gap-2.5 bg-idea-wash px-6 py-3 text-idea-deep">
+							<b class="flex-1">Here’s the move</b>
+							<span class="{NOT_SCORED} px-2 py-0.5 text-xs whitespace-nowrap">Hint 2 of 2</span>
+						</div>
+						<div class="flex flex-col gap-2.5 px-6 pt-4 pb-5">
+							<h2 class={HEADING}>{asked.label}</h2>
+							<p class="text-lg leading-relaxed">
+								Play it on the board to go on. The reason comes once it’s played.
+							</p>
+							<p class="text-sm text-ink-mute">Not scored. In the quiz there are no hints.</p>
+						</div>
+					</div>
+				{:else if phase.kind === 'ask' && tried}
+					<!-- Prep takes a wrong move back and does not judge it. -->
+					<div class="overflow-hidden rounded-2xl border border-line bg-paper">
+						<div class="bg-idea-wash px-6 py-3 font-bold text-idea-deep">
+							Not that one. Try again
+						</div>
+						<div class="flex flex-col gap-2.5 px-6 pt-4 pb-5">
+							<h2 class={HEADING}>
+								<span class="whitespace-nowrap">{tried.label}</span> is not the lesson move
+							</h2>
+							<p class="text-lg leading-relaxed">
+								It has been taken back. Have another go, or ask for
+								{hints === 0 ? 'a hint' : 'the move'}.
+							</p>
+							{#if hints >= 1}
+								<div class={IDEA_BOX}>
+									{#if asked.step.hint}<b>The idea.</b> {asked.step.hint}{/if}
+									The piece to move is ringed.
+								</div>
+							{/if}
+							<p class="text-sm text-ink-mute">
+								Not scored. In the quiz a wrong move counts as a miss.
+							</p>
+						</div>
+					</div>
+					<button type="button" class={HINT_BUTTON} onclick={hint}>
+						{hints === 0 ? 'Give me a hint' : 'Show me the move'}
+					</button>
+				{:else if phase.kind === 'ask'}
 					<div class={CARD}>
-						<p class={kicker}>Your move · {prep ? 'prep' : 'quiz'}</p>
+						<p class={kicker}>
+							Your move · {prep ? 'prep' : 'quiz'}{hints === 1 ? ' · hint 1 of 2' : ''}
+						</p>
 						<h2 class={HEADING}>
 							{chose && before
 								? `${them} chose ${before.label}`
 								: `Find ${me}’s move ${moveNumber}`}
 						</h2>
-						<p class="text-[17px] leading-relaxed text-ink-soft">
-							{#if before && !chose}{them} played {before.label}.{/if}
-							Play what you learned.
+						{#if hints === 1}
+							<div class={IDEA_BOX}>
+								{#if asked.step.hint}<b>The idea.</b> {asked.step.hint}{/if}
+								The piece to move is ringed.
+							</div>
+							<p class="text-sm text-ink-mute">
+								Not scored. Still stuck? The second hint shows the move.
+							</p>
+						{:else}
+							<p class="text-[17px] leading-relaxed text-ink-soft">
+								{#if before && !chose}{them} played {before.label}.{/if}
+								Play what you learned.
+								{#if prep}
+									If you’re stuck, ask: the idea comes first, then the move.
+								{:else if chose}
+									There are no hints. All {numberWord(order.length)} scenarios have to be clean for this
+									try to be a pass.
+								{:else}
+									There are no hints.
+								{/if}
+							</p>
 							{#if prep}
-								If you’re stuck, ask: the idea comes first, then the move.
-							{:else if chose}
-								There are no hints. All {numberWord(order.length)} scenarios have to be clean for this
-								try to be a pass.
-							{:else}
-								There are no hints.
+								<p class="text-sm text-ink-mute">Not scored. A hint costs nothing here.</p>
 							{/if}
-						</p>
-						{#if prep && hints >= 1 && asked.step.hint}
-							<div class={HINT_BOX}>
-								<b>The idea.</b>
-								{asked.step.hint}
-							</div>
-						{/if}
-						{#if revealed}
-							<div class={HINT_BOX}>
-								The move is <b>{asked.label}</b>. Play it to continue.
-							</div>
-						{/if}
-						{#if prep}
-							<p class="text-sm text-ink-mute">Not scored. A hint costs nothing here.</p>
 						{/if}
 					</div>
-					{#if prep && !revealed}
-						<button
-							type="button"
-							class="flex h-12 w-full items-center justify-center rounded-xl border-[1.5px] border-dashed border-idea bg-idea-mist text-[15px] font-semibold text-idea-deep hover:bg-idea-wash"
-							onclick={() => hints++}
-						>
-							{hints === 0 ? 'Give me a hint' : 'Show the move'}
+					{#if prep}
+						<button type="button" class={HINT_BUTTON} onclick={hint}>
+							{hints === 0 ? 'Give me a hint' : 'Show me the move'}
 						</button>
 					{/if}
+				{:else if phase.kind === 'correct' && back}
+					<!-- Looking back in prep changes nothing. It only shows an earlier move again. -->
+					<div class={CARD}>
+						<p class={kicker}>Looking back · {looked.mine ? 'your move' : `${them}’s move`}</p>
+						<h2 class={HEADING}>{looked.label}</h2>
+						<p class="text-lg leading-relaxed"><RichText text={looked.step.why} /></p>
+					</div>
+					<div class="flex gap-2.5">
+						<button
+							type="button"
+							class={[SECONDARY, back >= at && 'opacity-40']}
+							disabled={back >= at}
+							onclick={() => back++}
+						>
+							Previous
+						</button>
+						<button type="button" class="{PREP_BUTTON} flex-1" onclick={() => back--}>
+							{back === 1 ? `Back to ${asked.label}` : 'Next'}
+						</button>
+					</div>
 				{:else if phase.kind === 'correct'}
 					<div class="overflow-hidden rounded-2xl border border-line bg-paper">
 						<div class="bg-pine-wash px-6 py-3 font-bold text-pine-deep">
@@ -1010,13 +1133,23 @@
 						</div>
 					</div>
 					{#if prep}
-						<button type="button" class={PRIMARY} onclick={advance}>
-							{at + 2 >= plies.length
-								? 'Finish the scenario'
-								: at + 1 < plies.length
-									? `Next: ${them} replies`
-									: 'Next'}
-						</button>
+						<div class="flex gap-2.5">
+							<button
+								type="button"
+								class={[SECONDARY, at === 0 && 'opacity-40']}
+								disabled={at === 0}
+								onclick={() => back++}
+							>
+								Previous
+							</button>
+							<button type="button" class="{PREP_BUTTON} flex-1" onclick={advance}>
+								{at + 2 >= plies.length
+									? 'Finish the scenario'
+									: at + 1 < plies.length
+										? `Next: ${them} replies`
+										: 'Next'}
+							</button>
+						</div>
 					{/if}
 				{:else if phase.kind === 'checking'}
 					<Feedback verdict={phase} />
@@ -1038,26 +1171,19 @@
 						</div>
 					</div>
 					<button type="button" class={QUIET} onclick={start}>Start the quiz again</button>
-				{:else if phase.kind === 'mistake'}
-					<!-- Only prep gets here: it explains a wrong move, and the quiz does not. -->
-					<Feedback verdict={phase} />
-					<button type="button" class={PRIMARY} onclick={takeBack}>Take back and try again</button>
-					<button type="button" class={SECONDARY} onclick={showMove}>Show the lesson move</button>
 				{:else if phase.kind === 'alt'}
 					<Feedback verdict={phase} />
 					<button type="button" class={PRIMARY} onclick={takeBack}>
 						Take back and play the lesson move
 					</button>
-					{#if !prep}
-						<!-- Without this, someone who cannot recall the lesson move has no way on. -->
-						<button
-							type="button"
-							class={QUIET}
-							onclick={() => phase.kind === 'alt' && miss(phase.move)}
-						>
-							Show the lesson move (counts as a miss)
-						</button>
-					{/if}
+					<!-- Without this, someone who cannot recall the lesson move has no way on. -->
+					<button
+						type="button"
+						class={QUIET}
+						onclick={() => phase.kind === 'alt' && miss(phase.move)}
+					>
+						Show the lesson move (counts as a miss)
+					</button>
 				{:else if phase.kind === 'between'}
 					<div class={CARD}>
 						<p class={kicker}>Scenario {n + 1} done · {prep ? 'prep' : 'quiz'}</p>

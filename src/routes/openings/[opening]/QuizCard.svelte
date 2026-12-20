@@ -12,7 +12,7 @@
 	} from '#lib/progress/quiz.ts';
 	import { progress } from '#lib/progress/store.svelte.ts';
 	import Pips from '#lib/ui/Pips.svelte';
-	import { numberWord, NumberWord, times } from '#lib/ui/words.ts';
+	import { numberWord, NumberWord, ordinal, times } from '#lib/ui/words.ts';
 
 	/**
 	 * The opening's quiz, with quiz prep under it, as shown on the overview. While
@@ -99,7 +99,9 @@
 					text:
 						passes === QUIZ_PASSES
 							? `${NumberWord(QUIZ_PASSES)} passes on ${numberWord(QUIZ_PASSES)} different days. ${again}`
-							: again
+							: `Renewed ${
+									passes === QUIZ_PASSES + 1 ? '' : `for the ${ordinal(passes - QUIZ_PASSES)} time `
+								}${ago(since, record?.passedAt ?? now)}. ${again}`
 				};
 			}
 			case 'retake':

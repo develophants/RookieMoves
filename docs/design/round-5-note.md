@@ -1,5 +1,7 @@
 # Round five: leftovers from round four
 
+Status: the designer's round five answers every item in this note, and it is built into the prototype where it does not need sign-in or a screen from milestone 3. Nothing is waiting on the designer.
+
 Round four is approved as the base, and it is built into the prototype: the quiz card and its states, the quiz and prep pages, the pass pips, the ladder, the Quizzes section on Home, and "Solid" and "Line score". Everything not mentioned here stays as it is.
 
 There are no new features in this round. It is a clean-up in three parts: things on the canvas that disagree with each other, frames that are missing, and two questions.

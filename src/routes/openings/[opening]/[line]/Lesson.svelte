@@ -24,11 +24,14 @@
 		type Level,
 		type MoveResult
 	} from '#lib/progress/scoring.ts';
+	import { QUIZ_MAX, QUIZ_PASSES } from '#lib/progress/quiz.ts';
 	import { progress } from '#lib/progress/store.svelte.ts';
 	import Feedback from '#lib/ui/Feedback.svelte';
 	import RichText from '#lib/ui/RichText.svelte';
 	import Ring from '#lib/ui/Ring.svelte';
 	import {
+		ACTION,
+		ACTION_PREP_OUTLINE,
 		CARD,
 		EYEBROW,
 		HEADING,
@@ -38,6 +41,7 @@
 		QUIET,
 		SECONDARY
 	} from '#lib/ui/styles.ts';
+	import { numberWord, NumberWord } from '#lib/ui/words.ts';
 
 	let { opening, line }: { opening: Opening; line: Line } = $props();
 
@@ -94,6 +98,12 @@
 	let wrongTry = $state(false);
 	/** The learner's answer to the tap check on the move being taught. */
 	let tapped = $state<{ square: string; right: boolean } | undefined>();
+	/** Learn has just ended on the last line still to learn, which is what opens the quiz. */
+	let opened = $state(false);
+	/** Finishing Learn on this line would open the quiz. */
+	const opensQuiz = $derived(
+		opening.lines.every((l) => progress.line(opening.id, l.id).learned !== (l.id === line.id))
+	);
 
 	// Drill mode: the learner's ply being asked, and how it is going.
 	let at = $state(untrack(() => firstMine));
@@ -264,6 +274,7 @@
 
 	function startLearn() {
 		token++;
+		opened = false;
 		mode = 'learn';
 		seen = -1;
 		teach(0);
@@ -271,7 +282,13 @@
 
 	function learnNext() {
 		if (learnAt < plies.length - 1) return teach(learnAt + 1);
+		// The quiz opens with the last line learned. Say so before going on to the drill.
+		const opens = opensQuiz;
 		progress.markLearned(opening.id, line.id);
+		if (opens) {
+			opened = true;
+			return;
+		}
 		startDrill(suggestedLevel(progress.line(opening.id, line.id)));
 	}
 
@@ -290,6 +307,7 @@
 
 	function startDrill(next: Level) {
 		token++;
+		opened = false;
 		level = next;
 		mode = 'drill';
 		at = firstMine;
@@ -531,7 +549,59 @@
 		<!-- On a phone the explanation sits right under the board, above the title and the move list. -->
 		<div class="flex flex-col gap-4 max-md:order-first">
 			{#if mode === 'learn'}
-				{#if stage === 'find' || stage === 'show'}
+				{#if opened}
+					<div class="{CARD} items-center text-center">
+						<p class={EYEBROW}>Line learned · {line.title}</p>
+						<div
+							role="img"
+							aria-label="{opening.lines.length} of {opening.lines.length} lines learned"
+							class="flex size-[132px] flex-none items-center justify-center rounded-full bg-pine"
+						>
+							<div
+								class="flex size-[100px] flex-col items-center justify-center rounded-full bg-paper"
+							>
+								<b class="font-display text-[32px] leading-none">
+									{opening.lines.length}/{opening.lines.length}
+								</b>
+								<span class="mt-1 text-xs text-ink-mute">lines learned</span>
+							</div>
+						</div>
+						<h2 class="font-display text-3xl leading-tight font-bold">
+							That’s every line. The quiz is open.
+						</h2>
+						<p class="text-base leading-normal text-ink-soft">
+							That was the last line to learn. It shows as “Learned”, with a score of 0, until you
+							drill it.
+						</p>
+						<div class="flex w-full flex-col gap-1 rounded-xl bg-mist p-4 text-left">
+							<p class={EYEBROW}>New today</p>
+							<p class="text-[17px] font-bold">The {opening.name} quiz</p>
+							<p class="text-sm leading-normal text-ink-soft">
+								{NumberWord(Math.min(opening.lines.length, QUIZ_MAX))} scenarios, no hints, and {them}
+								picks the line. Pass it {numberWord(QUIZ_PASSES)} times, on different days, and the opening
+								is mastered. Quiz prep is the same thing with hints, and is not scored.
+							</p>
+						</div>
+					</div>
+					<a href={resolve('/openings/[opening]/quiz', { opening: opening.id })} class={PRIMARY}>
+						Start the quiz
+					</a>
+					<a
+						href={resolve('/openings/[opening]/quiz/prep', { opening: opening.id })}
+						class="{ACTION} {ACTION_PREP_OUTLINE}"
+					>
+						Quiz prep · not scored
+					</a>
+					<button type="button" class={SECONDARY} onclick={() => startDrill('easy')}>
+						Drill this line on Easy
+					</button>
+					<a
+						href={resolve('/openings/[opening]', { opening: opening.id })}
+						class="self-center p-3 text-[15px] font-semibold text-pine"
+					>
+						Back to {opening.name}
+					</a>
+				{:else if stage === 'find' || stage === 'show'}
 					<div class={CARD}>
 						<p class={EYEBROW}>Your move · {stage === 'find' ? 'find it' : 'play it'}</p>
 						<h2 class={HEADING}>
@@ -606,7 +676,7 @@
 						</button>
 						<button type="button" class="{PRIMARY} flex-1" onclick={learnNext}>
 							{#if learnAt === plies.length - 1}
-								Start the drill
+								{opensQuiz ? 'Finish the line' : 'Start the drill'}
 							{:else}
 								Next: {plies[learnAt + 1].mine ? 'your move' : `${them} replies`}
 							{/if}
@@ -724,11 +794,16 @@
 							Every move counts the same. One played after a hint counts as half and a miss counts
 							for nothing, so this run scored {phase.run}.
 						{/if}
-						{#if level !== 'hard'}A clean run on Hard scores 100.{/if}
+						{#if nextLevel && phase.run < runScore(level, 1)}
+							A clean run on {LEVEL_NAME[level]} scores {runScore(level, 1)}, and {LEVEL_NAME[
+								nextLevel
+							]} is offered after that.
+						{:else if level !== 'hard'}
+							A clean run on Hard scores 100.
+						{/if}
 					</p>
 				</div>
-				<!-- Every move right is enough to be offered the next level, even with an idea asked for. -->
-				{#if nextLevel && phase.right === myMoves}
+				{#if nextLevel && phase.run === runScore(level, 1)}
 					<button type="button" class={PRIMARY} onclick={() => startDrill(nextLevel)}>
 						Try it on {LEVEL_NAME[nextLevel]}
 					</button>
@@ -737,7 +812,7 @@
 					</button>
 				{:else}
 					<button type="button" class={PRIMARY} onclick={() => startDrill(level)}>
-						Run it again
+						Run it again{level === 'hard' ? '' : ` on ${LEVEL_NAME[level]}`}
 					</button>
 				{/if}
 				<a
