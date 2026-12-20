@@ -9,6 +9,32 @@ import { kindsUsed, openings, plain, pliesOf, segments, stepsOf, triggerOf } fro
 
 const SQUARE = /^[a-h][1-8]$/;
 
+/**
+ * Whether a piece could go from one square to the other on an empty board.
+ * Pieces in between are allowed, since an arrow may show a pin. A pawn goes
+ * forward or captures diagonally.
+ */
+function reaches(piece: { type: string; color: string }, from: string, to: string): boolean {
+	const files = Math.abs(to.charCodeAt(0) - from.charCodeAt(0));
+	const forward = (Number(to[1]) - Number(from[1])) * (piece.color === 'w' ? 1 : -1);
+	const ranks = Math.abs(forward);
+	if (!files && !ranks) return false;
+	switch (piece.type) {
+		case 'n':
+			return (files === 1 && ranks === 2) || (files === 2 && ranks === 1);
+		case 'b':
+			return files === ranks;
+		case 'r':
+			return !files || !ranks;
+		case 'q':
+			return files === ranks || !files || !ranks;
+		case 'k':
+			return files <= 1 && ranks <= 1;
+		default:
+			return (files === 1 && forward === 1) || (!files && (forward === 1 || forward === 2));
+	}
+}
+
 describe('segments', () => {
 	it('splits linked phrases from plain text', () => {
 		expect(segments('The bishop [aims at f7](aim), a weak square.')).toEqual([
@@ -98,6 +124,30 @@ describe.each(openings)('opening $id', (opening) => {
 				for (const s of segments(p.step.why)) {
 					if (s.kind)
 						expect(shown.has(s.kind), `${p.label}: "${s.text}" has no ${s.kind}`).toBe(true);
+				}
+			}
+		});
+
+		// An arrow from the piece that just moved becomes the answer to a tap check,
+		// so one that points where the piece cannot go would teach something false.
+		it('points every arrow along a line its piece moves on', () => {
+			for (const p of plies) {
+				const after = new Chess(p.fenAfter);
+				for (const a of p.step.arrows ?? []) {
+					const piece = after.get(a.from as never)!;
+					expect(reaches(piece, a.from, a.to), `${p.label}: ${a.from} to ${a.to}`).toBe(true);
+				}
+				for (const m of p.step.mistakes ?? []) {
+					const board = new Chess(p.fenBefore);
+					board.move(m.san, { strict: true });
+					for (const a of m.arrows ?? []) {
+						// An arrow may also show the move after next, from a square that is still empty.
+						const piece = board.get(a.from as never);
+						if (!piece) continue;
+						expect(reaches(piece, a.from, a.to), `${p.label}, ${m.san}: ${a.from} to ${a.to}`).toBe(
+							true
+						);
+					}
 				}
 			}
 		});

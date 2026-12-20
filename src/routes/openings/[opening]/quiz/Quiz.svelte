@@ -5,6 +5,7 @@
 	import { legalMoves, type Shape } from '#lib/board/moves.ts';
 	import {
 		commonPlies,
+		pendingChip,
 		pliesOf,
 		triggerOf,
 		type Line,
@@ -394,7 +395,7 @@
 				if (phase.kind === 'correct') return { text: p.chip, style: 'good' };
 				if (phase.kind === 'miss') return { text: phase.move.label, style: 'bad' };
 				if (phase.kind === 'alt') return { text: phase.move.label, style: 'alt' };
-				return { text: `${moveNumber}. ?`, style: 'pending' };
+				return { text: pendingChip(p), style: 'pending' };
 			});
 	});
 	const CHIP: Record<string, string> = {

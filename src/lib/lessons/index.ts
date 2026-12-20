@@ -1,11 +1,12 @@
 import { Chess } from 'chess.js';
 import italianGame from './data/italian-game.json' with { type: 'json' };
+import openGame from './data/open-game.json' with { type: 'json' };
 import type { Arrow, IdeaKind, Line, Mark, Opening, Step } from './types.ts';
 
 export type { Arrow, IdeaKind, Line, Mark, Opening, Step } from './types.ts';
 
 /** Every opening the app ships. Add a new JSON file in `data/` and list it here. */
-export const openings: Opening[] = [italianGame as Opening];
+export const openings: Opening[] = [italianGame as Opening, openGame as Opening];
 
 export function findOpening(id: string): Opening | undefined {
 	return openings.find((o) => o.id === id);
@@ -31,6 +32,12 @@ export interface Ply {
 	label: string;
 	/** "4. Nxd4" for White, "Nd4" for Black: the form used in a move list. */
 	chip: string;
+}
+
+/** The chip that stands in for a move the learner has not found yet: "4. ?" for White, "3…?" for Black. */
+export function pendingChip(ply: Ply): string {
+	const number = Math.floor(ply.index / 2) + 1;
+	return ply.color === 'white' ? `${number}. ?` : `${number}…?`;
 }
 
 /** The full move sequence of a line: its share of the trunk, then its own moves. */
