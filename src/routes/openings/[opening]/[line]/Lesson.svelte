@@ -14,8 +14,10 @@
 	} from '#lib/lessons/judge.ts';
 	import {
 		accuracyOf,
+		LEVEL_CAP,
 		LEVEL_NAME,
 		LEVELS,
+		openingScore,
 		runScore,
 		score,
 		suggestedLevel,
@@ -53,6 +55,9 @@
 				misses: number;
 				before: number;
 				after: number;
+				/** The opening's line score, which is the average over its lines. */
+				openingBefore: number;
+				openingAfter: number;
 		  };
 
 	/**
@@ -332,8 +337,15 @@
 		}, 1400);
 	}
 
+	const openingNow = () =>
+		openingScore(
+			opening.lines.map((l) => progress.line(opening.id, l.id)),
+			Date.now()
+		);
+
 	function finish() {
 		const was = score(progress.line(opening.id, line.id), Date.now());
+		const openingWas = openingNow();
 		progress.finishRun(opening.id, line.id, level, results);
 		phase = {
 			kind: 'done',
@@ -342,7 +354,9 @@
 			hintsUsed: results.reduce((sum, r) => sum + r.hints, 0),
 			misses: results.filter((r) => r.missed).length,
 			before: was,
-			after: score(progress.line(opening.id, line.id), Date.now())
+			after: score(progress.line(opening.id, line.id), Date.now()),
+			openingBefore: openingWas,
+			openingAfter: openingNow()
 		};
 	}
 
@@ -361,6 +375,13 @@
 	if (untrack(() => mode) === 'learn') untrack(() => teach(0));
 
 	const nextLevel = $derived(LEVELS[LEVELS.indexOf(level) + 1]);
+
+	/** How much help each level shows. The levels differ in nothing else. */
+	const LEVEL_HELP: Record<Level, string> = {
+		easy: 'Idea shown',
+		medium: 'Idea on request',
+		hard: 'Nothing shown'
+	};
 </script>
 
 <main
@@ -451,18 +472,18 @@
 				</button>
 			</div>
 			{#if mode === 'drill'}
-				<div role="group" aria-label="Level" class="grid grid-cols-3 gap-2">
+				<div role="group" aria-label="Level" class="flex flex-col gap-1.5">
 					{#each LEVELS as l, n (l)}
 						<button
 							type="button"
 							aria-pressed={level === l}
 							onclick={() => startDrill(l)}
-							class="flex h-14 flex-col items-center justify-center gap-1.5 rounded-xl border {level ===
+							class="flex min-h-11 items-center gap-2.5 rounded-xl border px-3 py-1 text-left {level ===
 							l
 								? 'border-pine bg-pine text-white'
 								: 'border-line-strong bg-paper text-ink'}"
 						>
-							<span class="text-sm font-semibold">{LEVEL_NAME[l]}</span>
+							<span class="w-[58px] text-sm font-bold">{LEVEL_NAME[l]}</span>
 							<span class="flex gap-[3px]" aria-hidden="true">
 								{#each [0, 1, 2] as pip (pip)}
 									<i
@@ -475,6 +496,9 @@
 												: 'bg-line-strong'}"
 									></i>
 								{/each}
+							</span>
+							<span class="flex-1 text-[13px] leading-tight {level === l ? '' : 'text-ink-soft'}">
+								{LEVEL_HELP[l]} · up to {LEVEL_CAP[l]}
 							</span>
 						</button>
 					{/each}
@@ -686,16 +710,22 @@
 							<p class="text-[13px] text-ink-mute">misses</p>
 						</div>
 					</div>
-					<p class="flex w-full justify-between text-base">
-						<span>This line’s mastery</span>
+					<p class="flex w-full justify-between gap-3 text-base">
+						<span>This line’s score</span>
 						<b class="tabular-nums">{phase.before}% → {phase.after}%</b>
 					</p>
-					{#if level !== 'hard'}
-						<p class="text-sm text-ink-mute">
-							{LEVEL_NAME[level]} counts for up to {runScore(level, 1)}%. Play it on Hard without
-							mistakes to master the line.
-						</p>
-					{/if}
+					<p class="flex w-full justify-between gap-3 text-base">
+						<span>{opening.name} line score</span>
+						<b class="tabular-nums">{phase.openingBefore}% → {phase.openingAfter}%</b>
+					</p>
+					<p class="text-sm text-ink-mute">
+						{LEVEL_NAME[level]} scores up to {runScore(level, 1)}.
+						{#if phase.hintsUsed || phase.misses}
+							Every move counts the same. One played after a hint counts as half and a miss counts
+							for nothing, so this run scored {phase.run}.
+						{/if}
+						{#if level !== 'hard'}A clean run on Hard scores 100.{/if}
+					</p>
 				</div>
 				{#if nextLevel && phase.run === runScore(level, 1)}
 					<button type="button" class={PRIMARY} onclick={() => startDrill(nextLevel)}>

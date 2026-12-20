@@ -36,6 +36,8 @@ export interface QuizRecord {
 	passedAt?: number;
 	/** Passes that counted: each one taken when the quiz was open. */
 	passes?: number;
+	/** When each counted pass was made, oldest first. Records saved before this was kept have none. */
+	passDates?: number[];
 }
 
 export type QuizStatus =
@@ -52,7 +54,7 @@ export type QuizStatus =
 
 export interface QuizLine {
 	id: string;
-	/** The line's mastery as shown, 0 to 100. */
+	/** The line's score as shown, 0 to 100. */
 	score: number;
 	due: boolean;
 }
@@ -117,9 +119,93 @@ export function quizStatus(
 	return open ? 'ready' : 'waiting';
 }
 
+/** Where an opening's quiz stands, in the terms the screens need. */
+export interface QuizStanding {
+	status: QuizStatus;
+	/** Passes that have counted. */
+	passes: number;
+	/** Days until the quiz opens again: 0 when it is open. */
+	days: number;
+	/** A time on the day it opens, or opened. Undefined before the first pass. */
+	on?: number;
+	/** Days since the latest pass that counted. Undefined before the first pass. */
+	since?: number;
+	/** Days the mastery will stand for after the next pass. */
+	next: number;
+}
+
+export function quizStanding(
+	lines: LineProgress[],
+	record: QuizRecord | undefined,
+	now: number
+): QuizStanding {
+	const passes = passesOf(record);
+	return {
+		status: quizStatus(lines, record, now),
+		passes,
+		days: quizOpensIn(record, now),
+		on: quizOpensOn(record),
+		since: record?.passedAt === undefined ? undefined : daysBetween(record.passedAt, now),
+		next: quizGap(passes + 1)
+	};
+}
+
+/** The day the quiz opens again, at noon. Undefined when it has never been passed. */
+export function quizOpensOn(record: QuizRecord | undefined): number | undefined {
+	if (record?.passedAt === undefined) return undefined;
+	const day = new Date(record.passedAt);
+	day.setHours(12, 0, 0, 0);
+	day.setDate(day.getDate() + quizGap(passesOf(record)));
+	return day.getTime();
+}
+
+const WEEKDAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+
+/** "Feb 3". */
+export function shortDate(time: number): string {
+	const day = new Date(time);
+	return `${MONTHS[day.getMonth()]} ${day.getDate()}`;
+}
+
+/*
+ * How a wait is put into words. Up to a week away it is counted in days, and
+ * past that it is a date, so a long wait reads as a calm fact and nothing ticks
+ * down. `days` is how far off the day is and `on` is a time on that day.
+ */
+
 /** "tomorrow" or "in 3 days". */
 export function inDays(days: number): string {
 	return days === 1 ? 'tomorrow' : `in ${days} days`;
+}
+
+/** When something opens: "tomorrow", "in 3 days", or "on Feb 3" past a week. */
+export function opensWhen(days: number, on: number): string {
+	return days <= 7 ? inDays(days) : `on ${shortDate(on)}`;
+}
+
+/** How long something stands: "for 7 more days", or "until Feb 3" past a week. */
+export function standsFor(days: number, on: number): string {
+	if (days > 7) return `until ${shortDate(on)}`;
+	return days === 1 ? 'for 1 more day' : `for ${days} more days`;
+}
+
+/** The day by name: "tomorrow", "on Tuesday", "next Saturday", or "on Feb 3" past a week. */
+export function onDay(days: number, on: number): string {
+	if (days <= 0) return 'today';
+	if (days === 1) return 'tomorrow';
+	const weekday = WEEKDAYS[new Date(on).getDay()];
+	if (days < 7) return `on ${weekday}`;
+	return days === 7 ? `next ${weekday}` : `on ${shortDate(on)}`;
+}
+
+/** How long ago a day was: "today", "yesterday", "3 days ago", "a week ago", or "on Feb 3" past a month. */
+export function ago(days: number, on: number): string {
+	if (days <= 0) return 'today';
+	if (days === 1) return 'yesterday';
+	if (days === 7) return 'a week ago';
+	if (days > 28) return `on ${shortDate(on)}`;
+	return days % 7 === 0 ? `${days / 7} weeks ago` : `${days} days ago`;
 }
 
 /** The record after a quiz with `clean` of `total` scenarios played without a miss. */
@@ -136,6 +222,7 @@ export function recordQuiz(
 		clean,
 		total,
 		passedAt: counts ? now : previous?.passedAt,
-		passes: passesOf(previous) + (counts ? 1 : 0)
+		passes: passesOf(previous) + (counts ? 1 : 0),
+		passDates: counts ? [...(previous?.passDates ?? []), now] : previous?.passDates
 	};
 }

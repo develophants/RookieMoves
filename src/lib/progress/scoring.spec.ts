@@ -33,7 +33,7 @@ describe('accuracy', () => {
 	});
 });
 
-describe('mastery', () => {
+describe('line scores', () => {
 	it('reaches 100 only with a clean run on Hard', () => {
 		let line = recordRun(emptyLine(), 'easy', clean(6), T0);
 		expect(rawScore(line)).toBe(40);
@@ -41,7 +41,7 @@ describe('mastery', () => {
 		expect(rawScore(line)).toBe(70);
 		line = recordRun(line, 'hard', clean(6), T0);
 		expect(rawScore(line)).toBe(100);
-		expect(statusOf(line, T0)).toBe('mastered');
+		expect(statusOf(line, T0)).toBe('solid');
 	});
 
 	it('uses the latest run at a level, even when it is worse', () => {

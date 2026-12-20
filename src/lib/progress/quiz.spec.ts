@@ -1,21 +1,28 @@
 import { describe, expect, it } from 'vitest';
 import {
+	ago,
 	inDays,
+	onDay,
+	opensWhen,
 	passesOf,
 	pickScenarios,
 	QUIZ_MAX,
 	quizGap,
 	quizOpensIn,
+	quizOpensOn,
+	quizStanding,
 	quizStatus,
 	recordQuiz,
+	shortDate,
+	standsFor,
 	type QuizLine,
 	type QuizRecord
 } from './quiz.ts';
-import { emptyLine, type LineProgress } from './scoring.ts';
+import { daysBetween, emptyLine, type LineProgress } from './scoring.ts';
 
 const DAY = 24 * 60 * 60 * 1000;
 /** Midday, local time, so that a day either side is a different calendar day. */
-const NOW = new Date(2026, 11, 19, 12).getTime();
+const NOW = new Date(2026, 11, 19, 12).getTime(); // A Saturday.
 
 /** A repeatable stand-in for Math.random (mulberry32), well mixed even for seeds 1, 2, 3. */
 function seeded(seed: number): () => number {
@@ -92,7 +99,14 @@ describe('the quiz over days', () => {
 	it('stays open after a quiz with a miss, which costs nothing', () => {
 		const missed = recordQuiz(first, 1, 2, NOW + DAY);
 		expect(quizStatus(lines, recordQuiz(undefined, 1, 2, NOW), NOW)).toBe('ready');
-		expect(missed).toEqual({ at: NOW + DAY, clean: 1, total: 2, passedAt: NOW, passes: 1 });
+		expect(missed).toEqual({
+			at: NOW + DAY,
+			clean: 1,
+			total: 2,
+			passedAt: NOW,
+			passes: 1,
+			passDates: [NOW]
+		});
 		expect(quizStatus(lines, missed, NOW + DAY)).toBe('ready');
 	});
 
@@ -155,8 +169,72 @@ describe('the quiz over days', () => {
 		expect(passesOf({ at: NOW, clean: 2, total: 2, passedAt: NOW })).toBe(1);
 	});
 
-	it('says when in words', () => {
+	it('keeps the day of each pass that counted', () => {
+		expect(third.passDates).toEqual([NOW, NOW + DAY, NOW + 4 * DAY]);
+		// A quiz with a miss, or a pass while the quiz is closed, adds none.
+		expect(recordQuiz(third, 1, 2, NOW + 5 * DAY).passDates).toEqual(third.passDates);
+		expect(pass(first, NOW + 60_000).passDates).toEqual([NOW]);
+	});
+
+	it('knows the day the quiz opens again', () => {
+		expect(quizOpensOn(undefined)).toBeUndefined();
+		expect(daysBetween(NOW, quizOpensOn(first)!)).toBe(1);
+		expect(daysBetween(NOW + 4 * DAY, quizOpensOn(third)!)).toBe(7);
+	});
+
+	it('sums up where the quiz stands', () => {
+		expect(quizStanding(lines, undefined, NOW)).toEqual({
+			status: 'ready',
+			passes: 0,
+			days: 0,
+			on: undefined,
+			since: undefined,
+			next: 1
+		});
+		// Two days after the third pass: mastered for five more days, and a renewal earns 14.
+		expect(quizStanding(lines, third, NOW + 6 * DAY)).toEqual({
+			status: 'mastered',
+			passes: 3,
+			days: 5,
+			on: quizOpensOn(third),
+			since: 2,
+			next: 14
+		});
+	});
+});
+
+describe('saying when', () => {
+	const on = (days: number) => NOW + days * DAY;
+
+	it('says tomorrow or counts the days', () => {
 		expect(inDays(1)).toBe('tomorrow');
 		expect(inDays(3)).toBe('in 3 days');
+	});
+
+	it('counts a wait in days up to a week, and gives a date past that', () => {
+		expect(opensWhen(1, on(1))).toBe('tomorrow');
+		expect(opensWhen(7, on(7))).toBe('in 7 days');
+		expect(opensWhen(8, on(8))).toBe('on Dec 27');
+
+		expect(standsFor(1, on(1))).toBe('for 1 more day');
+		expect(standsFor(7, on(7))).toBe('for 7 more days');
+		expect(standsFor(14, on(14))).toBe('until Jan 2');
+	});
+
+	it('names a day that is near', () => {
+		expect(onDay(1, on(1))).toBe('tomorrow');
+		expect(onDay(3, on(3))).toBe('on Tuesday');
+		expect(onDay(7, on(7))).toBe('next Saturday');
+		expect(onDay(30, on(30))).toBe('on Jan 18');
+	});
+
+	it('says how long ago a day was', () => {
+		expect(ago(0, on(0))).toBe('today');
+		expect(ago(1, on(-1))).toBe('yesterday');
+		expect(ago(3, on(-3))).toBe('3 days ago');
+		expect(ago(7, on(-7))).toBe('a week ago');
+		expect(ago(14, on(-14))).toBe('2 weeks ago');
+		expect(ago(40, on(-40))).toBe('on Nov 9');
+		expect(shortDate(on(-40))).toBe('Nov 9');
 	});
 });
