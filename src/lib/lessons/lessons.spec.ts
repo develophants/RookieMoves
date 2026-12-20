@@ -31,6 +31,34 @@ describe.each(openings)('opening $id', (opening) => {
 		expect(new Set(triggers).size).toBe(triggers.length);
 	});
 
+	it('keeps "quiz" free for the quiz page', () => {
+		expect(opening.lines.map((l) => l.id)).not.toContain('quiz');
+	});
+
+	// The quiz hides which line is being played. That only works if the
+	// opponent's moves alone tell the lines apart.
+	it('splits lines only on the opponent’s moves', () => {
+		const all = opening.lines.map((l) => ({ id: l.id, plies: pliesOf(opening, l) }));
+		for (const a of all) {
+			for (const b of all) {
+				if (a.id >= b.id) continue;
+				let n = 0;
+				while (
+					n < a.plies.length &&
+					n < b.plies.length &&
+					a.plies[n].step.san === b.plies[n].step.san
+				)
+					n++;
+				const pair = `${a.id} and ${b.id}`;
+				expect(n, `${pair}: one line is the start of the other`).toBeLessThan(
+					Math.min(a.plies.length, b.plies.length)
+				);
+				expect(a.plies[n].mine, `${pair} split on the learner’s move ${a.plies[n].label}`).toBe(
+					false
+				);
+			}
+		}
+	});
 	describe.each(opening.lines)('line $id', (line) => {
 		const plies = pliesOf(opening, line);
 
@@ -56,6 +84,14 @@ describe.each(openings)('opening $id', (opening) => {
 					expect(after.get(a.from as never), `${p.label}: no piece on ${a.from}`).toBeTruthy();
 				}
 				for (const m of p.step.marks ?? []) expect(m.square, p.label).toMatch(SQUARE);
+				if (p.step.ask) {
+					expect(p.step.ask.text, p.label).toBeTruthy();
+					expect(
+						p.step.ask.squares.length,
+						`${p.label}: a question needs an answer`
+					).toBeGreaterThan(0);
+					for (const s of p.step.ask.squares) expect(s, p.label).toMatch(SQUARE);
+				}
 
 				const shown = kindsUsed(p.step.arrows, p.step.marks);
 				shown.add('move');

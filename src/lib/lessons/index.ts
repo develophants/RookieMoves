@@ -76,6 +76,18 @@ export function triggerOf(opening: Opening, line: Line): string {
 	return plies[Math.min(shared, plies.length - 1)].label;
 }
 
+/**
+ * How many opening moves every line shares. A quiz scenario can start here,
+ * because up to this point the opponent has not chosen anything yet.
+ */
+export function commonPlies(opening: Opening): number {
+	if (opening.lines.length < 2) return 0;
+	const all = opening.lines.map((l) => stepsOf(opening, l).map((s) => s.san));
+	let n = 0;
+	while (all.every((moves) => n < moves.length && moves[n] === all[0][n])) n++;
+	return n;
+}
+
 export type Segment = { text: string; kind?: IdeaKind };
 
 const LINK = /\[([^\]]+)\]\((move|aim|threat)\)/g;

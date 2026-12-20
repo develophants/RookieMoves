@@ -53,8 +53,16 @@ export interface Step {
 	why: string;
 	arrows?: Arrow[];
 	marks?: Mark[];
-	/** Medium level's first hint. Only on the learner's moves. */
+	/**
+	 * The idea behind the move, without naming it. Learn and Easy show it as the
+	 * prompt, and Medium gives it on request. Only on the learner's moves.
+	 */
 	hint?: string;
+	/**
+	 * A question answered by tapping one of `squares`, asked in Learn after the
+	 * move is played. Leave it out and one is made from the move's arrows.
+	 */
+	ask?: { text: string; squares: string[] };
 	/** An optional extra note, such as what the opponent was hoping for. */
 	aside?: { title: string; text: string };
 	mistakes?: AuthoredMistake[];

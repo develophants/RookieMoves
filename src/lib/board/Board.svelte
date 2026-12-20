@@ -20,6 +20,8 @@
 		/** Extra CSS classes by square: 'good', 'wrong' or 'alt'. */
 		squares?: Record<string, string>;
 		onmove?: (from: string, to: string) => void;
+		/** Called with the square whenever one is pressed, movable or not. */
+		onselect?: (square: string) => void;
 		/** Describes the position for screen readers. */
 		label: string;
 	}
@@ -32,6 +34,7 @@
 		shapes = [],
 		squares = {},
 		onmove,
+		onselect,
 		label
 	}: Props = $props();
 
@@ -70,6 +73,7 @@
 				showDests: true,
 				events: { after: (from, to) => onmove?.(from, to) }
 			},
+			events: { select: (square) => onselect?.(square) },
 			premovable: { enabled: false },
 			draggable: { showGhost: true },
 			drawable: {

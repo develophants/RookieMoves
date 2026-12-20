@@ -1,6 +1,15 @@
 <script lang="ts">
 	import { resolve } from '$app/paths';
 	import { pliesOf, triggerOf } from '#lib/lessons/index.ts';
+	import {
+		inDays,
+		passesOf,
+		QUIZ_PASSES,
+		quizGap,
+		quizOpensIn,
+		quizStatus,
+		type QuizStatus
+	} from '#lib/progress/quiz.ts';
 	import { openingScore, score, statusOf, type Status } from '#lib/progress/scoring.ts';
 	import { progress } from '#lib/progress/store.svelte.ts';
 	import Ring from '#lib/ui/Ring.svelte';
@@ -63,6 +72,35 @@
 		)
 	);
 	const started = $derived(rows.filter((r) => r.status !== 'new').length);
+
+	const saved = $derived(opening.lines.map((l) => progress.line(opening.id, l.id)));
+	const quiz = $derived(progress.quiz(opening.id));
+	const passes = $derived(passesOf(quiz));
+	/** Lines still to go through Learn. The quiz and its prep wait for all of them. */
+	const unlearned = $derived(saved.filter((l) => !l.learned).length);
+	const quizState = $derived(quizStatus(saved, quiz, now));
+	/** When the quiz opens again, in words. Only meaningful while it is closed after a pass. */
+	const opens = $derived(inDays(quizOpensIn(quiz, now)));
+	const quizText = $derived(
+		{
+			locked: '',
+			ready:
+				passes > 0
+					? 'The quiz is open again. Each pass makes the wait before the next one longer.'
+					: `The opponent picks a line at random and you are not told which. No hints. Pass it ${QUIZ_PASSES} times, on different days, to master the opening.`,
+			waiting: `The next try opens ${opens}. Each pass makes the wait before the next one longer.`,
+			mastered: `It stands until the quiz opens again, ${opens}. Passing it then renews the mastery for longer.`,
+			retake: `Time to renew. Pass the quiz again and this opening stays mastered for another ${quizGap(passes + 1)} days.`
+		}[quizState]
+	);
+	const QUIZ_BUTTON: Record<QuizStatus, string> = {
+		locked: '',
+		ready: 'Take the quiz',
+		waiting: '',
+		mastered: '',
+		retake: 'Renew your mastery'
+	};
+
 	const next = $derived(
 		rows.find((r) => r.status === 'refresh') ?? rows.find((r) => r.status === 'new') ?? rows[0]
 	);
@@ -163,6 +201,68 @@
 			>
 				{nextLabel}
 			</a>
+		</section>
+		<section class="flex flex-col gap-3 rounded-2xl border border-line bg-paper p-6">
+			<div class="flex items-baseline justify-between gap-3">
+				<p class="text-[17px] font-bold">Opening quiz</p>
+				{#if quizState === 'locked'}
+					<span
+						class="rounded-full bg-paper px-2.5 py-1 text-[13px] font-semibold text-ink-soft ring-1 ring-line-strong ring-inset"
+					>
+						Locked
+					</span>
+				{:else if quizState === 'retake'}
+					<span
+						class="rounded-full bg-amber-wash px-2.5 py-1 text-[13px] font-semibold text-amber-deep"
+					>
+						Renew
+					</span>
+				{:else if passes > 0}
+					<span
+						class="rounded-full bg-pine-wash px-2.5 py-1 text-[13px] font-semibold text-pine-deep"
+					>
+						{quizState === 'mastered' ? 'Mastered' : `Passed ${passes} of ${QUIZ_PASSES}`}
+					</span>
+				{/if}
+			</div>
+			<p class="text-sm leading-snug text-ink-mute">
+				{#if quizState === 'locked'}
+					The final test: mixed lines and no hints. It opens when you have been through every line
+					in Learn.
+					{unlearned === 1 ? 'One line' : `${unlearned} lines`} to go.
+				{:else}
+					{quizText}
+					{#if quiz && quizState === 'ready' && quiz.clean < quiz.total}
+						Last time: {quiz.clean} of {quiz.total} clean.
+					{/if}
+				{/if}
+			</p>
+			{#if QUIZ_BUTTON[quizState]}
+				<a
+					href={resolve('/openings/[opening]/quiz', { opening: opening.id })}
+					class="flex h-12 items-center justify-center rounded-xl border border-line-strong bg-paper font-semibold text-ink hover:bg-mist"
+				>
+					{QUIZ_BUTTON[quizState]}
+				</a>
+			{/if}
+			<div class="mt-1 flex flex-col gap-3 border-t border-line pt-4">
+				<p class="text-[15px] font-bold">Quiz prep</p>
+				<p class="text-sm leading-snug text-ink-mute">
+					{#if quizState === 'locked'}
+						The same mixed lines as a study session, with hints. It opens together with the quiz.
+					{:else}
+						The same mixed lines as a study session. Hints are free and nothing is scored.
+					{/if}
+				</p>
+				{#if quizState !== 'locked'}
+					<a
+						href={resolve('/openings/[opening]/quiz/prep', { opening: opening.id })}
+						class="flex h-12 items-center justify-center rounded-xl border border-line-strong bg-paper font-semibold text-ink hover:bg-mist"
+					>
+						Start quiz prep
+					</a>
+				{/if}
+			</div>
 		</section>
 		<section class="flex flex-col gap-2.5 px-2 text-sm text-ink-soft">
 			<p class="text-[15px] font-bold text-ink">Reading the map</p>
