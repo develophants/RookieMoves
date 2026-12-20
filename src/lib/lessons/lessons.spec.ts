@@ -1,11 +1,28 @@
+import { readFileSync } from 'node:fs';
 import { Chess } from 'chess.js';
 import { describe, expect, it } from 'vitest';
-import { kindsUsed, openings, plain, pliesOf, segments, stepsOf, triggerOf } from './index.ts';
+import {
+	kindsUsed,
+	openings,
+	plain,
+	pliesOf,
+	segments,
+	stepsOf,
+	triggerOf,
+	type Opening
+} from './index.ts';
 
 /**
  * Checks every lesson file. A lesson that fails here would break or mislead in
  * the app, so this runs on every pull request.
+ *
+ * A lesson file that is not in the app yet can be checked too: put its path in
+ * LESSON_DRAFTS, with a semicolon between two paths.
  */
+const drafts = (process.env.LESSON_DRAFTS ?? '')
+	.split(';')
+	.filter(Boolean)
+	.map((path) => JSON.parse(readFileSync(path, 'utf8')) as Opening);
 
 const SQUARE = /^[a-h][1-8]$/;
 
@@ -46,7 +63,7 @@ describe('segments', () => {
 	});
 });
 
-describe.each(openings)('opening $id', (opening) => {
+describe.each([...openings, ...drafts])('opening $id', (opening) => {
 	it('has unique line ids', () => {
 		const ids = opening.lines.map((l) => l.id);
 		expect(new Set(ids).size).toBe(ids.length);

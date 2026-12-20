@@ -49,7 +49,7 @@ The reasons are in [docs/plan.md](docs/plan.md).
 ## Lessons
 
 - One JSON file per opening in `src/lib/lessons/data`, in the format of `src/lib/lessons/types.ts`, listed in `src/lib/lessons/index.ts`. Match the formatting of the existing file: each arrow and mark on one line.
-- `src/lib/lessons/lessons.spec.ts` checks every lesson. It cannot tell whether the chess is right. Check every new line with Stockfish: `node scripts/check-lessons.mjs <opening id>` reports every lesson move, mistake and alternative the engine disagrees with, and the README gives its rules. Check the claims made in asides and mistake texts too: `node scripts/check-lessons.mjs --moves "1.e4 e5 2.Qh5"` prints the engine's lines from a position.
+- `src/lib/lessons/lessons.spec.ts` checks every lesson. It cannot tell whether the chess is right. Check every new line with Stockfish: `node scripts/check-lessons.mjs <opening id>` reports every lesson move, mistake and alternative the engine disagrees with, and the README gives its rules. Choose lines by what beginners actually play: `node scripts/lichess-explorer.mjs <opening id>` gives the share of games for each move and lists common moves no line answers. It reads `LICHESS_TOKEN` from `.env`, which you never open or print. Check the claims made in asides and mistake texts too: `node scripts/check-lessons.mjs --moves "1.e4 e5 2.Qh5"` prints the engine's lines from a position.
 - A hint gives the idea and never names the move.
 - An arrow that starts at the piece that just moved becomes the answer to a tap check. Point those arrows only at real targets.
 - Adding a line to an opening locks its quiz again until the new line is learned.
