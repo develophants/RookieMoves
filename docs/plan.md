@@ -13,8 +13,7 @@ Status: approved by the project owner on 2026-12-19, with one change (nothing is
 - A second opening is in: the Open Game, where the learner plays Black and meets 1.e4 with 1…e5. It has twelve lines, from the Scholar's Mate to the Ruy Lopez. It is the first opening played as Black, and the browser tests now cover Learn, a drill, the quiz and quiz prep from Black's side. The lines are model-drafted from knowledge, without Lichess data, and checked with the engine. The testers have not seen them.
 - The check step of the lesson authoring scripts is built: `node scripts/check-lessons.mjs`. It reports one problem in the Italian Game that is not fixed yet: in the wasted-move line, 7. Nc3 is about a pawn and a half behind 7. e5.
 - The checks run on GitHub for every pull request: type check, lint, unit tests, a production build, the browser tests, a secret scan and a scan of the workflow files.
-- The prototype is hosted on Vercel at [rookie-moves.vercel.app](https://rookie-moves.vercel.app), built from `main`. The browser tests pass against it.
-- The domain is rookiemoves.app. It is not pointed at the site yet.
+- The prototype is live at [rookiemoves.app](https://rookiemoves.app). It is hosted on Vercel and built from `main`, and the browser tests pass against it. The `www` address and [rookie-moves.vercel.app](https://rookie-moves.vercel.app) reach the same site.
 - Not built: sign-in, the database, review sessions, the gather and draft steps of the lesson authoring scripts, and every screen other than home, opening overview, lesson and quiz.
 
 ## What the prototype taught us
@@ -139,12 +138,12 @@ Added from round five of the design:
 ### 2. Repository, checks and preview deploys
 
 - A GitHub repository, with the checks running on every pull request: type check, lint, unit tests including lesson validation, a production build, and the browser tests. **Done:** the repository is public, `main` changes only through a pull request with the checks green, and [the workflow](../.github/workflows/ci.yml) also scans every commit for secrets and scans itself for unsafe patterns. The browser tests still run against the dev server.
-- A Vercel project with preview deploys, and rookiemoves.app pointed at it. The `.app` domain only works over HTTPS, which Vercel provides. **Done:** the project, which deploys `main` to production and gives each pull request a preview. The domain is still to do.
+- A Vercel project with preview deploys, and rookiemoves.app pointed at it. The `.app` domain only works over HTTPS, which Vercel provides. **Done:** the project deploys `main` to production and gives each pull request a preview, and the domain serves the site over HTTPS.
 - A spelling check in lesson validation that fails on common British spellings.
 
 **Done when** a push produces a preview link and a green check run.
 
-**Needs from the owner:** the DNS records for rookiemoves.app.
+**Needs from the owner:** nothing more. The Vercel project and the DNS records are in place.
 
 ### 3. The designed app
 
