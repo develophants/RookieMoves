@@ -58,6 +58,10 @@ The engine does some of that. `node scripts/check-lessons.mjs` asks Stockfish ab
 - a move listed as a mistake loses less than 0.8 of a pawn
 - a move listed as an alternative loses 0.8 of a pawn or more
 
+What people actually play is the other half. `node scripts/lichess-explorer.mjs open-game` asks the Lichess opening explorer how often each move of a lesson is played, by players of about the level this app is for. It also lists the common moves of the opponent that no line answers. It needs a Lichess token: copy [.env.example](.env.example) to `.env` and fill it in. Only this script calls Lichess. The app never does.
+
+Both scripts also take the path of a lesson file that is not in the app yet. So do the lesson tests, with `LESSON_DRAFTS=path/to/draft.json npx vitest --run src/lib/lessons`.
+
 A claim in the text, such as "the queen takes on f7 and it is checkmate", has to be checked by hand. `node scripts/check-lessons.mjs --moves "1.e4 e5 2.Qh5 Nc6 3.Bc4 Nf6"` prints the engine's best lines from a position. The engine cannot tell whether a line is worth teaching or whether a child will follow the explanation, so lessons still need a human review.
 
 ## Where things are

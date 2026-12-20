@@ -11,10 +11,10 @@ Status: approved by the project owner on 2026-12-19, with one change (nothing is
 - Round four is built into the prototype where it does not need sign-in or the review session: the quiz card and its states on the overview, the quiz and prep pages, the board states of both, the Quizzes section and quiz lines on Home, and the level picker and line-complete wording in the lesson. Round five is built the same way. What is left of both is listed under milestone 3.
 - Four more lines were added after round five, which makes eleven: the Two Knights defended well (5…Na5), the copycat (2…Nf6), Black defending with 2…d6, and an early queen (2…Qf6). They are model-drafted and checked with the engine, and the testers have not seen them. A quiz still asks six lines, so it now leaves five out each time.
 - A second opening is in: the Open Game, where the learner plays Black and meets 1.e4 with 1…e5. It has twelve lines, from the Scholar's Mate to the Ruy Lopez. It is the first opening played as Black, and the browser tests now cover Learn, a drill, the quiz and quiz prep from Black's side. The lines are model-drafted from knowledge, without Lichess data, and checked with the engine. The testers have not seen them.
-- The check step of the lesson authoring scripts is built: `node scripts/check-lessons.mjs`. Both openings pass it. It found one problem in the Italian Game, which is fixed: the wasted-move line used to end with 7. Nc3, about a pawn and a half behind 7. e5, and now ends with 7. e5.
+- Two steps of the lesson authoring scripts are built. Gather is `node scripts/lichess-explorer.mjs`, which needs a Lichess token in `.env`. Check is `node scripts/check-lessons.mjs`. Both openings pass the check. It found one problem in the Italian Game, which is fixed: the wasted-move line used to end with 7. Nc3, about a pawn and a half behind 7. e5, and now ends with 7. e5.
 - The checks run on GitHub for every pull request: type check, lint, unit tests, a production build, the browser tests, a secret scan and a scan of the workflow files.
 - The prototype is live at [rookiemoves.app](https://rookiemoves.app). It is hosted on Vercel and built from `main`, and the browser tests pass against it. The `www` address and [rookie-moves.vercel.app](https://rookie-moves.vercel.app) reach the same site.
-- Not built: sign-in, the database, review sessions, the gather and draft steps of the lesson authoring scripts, and every screen other than home, opening overview, lesson and quiz.
+- Not built: sign-in, the database, review sessions, the draft step of the lesson authoring scripts, and every screen other than home, opening overview, lesson and quiz.
 
 ## What the prototype taught us
 
@@ -182,7 +182,7 @@ Signing in is only for keeping history and progress. Every screen works signed o
 
 The app never calls Lichess. These scripts run on the author's machine and produce a lesson file for review.
 
-1. **Gather:** query the Lichess opening explorer, with a personal token, for what low-rated players actually play from each position, and keep the frequencies.
+1. **Gather:** query the Lichess opening explorer, with a personal token, for what low-rated players actually play from each position, and keep the frequencies. This step is built as `scripts/lichess-explorer.mjs`. For a lesson it gives the share of games in which each move is played, the share of games that get to each line, and the common moves of the opponent that no line answers.
 2. **Draft:** have a model write the lines, reasons, ideas, expected mistakes and alternatives in the lesson format, in American English.
 3. **Check:** run Stockfish on every position. The lesson move must not be a blunder, every "mistake" must really be worse, and every "alternative" must be close to the lesson move. This step is built as `scripts/check-lessons.mjs`. At depth 18, the lesson move has to be within 0.35 of a pawn of the engine's choice, or have the engine's choice listed as an alternative and lose less than 0.8. A mistake has to lose at least 0.8, and an alternative less than that.
 4. **Validate:** the existing lesson tests.
@@ -190,7 +190,9 @@ The app never calls Lichess. These scripts run on the author's machine and produ
 
 **Done when** the Italian Game has been regenerated through the scripts and compared with the hand-drafted version.
 
-**Not yet confirmed:** the explorer's rating bands, rate limits and terms. Its API pages blocked automated reading during the first scan, so this needs a manual check. The fallback is Lichess's monthly game files. Lichess ratings also run higher than Chess.com's, so "1000-rated" has to be mapped to the right band.
+**Found out by using it:** the explorer answers only requests that carry a token, and a token with no permissions is enough. It asks for a pause after a few dozen requests in a row, so the script makes one request a second, waits a minute when asked, and keeps every answer on disk. The rating groups start at 0, 1000, 1200, 1400, 1600, 1800, 2000, 2200 and 2500.
+
+**Not yet confirmed:** the explorer's terms, which still need a manual read. Lichess ratings run higher than Chess.com's, so "1000-rated" has to be mapped to the right groups. The script uses Lichess 1000 to 1599 unless told otherwise, and that mapping is a guess for the owner to confirm.
 
 ### 6. Content
 
