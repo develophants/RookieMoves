@@ -7,7 +7,7 @@ Status: approved by the project owner on 2026-12-19, with one change (nothing is
 - The first prototype is committed (`871eed9`): the Italian Game with five lines, Learn mode, Drill at Easy, Medium and Hard, engine feedback on moves the lesson does not cover, mastery scoring, and progress kept in the browser.
 - Milestone 1 is built on top of it: the new Learn and Easy, tap checks, the opening quiz, and two more lines. The testers have tried these.
 - Built after that retest and not yet tried: a quiz that takes three passes on different days, and quiz prep.
-- The design canvas has two rounds: 23 artboards covering every screen in the original brief, plus the review session, the account menu, signed-out states and phone layouts.
+- The design canvas has three rounds and 36 artboards. Rounds one and two cover every screen in the original brief, plus the review session, the account menu, signed-out states and phone layouts. Round three adds find the move first, the tap check, the opening quiz and the review summary. It was drawn before the quiz was spread over days, so it shows a quiz that is passed once, and it has no quiz prep. [The round-four note](design/round-4-note.md) asks for those.
 - The domain is rookiemoves.app.
 - Not built: sign-in, the database, review sessions, the lesson authoring scripts, and every screen other than home, opening overview, lesson and quiz.
 
@@ -128,12 +128,12 @@ Build the screens from the canvas, replacing the prototype's stand-ins. The colo
 - **Shell:** wordmark and favicon, top navigation, account menu.
 - **Screens:** landing, home in its three states (signed in, signed out, first visit), opening catalogue, opening overview with nested lines, line complete as a full screen.
 - **Lesson screen:** desktop, phone and short phone, with every state on the canvas, plus the phone bottom sheet for mode and level.
-- **Review session:** lines that are due, across openings, in the same session shell the quiz uses. It needs an end-of-session summary, which the canvas does not have yet.
+- **Review session:** lines that are due, across openings, in the same session shell the quiz uses, with the end-of-session summary from round three.
 - **Lesson format additions the designs need:** a dashed "what if" arrow style, a short confirmation line for a correct move, a headline for line complete, a parent line for nesting, and catalogue details for each opening (tagline, main idea, thumbnail position).
 
 **Done when** every screen matches the canvas at 1440 and 390 pixels wide, checked by screenshot, and the browser test plays a lesson at phone size.
 
-**Depends on** round three of the design, for the new Learn states, the quiz and the fixes in [the round-three note](design/round-3-note.md).
+**Depends on** round four of the design for the quiz's states over days, quiz prep and the meaning of "mastered", all in [the round-four note](design/round-4-note.md). Round three already covers the new Learn states, the tap check, the quiz screens and the fixes, so those can be built without waiting.
 
 ### 4. Accounts and saved progress
 
@@ -203,5 +203,6 @@ Leaderboards, playing full games, paid tiers, native apps, languages other than 
 - **The waits are guesses.** Mastering an opening takes at least five days, and after that the quiz is closed for weeks at a time, with quiz prep and the single lines to do in between. The numbers are the usual spaced-practice ladder, not something tested here. The next retest has to show how they feel.
 - **A pass may be too easy to get.** A quiz with a miss shows the right move and can be retaken at once, with the answers fresh. If that turns out to matter, the fix is one try a day.
 - **Young users.** The first testers include a child. Before a public launch, check what applies to collecting a child's Google account details, and store as little as possible.
-- **Color alone.** The design's green and blue have nearly the same lightness, and the arrows are faint on dark squares. Both are in the round-three note.
+- **A signed-out learner cannot master an opening.** Signed-out progress is gone when the tab closes, and the second pass is a day away at the earliest. That is a fair reason to sign in, but the quiz has to say so at the first pass, or it promises a tomorrow that will not come. It is in the round-four note.
+- **Color alone.** The design's green and blue had nearly the same lightness, and the arrows were faint on dark squares. Round three of the design answers both, with solid, double and dashed lines and a white edge on arrows and rings. The build has to carry that over.
 - **Dashed arrows.** It is not confirmed that the board library can draw them. They may need a custom overlay.

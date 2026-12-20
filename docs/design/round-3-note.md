@@ -1,5 +1,7 @@
 # Round three: changes to the Rookie Moves designs
 
+Status: the designer's round three answers items 1 to 18. Items 19 to 22 were added after that round was drawn, so nothing has been designed for them. They are carried forward, with what a review of round three found, in [the round-four note](round-4-note.md). Send that note, not this one.
+
 Round two is approved as the base. Everything not mentioned here stays as it is.
 
 ## Why this round
