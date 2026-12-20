@@ -1,13 +1,14 @@
 # Rookie Moves: implementation plan
 
-Status: approved by the project owner on 2026-12-19, with one change (nothing is saved without signing in). Milestone 1 has been through one retest. The changes that came out of that retest are built and waiting for the testers. Written after the first testers tried the prototype and the designer returned round two.
+Status: approved by the project owner on 2026-12-19, with one change (nothing is saved without signing in). Milestone 1 has been through one retest. The changes that came out of that retest are built, the designer's round four for them is built into the prototype, and both are waiting for the testers. Written after the first testers tried the prototype and the designer returned round two.
 
 ## Where we are
 
-- The first prototype is committed (`871eed9`): the Italian Game with five lines, Learn mode, Drill at Easy, Medium and Hard, engine feedback on moves the lesson does not cover, mastery scoring, and progress kept in the browser.
+- The first prototype is committed (`871eed9`): the Italian Game with five lines, Learn mode, Drill at Easy, Medium and Hard, engine feedback on moves the lesson does not cover, line scores, and progress kept in the browser.
 - Milestone 1 is built on top of it: the new Learn and Easy, tap checks, the opening quiz, and two more lines. The testers have tried these.
-- Built after that retest and not yet tried: a quiz that takes three passes on different days, and quiz prep.
-- The design canvas has three rounds and 36 artboards. Rounds one and two cover every screen in the original brief, plus the review session, the account menu, signed-out states and phone layouts. Round three adds find the move first, the tap check, the opening quiz and the review summary. It was drawn before the quiz was spread over days, so it shows a quiz that is passed once, and it has no quiz prep. [The round-four note](design/round-4-note.md) asks for those.
+- Built after that retest and not yet tried: a quiz that takes three passes on different days, and quiz prep, both with the look and wording of round four of the design.
+- The design canvas has four rounds and 43 artboards. Rounds one and two cover every screen in the original brief, plus the review session, the account menu, signed-out states and phone layouts. Round three adds find the move first, the tap check, the opening quiz and the review summary. Round four answers [the round-four note](design/round-4-note.md): the quiz over days, quiz prep, the ladder of waits, and the words "Solid" for a line and "Mastered" for an opening.
+- Round four is built into the prototype where it does not need sign-in or the review session: the quiz card and its states on the overview, the quiz and prep pages, the board states of both, the Quizzes section and quiz lines on Home, and the level picker and line-complete wording in the lesson. What is left of it is listed under milestone 3.
 - The domain is rookiemoves.app.
 - Not built: sign-in, the database, review sessions, the lesson authoring scripts, and every screen other than home, opening overview, lesson and quiz.
 
@@ -68,7 +69,7 @@ Sources: [Rohrer and colleagues (2005), overlearning](https://digitalcommons.usf
 - The first scenario starts from move 1. Later ones start where the lines split, with the opponent's choice played on the board.
 - No hints. A wrong move shows the lesson move, counts as a miss, and play goes on.
 - Every line in the opening comes up once. For openings with more than six lines, a quiz takes six, favoring lines that are weak or due for a refresh.
-- Each scenario counts as a Hard run of its line, so the quiz feeds the same mastery score and review schedule.
+- Each scenario counts as a Hard run of its line, so the quiz feeds the same line score and review schedule.
 - **Passing once is not the end.** A quiz is passed when every scenario is clean, and three passes master the opening.
 - **Each pass makes the next wait longer.** After a pass the quiz closes: for 1 day after the first, then 3, 7, 14, 30, 60 and 90 days, where it stays. The overview shows "Passed 1 of 3" and when the next try opens. Three passes take at least five days.
 - **Mastery has to be renewed, less often each time.** A mastered opening stands until the quiz opens again: a week after the third pass, then two weeks, a month, two months, and every three months from then on. Passing renews it. It never becomes permanent.
@@ -80,14 +81,14 @@ Sources: [Rohrer and colleagues (2005), overlearning](https://digitalcommons.usf
 
 - A study session with the quiz's shape: the opponent picks lines at random and their names are hidden.
 - Every move has a hint on request, the idea first and then the move. The reason is shown after each right move, and the line is named as soon as its scenario ends.
-- Nothing is scored. It counts as a day of practice for the streak and changes no line's mastery.
+- Nothing is scored. It counts as a day of practice for the streak and changes no line's score.
 - It opens together with the quiz and never closes. It is the warm-up before a try at the quiz, and what there is to do while the quiz is closed after a pass.
 
 ### Scoring
 
-Keep the prototype's rules in [src/lib/progress/scoring.ts](../src/lib/progress/scoring.ts): a run's score is its accuracy times the level's cap (40, 70, 100), a line's mastery is its best level result, and a line comes due after 1, 3, 7, 14, 30, 60 then 90 days of clean runs. The last two steps were added with the quiz's growing waits, so the two schedules agree. These make "100% means every line clean on Hard" true. The design mockups show numbers that break the rule (92% on Medium with a hint) and need correcting.
+Keep the prototype's rules in [src/lib/progress/scoring.ts](../src/lib/progress/scoring.ts): a run's score is its accuracy times the level's cap (40, 70, 100), a line's score is its best level result, and a line comes due after 1, 3, 7, 14, 30, 60 then 90 days of clean runs. The last two steps were added with the quiz's growing waits, so the two schedules agree. These make "100% means every line clean on Hard" true. The design mockups show numbers that break the rule (92% on Medium with a hint) and need correcting.
 
-The opening's ring is the average of its lines, so it can reach 100% before the quiz has been passed three times. How the two are shown together is a question for the designer.
+The opening's ring is the average of its lines, so it can reach 100% before the quiz has been passed three times. Round four keeps the two apart by name. The ring is the "line score", and a line at 100 is "Solid". "Mastered" is said only of an opening, after three quiz passes, and is shown with the pass pips and the rook, never with the ring.
 
 ## Milestones
 
@@ -108,6 +109,15 @@ Added after the first retest:
 - Three passes of the quiz to master an opening, a longer wait after each pass, and a renewal each time the wait runs out.
 - Quiz prep.
 - Tests: unit tests for the pass count and the quiz's states; browser tests for a quiz pass and a full prep session.
+
+Added from round four of the design:
+
+- The quiz card on the overview in all its states, with quiz prep under it in blue and marked "Not scored".
+- The quiz and prep pages (locked, intro, closed, results, mastered, renewal) with the three pass pips and the ladder of waits. Waits of up to a week are given in days and longer ones as a date.
+- In the quiz, a wrong move shows the lesson move as a miss and the scenario goes on. In prep, the reason is shown after each right move and the line is named when its scenario ends.
+- A Quizzes section on Home for quizzes that are open or due for renewal, and a line about the quiz on each opening's card.
+- A line that has been through Learn and not drilled reads "Learned", not "New".
+- Tests: unit tests for the wording of waits and dates; browser tests for a quiz miss, the wait after a second pass, and mastery and its renewal.
 
 **Done when** the testers have used it across at least a week, and we know: whether "passed 1 of 3, opens tomorrow" brings them back or puts them off, whether quiz prep gets used, and whether three passes feels earned or like a chore. The first retest answered the earlier questions: the prompt gets read, and a wrong try in Learn is fine. The loop is adjusted before anything else is built on it.
 
@@ -133,7 +143,9 @@ Build the screens from the canvas, replacing the prototype's stand-ins. The colo
 
 **Done when** every screen matches the canvas at 1440 and 390 pixels wide, checked by screenshot, and the browser test plays a lesson at phone size.
 
-**Depends on** round four of the design for the quiz's states over days, quiz prep and the meaning of "mastered", all in [the round-four note](design/round-4-note.md). Round three already covers the new Learn states, the tap check, the quiz screens and the fixes, so those can be built without waiting.
+**Left over from round four**, to build here or in milestone 4: the phone-only details of the lesson and quiz (the icon back arrow and the square Previous button), line complete as a full screen on a phone, "Refresh 2 lines" on the closed quiz page (it needs the review session, so the page links to one line that is due for now), a Previous button after a right move in prep, and the signed-out quiz states ("Sign in to keep this pass"), which wait for sign-in.
+
+**Back to the designer:** [the round-five note](design/round-5-note.md) lists what a review of round four found. It is a clean-up, with no new features.
 
 ### 4. Accounts and saved progress
 
@@ -142,7 +154,7 @@ Signing in is only for keeping history and progress. Every screen works signed o
 - **Stack:** the same as ScreenTimeBank. Neon Postgres through `pg` and Drizzle, with migrations run at build time. Google sign-in with `arctic`, a random session token stored only as a hash, and a 90-day sliding session.
 - **Copy the pattern, not the product:** ScreenTimeBank's families, member roles, invitations, parent PIN and push code stay behind. Each file that comes across is reviewed first, because this repository is public and GPL.
 - **Tables:** `users` (Google id, email, name), `sessions`, `runs` (one row per finished drill, quiz scenario or review line: opening, line, level, per-move results, time) and `learned` (lines taken through Learn).
-- **Progress is a log of runs.** Mastery, due dates and the streak are worked out from the log with the scoring functions that already exist, on the client and the server alike. That gives history for free and makes merging simple.
+- **Progress is a log of runs.** Scores, quiz passes, due dates and the streak are worked out from the log with the scoring functions that already exist, on the client and the server alike. That gives history for free and makes merging simple.
 - **Signed out:** nothing is saved. Progress lasts for the visit: it is held in the tab's session storage, so it survives a reload and the trip to Google and back, and it is gone when the tab closes. The app says so plainly. A signed-out visitor has no streak and nothing ever comes due for review.
 - **Signing in during a visit:** the runs from that visit are uploaded to the account, matched by a run id made in the browser so nothing is counted twice. Signing in after a lesson keeps that lesson.
 - **Until this milestone,** the prototype keeps progress in the browser's local storage as a stand-in, so that testing can span days. This milestone replaces it.

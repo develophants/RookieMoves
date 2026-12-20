@@ -14,7 +14,7 @@ This is an early prototype. It has one opening, the Italian Game, with seven lin
 - **The quiz** opens once you have learned every line of an opening. The opponent picks a line at random, you are not told which, and there are no hints. Passing it once is not the end. It takes three passes to master the opening, the wait before the next try grows with each pass, and a mastered opening has to be renewed from time to time, because what you recall again after a gap is what lasts.
 - **Quiz prep** is the same thing as a study session: hints are free and nothing is scored.
 - When you play a move the lesson does not teach, the app tells you whether it is a mistake or a reasonable move. Lesson authors can write that feedback for the moves they expect. For any other move, Stockfish decides.
-- Each line has a mastery score. Only a clean run on Hard, or a clean quiz scenario, reaches 100%. A line comes up for a refresh after a while, and the wait grows with each clean run.
+- Each line has a score. Only a clean run on Hard, or a clean quiz scenario, reaches 100, and a line at 100 is called solid. A line comes up for a refresh after a while, and the wait grows with each clean run. "Mastered" is kept for a whole opening, after three quiz passes.
 
 Progress is kept in your browser for now. That is a stand-in: once sign-in is built, progress will be saved only for people who sign in.
 

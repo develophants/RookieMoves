@@ -1,5 +1,7 @@
 # Round four: the quiz takes several days
 
+Status: the designer's round four answers this note, and it is built into the prototype. What a review of round four found is in [the round-five note](round-5-note.md). Send that note, not this one.
+
 Round three is approved as the base. Find the move first, the tap check, the opening quiz, the review summary, the signed-out states, the phone layouts and the fixes are all in, and everything not mentioned here stays as it is.
 
 ## Why this round
