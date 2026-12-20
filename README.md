@@ -2,7 +2,7 @@
 
 A free, open-source web app that teaches chess openings to beginners (players rated around 1000). You learn an opening one short line at a time, with a reason for every move, then drill it until you can play it from memory.
 
-This is an early prototype. It has one opening, the Italian Game, with seven lines. The plan for the rest is in [docs/plan.md](docs/plan.md).
+This is an early prototype. It has one opening, the Italian Game, with eleven lines. The plan for the rest is in [docs/plan.md](docs/plan.md).
 
 ## How it works
 

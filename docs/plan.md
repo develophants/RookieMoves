@@ -1,14 +1,16 @@
 # Rookie Moves: implementation plan
 
-Status: approved by the project owner on 2026-12-19, with one change (nothing is saved without signing in). Milestone 1 has been through one retest. The changes that came out of that retest are built, the designer's round four for them is built into the prototype, and both are waiting for the testers. Written after the first testers tried the prototype and the designer returned round two.
+Status: approved by the project owner on 2026-12-19, with one change (nothing is saved without signing in). Milestone 1 has been through one retest. The changes that came out of that retest are built, the designer's rounds four and five for them are built into the prototype, and both are waiting for the testers. Written after the first testers tried the prototype and the designer returned round two.
 
 ## Where we are
 
-- The first prototype is committed (`871eed9`): the Italian Game with five lines, Learn mode, Drill at Easy, Medium and Hard, engine feedback on moves the lesson does not cover, line scores, and progress kept in the browser.
+- The first prototype is the first commit on `main`: the Italian Game with five lines, Learn mode, Drill at Easy, Medium and Hard, engine feedback on moves the lesson does not cover, line scores, and progress kept in the browser.
 - Milestone 1 is built on top of it: the new Learn and Easy, tap checks, the opening quiz, and two more lines. The testers have tried these.
-- Built after that retest and not yet tried: a quiz that takes three passes on different days, and quiz prep, both with the look and wording of round four of the design.
-- The design canvas has four rounds and 43 artboards. Rounds one and two cover every screen in the original brief, plus the review session, the account menu, signed-out states and phone layouts. Round three adds find the move first, the tap check, the opening quiz and the review summary. Round four answers [the round-four note](design/round-4-note.md): the quiz over days, quiz prep, the ladder of waits, and the words "Solid" for a line and "Mastered" for an opening.
-- Round four is built into the prototype where it does not need sign-in or the review session: the quiz card and its states on the overview, the quiz and prep pages, the board states of both, the Quizzes section and quiz lines on Home, and the level picker and line-complete wording in the lesson. What is left of it is listed under milestone 3.
+- Built after that retest and not yet tried: a quiz that takes three passes on different days, and quiz prep, both with the look and wording of rounds four and five of the design.
+- The design canvas has five rounds. Rounds one and two cover every screen in the original brief, plus the review session, the account menu, signed-out states and phone layouts. Round three adds find the move first, the tap check, the opening quiz and the review summary. Round four answers [the round-four note](design/round-4-note.md): the quiz over days, quiz prep, the ladder of waits, and the words "Solid" for a line and "Mastered" for an opening. Round five answers [the round-five note](design/round-5-note.md): a clean-up, the frames that were missing, and two answers.
+- Round four is built into the prototype where it does not need sign-in or the review session: the quiz card and its states on the overview, the quiz and prep pages, the board states of both, the Quizzes section and quiz lines on Home, and the level picker and line-complete wording in the lesson. Round five is built the same way. What is left of both is listed under milestone 3.
+- Four more lines were added after round five, which makes eleven: the Two Knights defended well (5…Na5), the copycat (2…Nf6), Black defending with 2…d6, and an early queen (2…Qf6). They are model-drafted and checked with the engine, and the testers have not seen them. A quiz still asks six lines, so it now leaves five out each time.
+- The checks run on GitHub for every pull request: type check, lint, unit tests, a production build, the browser tests, a secret scan and a scan of the workflow files.
 - The domain is rookiemoves.app.
 - Not built: sign-in, the database, review sessions, the lesson authoring scripts, and every screen other than home, opening overview, lesson and quiz.
 
@@ -119,17 +121,27 @@ Added from round four of the design:
 - A line that has been through Learn and not drilled reads "Learned", not "New".
 - Tests: unit tests for the wording of waits and dates; browser tests for a quiz miss, the wait after a second pass, and mastery and its renewal.
 
+Added from round five of the design:
+
+- Quiz prep gives two hints. The first shows the idea and rings the piece to move. The second shows the move and keeps the reason back until it is played.
+- A wrong move in prep is taken back without a verdict, and the learner tries again. After a right move, Previous looks back over the moves so far and changes nothing.
+- The quiz intro for a first try and for a renewal, the closed page for a mastered opening, and the ladder on a try that was not a pass. Quiz prep is offered after every pass, the third included.
+- Finishing Learn on the last line still to learn says that the quiz is open, and offers the quiz, quiz prep and the drill.
+- Line complete offers the next level only after a clean run. After any other run it offers the same level again and says what a clean run leads to.
+- "line score" under the percent on each of Home's cards, and "Learned, not drilled yet. Easy is the next step." on the overview.
+- Tests: browser tests for both hints, a wrong move and Previous in prep, the first-try and renewal intros, and the screen that opens the quiz.
+
 **Done when** the testers have used it across at least a week, and we know: whether "passed 1 of 3, opens tomorrow" brings them back or puts them off, whether quiz prep gets used, and whether three passes feels earned or like a chore. The first retest answered the earlier questions: the prompt gets read, and a wrong try in Learn is fine. The loop is adjusted before anything else is built on it.
 
 ### 2. Repository, checks and preview deploys
 
-- A GitHub repository, with the checks running on every push: type check, lint, unit tests including lesson validation, and the browser test. The browser test can run a production build there, which this Windows machine cannot do without Developer Mode.
+- A GitHub repository, with the checks running on every pull request: type check, lint, unit tests including lesson validation, a production build, and the browser tests. **Done:** the repository is private for now, and [the workflow](../.github/workflows/ci.yml) also scans every commit for secrets and scans itself for unsafe patterns. The browser tests still run against the dev server.
 - A Vercel project with preview deploys, and rookiemoves.app pointed at it. The `.app` domain only works over HTTPS, which Vercel provides.
 - A spelling check in lesson validation that fails on common British spellings.
 
 **Done when** a push produces a preview link and a green check run.
 
-**Needs from the owner:** where the repository lives and whether it is public from the start, the Vercel project, and the DNS records.
+**Needs from the owner:** the Vercel project and the DNS records. Before the repository is made public: which email address the commits carry, and how `main` gets the work that is on branches.
 
 ### 3. The designed app
 
@@ -143,9 +155,9 @@ Build the screens from the canvas, replacing the prototype's stand-ins. The colo
 
 **Done when** every screen matches the canvas at 1440 and 390 pixels wide, checked by screenshot, and the browser test plays a lesson at phone size.
 
-**Left over from round four**, to build here or in milestone 4: the phone-only details of the lesson and quiz (the icon back arrow and the square Previous button), line complete as a full screen on a phone, "Refresh 2 lines" on the closed quiz page (it needs the review session, so the page links to one line that is due for now), a Previous button after a right move in prep, and the signed-out quiz states ("Sign in to keep this pass"), which wait for sign-in.
+**Left over from rounds four and five**, to build here or in milestone 4: the phone-only details of the lesson and quiz (the icon back arrow and the square Previous button), line complete as a full screen on a phone, "Refresh 2 lines" on the closed quiz page (it needs the review session, so the page links to one line that is due for now), the "Next: {line}" button and the streak row on line complete, the quiz on the landing page, the first-visit steps on Home, and the signed-out states of the quiz, of prep and of Home after a pass ("Sign in to keep this pass"), which wait for sign-in.
 
-**Back to the designer:** [the round-five note](design/round-5-note.md) lists what a review of round four found. It is a clean-up, with no new features.
+**Back to the designer:** nothing is waiting. Round five answered every item in [the round-five note](design/round-5-note.md).
 
 ### 4. Accounts and saved progress
 
