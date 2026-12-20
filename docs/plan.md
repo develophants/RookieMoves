@@ -135,13 +135,13 @@ Added from round five of the design:
 
 ### 2. Repository, checks and preview deploys
 
-- A GitHub repository, with the checks running on every pull request: type check, lint, unit tests including lesson validation, a production build, and the browser tests. **Done:** the repository is private for now, and [the workflow](../.github/workflows/ci.yml) also scans every commit for secrets and scans itself for unsafe patterns. The browser tests still run against the dev server.
+- A GitHub repository, with the checks running on every pull request: type check, lint, unit tests including lesson validation, a production build, and the browser tests. **Done:** the repository is public, `main` changes only through a pull request with the checks green, and [the workflow](../.github/workflows/ci.yml) also scans every commit for secrets and scans itself for unsafe patterns. The browser tests still run against the dev server.
 - A Vercel project with preview deploys, and rookiemoves.app pointed at it. The `.app` domain only works over HTTPS, which Vercel provides.
 - A spelling check in lesson validation that fails on common British spellings.
 
 **Done when** a push produces a preview link and a green check run.
 
-**Needs from the owner:** the Vercel project and the DNS records. Before the repository is made public: which email address the commits carry, and how `main` gets the work that is on branches.
+**Needs from the owner:** the Vercel project and the DNS records.
 
 ### 3. The designed app
 
