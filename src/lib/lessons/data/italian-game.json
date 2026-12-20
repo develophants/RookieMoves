@@ -527,10 +527,17 @@
 					"arrows": [{ "from": "f6", "to": "e4", "kind": "threat" }]
 				},
 				{
-					"san": "Nc3",
-					"why": "Develop and [defend e4](aim). You have three pieces out against one, and you can castle next move.",
-					"arrows": [{ "from": "c3", "to": "e4", "kind": "aim" }],
-					"hint": "Your e4 pawn is attacked. Defend it with a move that also develops a piece."
+					"san": "e5",
+					"why": "Push the pawn and [attack the knight](aim). It has no good square. At home or on the edge it does nothing, and on g4 or h5 one of your pawns attacks it again and wins it.",
+					"arrows": [{ "from": "e5", "to": "f6", "kind": "aim" }],
+					"hint": "Your e4 pawn is attacked. It can do better than be defended: it can attack the piece that attacks it.",
+					"mistakes": [
+						{
+							"san": "Nc3",
+							"title": "There is something stronger",
+							"text": "Defending the pawn with a developing move is natural, and you are still better. But the pawn can attack the knight first. The knight has no good square, so Black loses even more time, and you can develop afterwards."
+						}
+					]
 				}
 			]
 		},
