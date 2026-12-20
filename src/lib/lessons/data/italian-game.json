@@ -1,0 +1,410 @@
+{
+	"id": "italian-game",
+	"name": "Italian Game",
+	"side": "white",
+	"summary": "Quick development and a bishop aimed at f7, the weakest square near Black's king.",
+	"trunk": [
+		{
+			"san": "e4",
+			"why": "Put a pawn in the centre. It also opens lines for your queen and your bishop.",
+			"hint": "Start by putting a pawn in the middle of the board."
+		},
+		{
+			"san": "e5",
+			"why": "Black does the same and claims a share of the centre."
+		},
+		{
+			"san": "Nf3",
+			"why": "Develop a knight and [attack the e5 pawn](aim) at the same time.",
+			"arrows": [{ "from": "f3", "to": "e5", "kind": "aim" }],
+			"hint": "Bring out a piece that attacks something."
+		},
+		{
+			"san": "Nc6",
+			"why": "Black defends the pawn by developing a knight."
+		},
+		{
+			"san": "Bc4",
+			"why": "The bishop [aims straight at f7](aim), the weakest square near Black's king because only the king guards it. It also clears the way for you to castle.",
+			"arrows": [{ "from": "c4", "to": "f7", "kind": "aim" }],
+			"marks": [{ "square": "f7", "kind": "aim" }],
+			"hint": "Develop your bishop to the square where it points at Black's king side."
+		}
+	],
+	"lines": [
+		{
+			"id": "giuoco-piano",
+			"title": "Giuoco Piano",
+			"summary": "The quiet main line. Build a pawn centre with c3 and d4.",
+			"from": 5,
+			"moves": [
+				{
+					"san": "Bc5",
+					"why": "Black copies you. This bishop [aims at f2](threat), the weak square next to your own king.",
+					"arrows": [{ "from": "c5", "to": "f2", "kind": "threat" }]
+				},
+				{
+					"san": "c3",
+					"why": "A quiet move with a big idea. The pawn [supports the d4 square](aim), so next move you can build a full pawn centre.",
+					"arrows": [{ "from": "c3", "to": "d4", "kind": "aim" }],
+					"hint": "You want to push a pawn to d4. Support that square first.",
+					"alternatives": [
+						{
+							"san": "d3",
+							"text": "4.d3 is a calm, solid move and many players choose it. This lesson teaches 4.c3 because it prepares to take over the centre."
+						},
+						{
+							"san": "O-O",
+							"text": "Castling is always sensible here. This lesson teaches 4.c3 first because it prepares to take over the centre."
+						}
+					]
+				},
+				{
+					"san": "Nf6",
+					"why": "Black develops and [attacks your e4 pawn](threat).",
+					"arrows": [{ "from": "f6", "to": "e4", "kind": "threat" }]
+				},
+				{
+					"san": "d4",
+					"why": "Strike in the centre. Your pawn [attacks the bishop and the e5 pawn](aim), so Black has no time to take on e4.",
+					"arrows": [
+						{ "from": "d4", "to": "c5", "kind": "aim" },
+						{ "from": "d4", "to": "e5", "kind": "aim" }
+					],
+					"hint": "You prepared this pawn push last move. It attacks two things at once.",
+					"alternatives": [
+						{
+							"san": "d3",
+							"text": "5.d3 defends e4 and is perfectly good. This lesson teaches 5.d4 because it is the reason you played c3."
+						}
+					]
+				},
+				{
+					"san": "exd4",
+					"why": "Black trades pawns so that the bishop has time to move."
+				},
+				{
+					"san": "cxd4",
+					"why": "Recapture with the c-pawn. You now have two pawns side by side in the centre, and the [bishop is attacked again](aim).",
+					"arrows": [{ "from": "d4", "to": "c5", "kind": "aim" }],
+					"hint": "Take back so that you keep two pawns side by side in the centre.",
+					"alternatives": [
+						{
+							"san": "e5",
+							"text": "6.e5 is a sharp and respected move. This lesson teaches 6.cxd4 because the big pawn centre is easier to understand and to play."
+						}
+					]
+				},
+				{
+					"san": "Bb4+",
+					"why": "Black saves the bishop by giving check."
+				},
+				{
+					"san": "Bd2",
+					"why": "Block the check by developing a piece. If Black trades bishops, you recapture and develop again.",
+					"hint": "Block the check with a piece that has not moved yet.",
+					"alternatives": [
+						{
+							"san": "Nc3",
+							"text": "7.Nc3 is a real gambit: it gives up a pawn for an attack. It is sound but harder to handle, so this lesson teaches the safer 7.Bd2."
+						}
+					]
+				},
+				{
+					"san": "Bxd2+",
+					"why": "Black trades bishops, with check."
+				},
+				{
+					"san": "Nbxd2",
+					"why": "Recapture with the queenside knight. It develops a piece and [protects e4](aim), which Black's knight was attacking.",
+					"arrows": [{ "from": "d2", "to": "e4", "kind": "aim" }],
+					"hint": "Take back with the piece that will also protect your e4 pawn."
+				}
+			]
+		},
+		{
+			"id": "fried-liver",
+			"title": "Fried Liver chance",
+			"summary": "Black recaptures carelessly on d5 and you sacrifice a knight on f7.",
+			"from": 5,
+			"moves": [
+				{
+					"san": "Nf6",
+					"why": "Black develops and [attacks your e4 pawn](threat). This is the Two Knights Defence.",
+					"arrows": [{ "from": "f6", "to": "e4", "kind": "threat" }]
+				},
+				{
+					"san": "Ng5",
+					"why": "Moving a piece twice is usually wrong, but here it works. Knight and bishop now [both attack f7](aim), and only the king defends it.",
+					"arrows": [
+						{ "from": "g5", "to": "f7", "kind": "aim" },
+						{ "from": "c4", "to": "f7", "kind": "aim" }
+					],
+					"marks": [{ "square": "f7", "kind": "aim" }],
+					"hint": "One square near Black's king is defended only by the king. Bring a second attacker.",
+					"alternatives": [
+						{
+							"san": "d3",
+							"text": "4.d3 calmly defends e4 and is a fine move. This lesson teaches 4.Ng5 because it puts Black under pressure straight away."
+						}
+					]
+				},
+				{
+					"san": "d5",
+					"why": "The only good defence. The pawn blocks your bishop's line to f7 and [attacks the bishop](threat).",
+					"arrows": [{ "from": "d5", "to": "c4", "kind": "threat" }]
+				},
+				{
+					"san": "exd5",
+					"why": "Take the pawn. You win a pawn, your bishop is safe, and Black has to decide how to take back.",
+					"hint": "A black pawn is attacking your bishop. You can capture it with a pawn.",
+					"mistakes": [
+						{
+							"san": "Bxd5",
+							"title": "Wrong piece",
+							"text": "After 5…Nxd5 Black's [queen attacks your knight on g5](threat), and you have traded away the bishop that was aiming at f7. Your attack is over.",
+							"arrows": [{ "from": "d8", "to": "g5", "kind": "threat" }]
+						}
+					]
+				},
+				{
+					"san": "Nxd5",
+					"why": "Black takes back the pawn. It looks natural, but the knight on d5 is now [in your bishop's sights](aim), and that makes a sacrifice on f7 work.",
+					"arrows": [{ "from": "c4", "to": "d5", "kind": "aim" }]
+				},
+				{
+					"san": "Nxf7",
+					"why": "Sacrifice the knight. It [forks the queen and the rook](aim), so the king has to capture it, and then the king is dragged into the open.",
+					"arrows": [
+						{ "from": "f7", "to": "d8", "kind": "aim" },
+						{ "from": "f7", "to": "h8", "kind": "aim" }
+					],
+					"hint": "Your knight can capture a pawn and attack two big pieces at once.",
+					"alternatives": [
+						{
+							"san": "d4",
+							"text": "6.d4 is also very strong. This lesson teaches the sacrifice because it is the most direct way to punish Black's last move."
+						}
+					]
+				},
+				{
+					"san": "Kxf7",
+					"why": "Black has to take the knight, or lose the queen or the rook."
+				},
+				{
+					"san": "Qf3+",
+					"why": "Check. The queen also [attacks the knight on d5](aim) a second time, so Black cannot simply step out of check.",
+					"arrows": [{ "from": "f3", "to": "d5", "kind": "aim" }],
+					"hint": "Give a check with your queen that also attacks the knight on d5."
+				},
+				{
+					"san": "Ke6",
+					"why": "The only way to keep the knight: the king walks into the middle of the board to defend it. That is a very dangerous place for a king."
+				},
+				{
+					"san": "Nc3",
+					"why": "Bring another piece. The knight on d5 is pinned to its king by your bishop, and now [three pieces attack it](aim).",
+					"arrows": [
+						{ "from": "c3", "to": "d5", "kind": "aim" },
+						{ "from": "f3", "to": "d5", "kind": "aim" }
+					],
+					"hint": "The knight on d5 cannot move. Attack it with one more piece."
+				}
+			]
+		},
+		{
+			"id": "ignored-threat",
+			"title": "Black ignores the threat",
+			"summary": "Black plays 4…h6 instead of defending f7. Win a rook with a fork.",
+			"from": 5,
+			"moves": [
+				{
+					"san": "Nf6",
+					"why": "Black develops and [attacks your e4 pawn](threat). This is the Two Knights Defence.",
+					"arrows": [{ "from": "f6", "to": "e4", "kind": "threat" }]
+				},
+				{
+					"san": "Ng5",
+					"why": "Moving a piece twice is usually wrong, but here it works. Knight and bishop now [both attack f7](aim), and only the king defends it.",
+					"arrows": [
+						{ "from": "g5", "to": "f7", "kind": "aim" },
+						{ "from": "c4", "to": "f7", "kind": "aim" }
+					],
+					"marks": [{ "square": "f7", "kind": "aim" }],
+					"hint": "One square near Black's king is defended only by the king. Bring a second attacker.",
+					"alternatives": [
+						{
+							"san": "d3",
+							"text": "4.d3 calmly defends e4 and is a fine move. This lesson teaches 4.Ng5 because it puts Black under pressure straight away."
+						}
+					]
+				},
+				{
+					"san": "h6",
+					"why": "Black tries to chase the knight away, but it is too late. The f7 pawn is [attacked twice](aim) and defended once.",
+					"arrows": [
+						{ "from": "g5", "to": "f7", "kind": "aim" },
+						{ "from": "c4", "to": "f7", "kind": "aim" }
+					]
+				},
+				{
+					"san": "Nxf7",
+					"why": "Take on f7 with the knight. It [forks the queen and the rook](aim), and the king cannot capture it because your bishop protects it.",
+					"arrows": [
+						{ "from": "f7", "to": "d8", "kind": "aim" },
+						{ "from": "f7", "to": "h8", "kind": "aim" }
+					],
+					"hint": "f7 is attacked twice and defended once. Capture with the piece that will attack two things when it lands.",
+					"mistakes": [
+						{
+							"san": "Bxf7+",
+							"title": "Wrong piece",
+							"text": "After 5…Ke7 your bishop and your knight are both under attack, and the [h-pawn takes the knight](threat) next. You lose a piece for one pawn.",
+							"arrows": [{ "from": "h6", "to": "g5", "kind": "threat" }]
+						}
+					]
+				},
+				{
+					"san": "Qe7",
+					"why": "Black saves the queen, but cannot save the rook as well."
+				},
+				{
+					"san": "Nxh8",
+					"why": "Collect the rook. Even if Black later traps your knight in the corner, you have won a rook and a pawn for it.",
+					"hint": "You forked two pieces and one of them moved away. Take the other."
+				}
+			]
+		},
+		{
+			"id": "blackburne-trap",
+			"title": "The Blackburne trap",
+			"summary": "Black plays 3…Nd4 and hopes you grab the pawn on e5. Trade the knight instead.",
+			"from": 5,
+			"moves": [
+				{
+					"san": "Nd4",
+					"why": "Black moves the knight a second time and leaves the [e5 pawn unprotected](threat). It is bait.",
+					"marks": [{ "square": "e5", "kind": "threat" }]
+				},
+				{
+					"san": "Nxd4",
+					"why": "[Take the knight on d4.](move) It was Black's only active piece. Your bishop [still aims at f7](aim), and Black must recapture with a pawn you can attack next with c3.",
+					"arrows": [{ "from": "c4", "to": "f7", "kind": "aim" }],
+					"marks": [{ "square": "f7", "kind": "aim" }],
+					"hint": "Black's knight on d4 is the most active piece on the board. One of your pieces can take it.",
+					"aside": {
+						"title": "What was Black hoping for?",
+						"text": "If you grab the pawn with 4.Nxe5?, Black answers 4…Qg5! and attacks your knight and the g2 pawn at once. Taking the knight first makes that impossible."
+					},
+					"mistakes": [
+						{
+							"san": "Nxe5",
+							"title": "That's the trap",
+							"text": "Grabbing the pawn walks into 4…Qg5!. The queen [attacks your knight and the pawn on g2](threat) at once, and you can't save both.",
+							"arrows": [
+								{ "from": "d8", "to": "g5", "kind": "threat" },
+								{ "from": "g5", "to": "e5", "kind": "threat" },
+								{ "from": "g5", "to": "g2", "kind": "threat" }
+							]
+						}
+					],
+					"alternatives": [
+						{
+							"san": "O-O",
+							"text": "Castling is safe and sensible here, so it isn't a mistake. This lesson teaches 4.Nxd4 because it removes Black's trap right away."
+						},
+						{
+							"san": "c3",
+							"text": "4.c3 chases the knight and is a good move too. This lesson teaches 4.Nxd4 because it is the simplest way to stay out of trouble."
+						}
+					]
+				},
+				{
+					"san": "exd4",
+					"why": "Black has to recapture with the pawn."
+				},
+				{
+					"san": "c3",
+					"why": "[Attack the d4 pawn](aim) straight away. If Black takes, your knight recaptures and you are far ahead in development.",
+					"arrows": [{ "from": "c3", "to": "d4", "kind": "aim" }],
+					"hint": "The pawn on d4 is cramping you. Challenge it with a pawn.",
+					"alternatives": [
+						{
+							"san": "O-O",
+							"text": "Castling first is just as good. This lesson plays 5.c3 to challenge the d4 pawn at once."
+						}
+					]
+				},
+				{
+					"san": "dxc3",
+					"why": "Black takes, which only helps you develop."
+				},
+				{
+					"san": "Nxc3",
+					"why": "Recapture with the knight. You have two pieces out and open lines. Black has nothing developed at all.",
+					"hint": "Take back in the way that develops a piece."
+				}
+			]
+		},
+		{
+			"id": "wasted-move",
+			"title": "A wasted move",
+			"summary": "Black plays 3…h6 and loses time. Open the centre while you are ahead.",
+			"from": 5,
+			"moves": [
+				{
+					"san": "h6",
+					"why": "Black spends a move on the edge of the board to stop Ng5. It develops nothing, so you get a free move in the centre."
+				},
+				{
+					"san": "d4",
+					"why": "Open the centre while you are ahead in development. Your pawn [attacks e5](aim), which is now attacked twice and defended once.",
+					"arrows": [
+						{ "from": "d4", "to": "e5", "kind": "aim" },
+						{ "from": "f3", "to": "e5", "kind": "aim" }
+					],
+					"hint": "Black wasted time. Use yours to strike in the centre with a pawn.",
+					"alternatives": [
+						{
+							"san": "O-O",
+							"text": "Castling is a good move. This lesson teaches 4.d4 because the way to punish lost time is to open the position quickly."
+						},
+						{
+							"san": "c3",
+							"text": "4.c3 prepares d4 and is fine. This lesson plays 4.d4 at once because Black has given you the time to do it."
+						}
+					]
+				},
+				{
+					"san": "exd4",
+					"why": "Black takes, because the e5 pawn could not be held."
+				},
+				{
+					"san": "Nxd4",
+					"why": "Recapture with the knight, which now sits in the middle of the board.",
+					"hint": "Take back the pawn with a piece and bring it to the centre."
+				},
+				{
+					"san": "Nxd4",
+					"why": "Black trades knights."
+				},
+				{
+					"san": "Qxd4",
+					"why": "Take back with the queen. Bringing the queen out early is usually risky, but Black's queenside knight is gone, so nothing can easily chase her from the centre.",
+					"hint": "Recapture the knight. Only one of your pieces can."
+				},
+				{
+					"san": "Nf6",
+					"why": "Black finally develops a piece and [attacks e4](threat).",
+					"arrows": [{ "from": "f6", "to": "e4", "kind": "threat" }]
+				},
+				{
+					"san": "Nc3",
+					"why": "Develop and [defend e4](aim). You have three pieces out against one, and you can castle next move.",
+					"arrows": [{ "from": "c3", "to": "e4", "kind": "aim" }],
+					"hint": "Your e4 pawn is attacked. Defend it with a move that also develops a piece."
+				}
+			]
+		}
+	]
+}

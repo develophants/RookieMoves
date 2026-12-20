@@ -1,0 +1,49 @@
+@import 'tailwindcss';
+@import '@fontsource-variable/inter';
+@import '@fontsource-variable/bricolage-grotesque';
+
+@theme {
+	--font-sans: 'Inter Variable', ui-sans-serif, system-ui, sans-serif;
+	--font-display: 'Bricolage Grotesque Variable', 'Inter Variable', ui-sans-serif, sans-serif;
+
+	--color-mist: #f3f5f2;
+	--color-paper: #ffffff;
+	--color-ink: #18211e;
+	--color-ink-soft: #3e4b46;
+	--color-ink-mute: #4a5752;
+	--color-line: #dde3de;
+	--color-line-strong: #c9d2cc;
+	--color-track: #e3e8e4;
+
+	/* Action and "correct". */
+	--color-pine: #1e6b57;
+	--color-pine-deep: #17543f;
+	--color-pine-wash: #e3f0ea;
+	--color-pine-faded: #8db3a4;
+
+	/* What a piece aims at; a reasonable move. */
+	--color-idea: #2f5fb3;
+	--color-idea-deep: #244c93;
+	--color-idea-wash: #e7eef9;
+
+	/* Danger and mistakes. */
+	--color-coral: #c8442f;
+	--color-coral-deep: #9a3020;
+	--color-coral-wash: #fbe9e5;
+
+	/* Hints only. */
+	--color-amber: #d99a2b;
+	--color-amber-deep: #7a4f0e;
+	--color-amber-wash: #fbf1de;
+}
+
+body {
+	background: var(--color-mist);
+	color: var(--color-ink);
+	font-family: var(--font-sans);
+}
+
+a,
+button {
+	cursor: pointer;
+}
