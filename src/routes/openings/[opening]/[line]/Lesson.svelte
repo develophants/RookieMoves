@@ -727,7 +727,8 @@
 						{#if level !== 'hard'}A clean run on Hard scores 100.{/if}
 					</p>
 				</div>
-				{#if nextLevel && phase.run === runScore(level, 1)}
+				<!-- Every move right is enough to be offered the next level, even with an idea asked for. -->
+				{#if nextLevel && phase.right === myMoves}
 					<button type="button" class={PRIMARY} onclick={() => startDrill(nextLevel)}>
 						Try it on {LEVEL_NAME[nextLevel]}
 					</button>

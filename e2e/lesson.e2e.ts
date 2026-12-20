@@ -170,6 +170,17 @@ test('Learn asks for each move before explaining it, and every level is open', a
 	await expect(page.getByText('Your move · Medium')).toBeVisible();
 	await expect(page.getByRole('button', { name: 'Hard' })).toBeEnabled();
 
+	// Asking for an idea makes the run less than clean. With every move right, Hard is still offered.
+	await page.getByRole('button', { name: 'Give me a hint' }).click();
+	for (const [i, m] of moves.entries()) {
+		await expect(heading(page, `Find White’s move ${i + 1}`)).toBeVisible();
+		await move(page, m.slice(0, 2), m.slice(2));
+	}
+	await expect(page.getByText('Line complete · Medium')).toBeVisible();
+	await expect(heading(page, 'Line complete.')).toBeVisible();
+	await expect(page.getByText('40% → 64%')).toBeVisible();
+	await expect(page.getByRole('button', { name: 'Try it on Hard' })).toBeVisible();
+
 	// The quiz and its prep stay locked until every line has been learned.
 	await page.goto('/openings/italian-game');
 	await expect(page.getByText('Locked', { exact: true })).toBeVisible();
@@ -232,6 +243,9 @@ test('a learner can drill a line, with feedback on wrong moves', async ({ page }
 	await expect(page.getByText('Line complete · Medium')).toBeVisible();
 	await expect(page.getByText('5 of 6')).toBeVisible();
 	await expect(page.getByText('0% → 58%')).toBeVisible();
+	// With a miss, the same level again is the thing to do.
+	await expect(page.getByRole('button', { name: 'Run it again' })).toBeVisible();
+	await expect(page.getByRole('button', { name: 'Try it on Hard' })).toHaveCount(0);
 
 	// Progress survives a reload and shows on the opening's page.
 	await page.goto('/openings/italian-game');

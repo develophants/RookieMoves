@@ -2,7 +2,9 @@
 
 Round four is approved as the base, and it is built into the prototype: the quiz card and its states, the quiz and prep pages, the pass pips, the ladder, the Quizzes section on Home, and "Solid" and "Line score". Everything not mentioned here stays as it is.
 
-There are no new features in this round. It is a clean-up in three parts: things on the canvas that disagree with each other, frames that are missing, and three questions.
+There are no new features in this round. It is a clean-up in three parts: things on the canvas that disagree with each other, frames that are missing, and two questions.
+
+One thing to know and not to draw yet: the rules for a quiz that is not passed will get stricter later, and the instant retry will go. Leave "Try again" and "Start the quiz again" as they are for now.
 
 ## Things that disagree
 
@@ -36,6 +38,5 @@ Each of these at desktop and phone size, unless it names one.
 
 ## Questions
 
-21. **"Try it on Hard" after a run that was not clean.** All three line-complete boards show a Medium run at 64% with one idea used, and the main button is "Try it on Hard". The build offers the next level only after a clean run, and "Run it again" otherwise. Which is meant?
-22. **"Previous" after a right move in quiz prep.** It is on `R4LessonDesktop` and `R4LessonPhone` and is not built yet. Say what it does: we assume it steps back to look at the last position and changes nothing.
-23. **The third-pass results offer no quiz prep.** They offer "Start another opening". The quiz is then closed for a week, and quiz prep is what there is to do while it is closed. Say whether prep is left out on purpose.
+21. **"Previous" after a right move in quiz prep.** It is on `R4LessonDesktop` and `R4LessonPhone` and is not built yet. Say what it does: we assume it steps back to look at the last position and changes nothing.
+22. **The third-pass results offer no quiz prep.** They offer "Start another opening". The quiz is then closed for a week, and quiz prep is what there is to do while it is closed. Say whether prep is left out on purpose.
