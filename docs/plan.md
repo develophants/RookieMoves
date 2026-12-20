@@ -139,7 +139,7 @@ Added from round five of the design:
 
 - A GitHub repository, with the checks running on every pull request: type check, lint, unit tests including lesson validation, a production build, and the browser tests. **Done:** the repository is public, `main` changes only through a pull request with the checks green, and [the workflow](../.github/workflows/ci.yml) also scans every commit for secrets and scans itself for unsafe patterns. The browser tests still run against the dev server.
 - A Vercel project with preview deploys, and rookiemoves.app pointed at it. The `.app` domain only works over HTTPS, which Vercel provides. **Done:** the project deploys `main` to production and gives each pull request a preview, and the domain serves the site over HTTPS.
-- A spelling check in lesson validation that fails on common British spellings.
+- A spelling check in lesson validation that fails on common British spellings. **Done:** [the check](../src/lib/lessons/spelling.spec.ts) covers the lessons, the app, the tests and the docs, and says what to write instead. It is a list of common British spellings, not a dictionary.
 
 **Done when** a push produces a preview link and a green check run.
 
@@ -150,10 +150,10 @@ Added from round five of the design:
 Build the screens from the canvas, replacing the prototype's stand-ins. The colors and fonts are already in the prototype.
 
 - **Shell:** wordmark and favicon, top navigation, account menu.
-- **Screens:** landing, home in its three states (signed in, signed out, first visit), opening catalogue, opening overview with nested lines, line complete as a full screen.
+- **Screens:** landing, home in its three states (signed in, signed out, first visit), opening catalog, opening overview with nested lines, line complete as a full screen.
 - **Lesson screen:** desktop, phone and short phone, with every state on the canvas, plus the phone bottom sheet for mode and level.
 - **Review session:** lines that are due, across openings, in the same session shell the quiz uses, with the end-of-session summary from round three.
-- **Lesson format additions the designs need:** a dashed "what if" arrow style, a short confirmation line for a correct move, a headline for line complete, a parent line for nesting, and catalogue details for each opening (tagline, main idea, thumbnail position).
+- **Lesson format additions the designs need:** a dashed "what if" arrow style, a short confirmation line for a correct move, a headline for line complete, a parent line for nesting, and catalog details for each opening (tagline, main idea, thumbnail position).
 
 **Done when** every screen matches the canvas at 1440 and 390 pixels wide, checked by screenshot, and the browser test plays a lesson at phone size.
 
@@ -195,13 +195,13 @@ The app never calls Lichess. These scripts run on the author's machine and produ
 ### 6. Content
 
 - The Italian Game, reviewed by the engine and, if one can be found, a stronger player.
-- Then the openings the first testers actually play, one for White and two for Black, before filling out the catalogue's eight.
+- Then the openings the first testers actually play, one for White and two for Black, before filling out the catalog's eight.
 - Decided on 2026-12-20: five to ten openings at launch, one pull request each. The owner chose these, after the Italian Game. As White: the London System, the Scotch Game and the Queen's Gambit, and what to play after 1.e4 against the Sicilian, the Scandinavian, the French and the Caro-Kann. As Black: 1…e5 against 1.e4 (built, as the Open Game), a defense to 1.d4, and the Caro-Kann. That is eleven with the Italian Game, so the last one may be dropped.
 - A contributor guide for lessons, once the format has stopped changing.
 
 ### 7. Public launch
 
-- rookiemoves.app serving production, with the privacy page and a link to the source in the footer, which the GPL requires.
+- rookiemoves.app serving production, with the privacy page and a link to the source in the footer, which the GPL requires. **Done:** the domain, and the link to the source on every page.
 - The README rewritten for visitors and contributors.
 
 ## Decisions
