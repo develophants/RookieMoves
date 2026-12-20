@@ -2,7 +2,12 @@
 
 A free, open-source web app that teaches chess openings to beginners (players rated around 1000). You learn an opening one short line at a time, with a reason for every move, then drill it until you can play it from memory.
 
-This is an early prototype, and you can try it at [rookie-moves.vercel.app](https://rookie-moves.vercel.app). It has one opening, the Italian Game, with eleven lines. The plan for the rest is in [docs/plan.md](docs/plan.md).
+This is an early prototype, and you can try it at [rookie-moves.vercel.app](https://rookie-moves.vercel.app). It has two openings so far, and more are on the way:
+
+- the **Italian Game**, which you play as White, with eleven lines
+- the **Open Game**, which you play as Black: meeting 1.e4 with 1…e5, with twelve lines
+
+The plan for the rest is in [docs/plan.md](docs/plan.md).
 
 ## How it works
 
@@ -44,7 +49,16 @@ The first `npm test` may ask you to run `npx playwright install chromium`.
 
 Lessons are JSON files in [src/lib/lessons/data](src/lib/lessons/data), one per opening. The format is documented in [src/lib/lessons/types.ts](src/lib/lessons/types.ts). To add an opening, add its file and list it in [src/lib/lessons/index.ts](src/lib/lessons/index.ts). Lesson text and everything else the app shows is written in American English (center, defense, color).
 
-`npm test` checks every lesson: all moves must be legal, every move you play needs a hint (the idea behind the move, without naming it), arrows must start on a real piece, each colored phrase must have a matching arrow or marked square, and two lines may only split on the opponent's move. It does not check that the chess advice is good, so lessons still need a human review.
+`npm test` checks every lesson: all moves must be legal, every move you play needs a hint (the idea behind the move, without naming it), arrows must start on a real piece and point along a line that piece moves on, each colored phrase must have a matching arrow or marked square, and two lines may only split on the opponent's move. It does not check that the chess advice is good.
+
+The engine does some of that. `node scripts/check-lessons.mjs` asks Stockfish about every move you play in every lesson, and `node scripts/check-lessons.mjs open-game` checks one opening. It reports a problem when:
+
+- the lesson's move is more than about a third of a pawn worse than the engine's choice. If the engine's choice is listed as an alternative, that is reported as an exception instead, to be explained in the review
+- the lesson's move loses 0.8 of a pawn or more, whatever is listed
+- a move listed as a mistake loses less than 0.8 of a pawn
+- a move listed as an alternative loses 0.8 of a pawn or more
+
+A claim in the text, such as "the queen takes on f7 and it is checkmate", has to be checked by hand. `node scripts/check-lessons.mjs --moves "1.e4 e5 2.Qh5 Nc6 3.Bc4 Nf6"` prints the engine's best lines from a position. The engine cannot tell whether a line is worth teaching or whether a child will follow the explanation, so lessons still need a human review.
 
 ## Where things are
 
@@ -55,6 +69,8 @@ Lessons are JSON files in [src/lib/lessons/data](src/lib/lessons/data), one per 
 | `src/lib/board`       | The board component (chessground) and its theme  |
 | `src/lib/engine`      | The Stockfish web worker wrapper                 |
 | `src/routes/openings` | The opening overview and the lesson screen       |
+| `scripts`             | The engine check for lessons, and build helpers  |
+| `e2e`                 | The browser tests                                |
 
 ## Built with
 

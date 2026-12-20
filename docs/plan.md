@@ -10,10 +10,12 @@ Status: approved by the project owner on 2026-12-19, with one change (nothing is
 - The design canvas has five rounds. Rounds one and two cover every screen in the original brief, plus the review session, the account menu, signed-out states and phone layouts. Round three adds find the move first, the tap check, the opening quiz and the review summary. Round four answers [the round-four note](design/round-4-note.md): the quiz over days, quiz prep, the ladder of waits, and the words "Solid" for a line and "Mastered" for an opening. Round five answers [the round-five note](design/round-5-note.md): a clean-up, the frames that were missing, and two answers.
 - Round four is built into the prototype where it does not need sign-in or the review session: the quiz card and its states on the overview, the quiz and prep pages, the board states of both, the Quizzes section and quiz lines on Home, and the level picker and line-complete wording in the lesson. Round five is built the same way. What is left of both is listed under milestone 3.
 - Four more lines were added after round five, which makes eleven: the Two Knights defended well (5…Na5), the copycat (2…Nf6), Black defending with 2…d6, and an early queen (2…Qf6). They are model-drafted and checked with the engine, and the testers have not seen them. A quiz still asks six lines, so it now leaves five out each time.
+- A second opening is in: the Open Game, where the learner plays Black and meets 1.e4 with 1…e5. It has twelve lines, from the Scholar's Mate to the Ruy Lopez. It is the first opening played as Black, and the browser tests now cover Learn, a drill, the quiz and quiz prep from Black's side. The lines are model-drafted from knowledge, without Lichess data, and checked with the engine. The testers have not seen them.
+- The check step of the lesson authoring scripts is built: `node scripts/check-lessons.mjs`. It reports one problem in the Italian Game that is not fixed yet: in the wasted-move line, 7. Nc3 is about a pawn and a half behind 7. e5.
 - The checks run on GitHub for every pull request: type check, lint, unit tests, a production build, the browser tests, a secret scan and a scan of the workflow files.
 - The prototype is hosted on Vercel at [rookie-moves.vercel.app](https://rookie-moves.vercel.app), built from `main`. The browser tests pass against it.
 - The domain is rookiemoves.app. It is not pointed at the site yet.
-- Not built: sign-in, the database, review sessions, the lesson authoring scripts, and every screen other than home, opening overview, lesson and quiz.
+- Not built: sign-in, the database, review sessions, the gather and draft steps of the lesson authoring scripts, and every screen other than home, opening overview, lesson and quiz.
 
 ## What the prototype taught us
 
@@ -183,7 +185,7 @@ The app never calls Lichess. These scripts run on the author's machine and produ
 
 1. **Gather:** query the Lichess opening explorer, with a personal token, for what low-rated players actually play from each position, and keep the frequencies.
 2. **Draft:** have a model write the lines, reasons, ideas, expected mistakes and alternatives in the lesson format, in American English.
-3. **Check:** run Stockfish on every position. The lesson move must not be a blunder, every "mistake" must really be worse, and every "alternative" must be close to the lesson move.
+3. **Check:** run Stockfish on every position. The lesson move must not be a blunder, every "mistake" must really be worse, and every "alternative" must be close to the lesson move. This step is built as `scripts/check-lessons.mjs`. At depth 18, the lesson move has to be within 0.35 of a pawn of the engine's choice, or have the engine's choice listed as an alternative and lose less than 0.8. A mistake has to lose at least 0.8, and an alternative less than that.
 4. **Validate:** the existing lesson tests.
 5. **Review:** a person reads the result against a short checklist. The scripts write a report of anything the engine or the data disagrees with.
 
@@ -195,6 +197,7 @@ The app never calls Lichess. These scripts run on the author's machine and produ
 
 - The Italian Game, reviewed by the engine and, if one can be found, a stronger player.
 - Then the openings the first testers actually play, one for White and two for Black, before filling out the catalogue's eight.
+- Decided on 2026-12-20: five to ten openings at launch, one pull request each. The owner chose these, after the Italian Game. As White: the London System, the Scotch Game and the Queen's Gambit, and what to play after 1.e4 against the Sicilian, the Scandinavian, the French and the Caro-Kann. As Black: 1…e5 against 1.e4 (built, as the Open Game), a defense to 1.d4, and the Caro-Kann. That is eleven with the Italian Game, so the last one may be dropped.
 - A contributor guide for lessons, once the format has stopped changing.
 
 ### 7. Public launch
