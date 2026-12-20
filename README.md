@@ -6,7 +6,7 @@ This is an early prototype. It has one opening, the Italian Game, with five line
 
 ## How it works
 
-- **Learn** walks through a line and explains each move. Phrases in the explanation share a colour with the arrow they describe on the board.
+- **Learn** walks through a line and explains each move. Phrases in the explanation share a color with the arrow they describe on the board.
 - **Drill** asks you to play the line yourself, at three levels:
   - Easy shows the move and its reason.
   - Medium gives a hint when you ask.
@@ -40,9 +40,9 @@ The first `npm test` may ask you to run `npx playwright install chromium`.
 
 ## Adding or editing lessons
 
-Lessons are JSON files in [src/lib/lessons/data](src/lib/lessons/data), one per opening. The format is documented in [src/lib/lessons/types.ts](src/lib/lessons/types.ts). To add an opening, add its file and list it in [src/lib/lessons/index.ts](src/lib/lessons/index.ts).
+Lessons are JSON files in [src/lib/lessons/data](src/lib/lessons/data), one per opening. The format is documented in [src/lib/lessons/types.ts](src/lib/lessons/types.ts). To add an opening, add its file and list it in [src/lib/lessons/index.ts](src/lib/lessons/index.ts). Lesson text and everything else the app shows is written in American English (center, defense, color).
 
-`npm test` checks every lesson: all moves must be legal, every move you play needs a hint, arrows must start on a real piece, and each coloured phrase must have a matching arrow or marked square. It does not check that the chess advice is good, so lessons still need a human review.
+`npm test` checks every lesson: all moves must be legal, every move you play needs a hint, arrows must start on a real piece, and each colored phrase must have a matching arrow or marked square. It does not check that the chess advice is good, so lessons still need a human review.
 
 ## Where things are
 
@@ -58,6 +58,6 @@ Lessons are JSON files in [src/lib/lessons/data](src/lib/lessons/data), one per 
 
 SvelteKit, Tailwind CSS, [chessground](https://github.com/lichess-org/chessground), [chess.js](https://github.com/jhlywa/chess.js) and [Stockfish.js](https://github.com/nmrugg/stockfish.js).
 
-## Licence
+## License
 
 GPL-3.0-or-later. See [LICENSE](LICENSE). chessground and Stockfish are GPL-licensed, so this project is too.

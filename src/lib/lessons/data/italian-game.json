@@ -6,12 +6,12 @@
 	"trunk": [
 		{
 			"san": "e4",
-			"why": "Put a pawn in the centre. It also opens lines for your queen and your bishop.",
+			"why": "Put a pawn in the center. It also opens lines for your queen and your bishop.",
 			"hint": "Start by putting a pawn in the middle of the board."
 		},
 		{
 			"san": "e5",
-			"why": "Black does the same and claims a share of the centre."
+			"why": "Black does the same and claims a share of the center."
 		},
 		{
 			"san": "Nf3",
@@ -28,14 +28,14 @@
 			"why": "The bishop [aims straight at f7](aim), the weakest square near Black's king because only the king guards it. It also clears the way for you to castle.",
 			"arrows": [{ "from": "c4", "to": "f7", "kind": "aim" }],
 			"marks": [{ "square": "f7", "kind": "aim" }],
-			"hint": "Develop your bishop to the square where it points at Black's king side."
+			"hint": "Develop your bishop to the square where it points at Black's kingside."
 		}
 	],
 	"lines": [
 		{
 			"id": "giuoco-piano",
 			"title": "Giuoco Piano",
-			"summary": "The quiet main line. Build a pawn centre with c3 and d4.",
+			"summary": "The quiet main line. Build a pawn center with c3 and d4.",
 			"from": 5,
 			"moves": [
 				{
@@ -45,17 +45,17 @@
 				},
 				{
 					"san": "c3",
-					"why": "A quiet move with a big idea. The pawn [supports the d4 square](aim), so next move you can build a full pawn centre.",
+					"why": "A quiet move with a big idea. The pawn [supports the d4 square](aim), so next move you can build a full pawn center.",
 					"arrows": [{ "from": "c3", "to": "d4", "kind": "aim" }],
 					"hint": "You want to push a pawn to d4. Support that square first.",
 					"alternatives": [
 						{
 							"san": "d3",
-							"text": "4.d3 is a calm, solid move and many players choose it. This lesson teaches 4.c3 because it prepares to take over the centre."
+							"text": "4.d3 is a calm, solid move and many players choose it. This lesson teaches 4.c3 because it prepares to take over the center."
 						},
 						{
 							"san": "O-O",
-							"text": "Castling is always sensible here. This lesson teaches 4.c3 first because it prepares to take over the centre."
+							"text": "Castling is always sensible here. This lesson teaches 4.c3 first because it prepares to take over the center."
 						}
 					]
 				},
@@ -66,7 +66,7 @@
 				},
 				{
 					"san": "d4",
-					"why": "Strike in the centre. Your pawn [attacks the bishop and the e5 pawn](aim), so Black has no time to take on e4.",
+					"why": "Strike in the center. Your pawn [attacks the bishop and the e5 pawn](aim), so Black has no time to take on e4.",
 					"arrows": [
 						{ "from": "d4", "to": "c5", "kind": "aim" },
 						{ "from": "d4", "to": "e5", "kind": "aim" }
@@ -85,13 +85,13 @@
 				},
 				{
 					"san": "cxd4",
-					"why": "Recapture with the c-pawn. You now have two pawns side by side in the centre, and the [bishop is attacked again](aim).",
+					"why": "Recapture with the c-pawn. You now have two pawns side by side in the center, and the [bishop is attacked again](aim).",
 					"arrows": [{ "from": "d4", "to": "c5", "kind": "aim" }],
-					"hint": "Take back so that you keep two pawns side by side in the centre.",
+					"hint": "Take back so that you keep two pawns side by side in the center.",
 					"alternatives": [
 						{
 							"san": "e5",
-							"text": "6.e5 is a sharp and respected move. This lesson teaches 6.cxd4 because the big pawn centre is easier to understand and to play."
+							"text": "6.e5 is a sharp and respected move. This lesson teaches 6.cxd4 because the big pawn center is easier to understand and to play."
 						}
 					]
 				},
@@ -130,7 +130,7 @@
 			"moves": [
 				{
 					"san": "Nf6",
-					"why": "Black develops and [attacks your e4 pawn](threat). This is the Two Knights Defence.",
+					"why": "Black develops and [attacks your e4 pawn](threat). This is the Two Knights Defense.",
 					"arrows": [{ "from": "f6", "to": "e4", "kind": "threat" }]
 				},
 				{
@@ -145,13 +145,13 @@
 					"alternatives": [
 						{
 							"san": "d3",
-							"text": "4.d3 calmly defends e4 and is a fine move. This lesson teaches 4.Ng5 because it puts Black under pressure straight away."
+							"text": "4.d3 calmly defends e4 and is a fine move. This lesson teaches 4.Ng5 because it puts Black under pressure right away."
 						}
 					]
 				},
 				{
 					"san": "d5",
-					"why": "The only good defence. The pawn blocks your bishop's line to f7 and [attacks the bishop](threat).",
+					"why": "The only good defense. The pawn blocks your bishop's line to f7 and [attacks the bishop](threat).",
 					"arrows": [{ "from": "d5", "to": "c4", "kind": "threat" }]
 				},
 				{
@@ -220,7 +220,7 @@
 			"moves": [
 				{
 					"san": "Nf6",
-					"why": "Black develops and [attacks your e4 pawn](threat). This is the Two Knights Defence.",
+					"why": "Black develops and [attacks your e4 pawn](threat). This is the Two Knights Defense.",
 					"arrows": [{ "from": "f6", "to": "e4", "kind": "threat" }]
 				},
 				{
@@ -235,7 +235,7 @@
 					"alternatives": [
 						{
 							"san": "d3",
-							"text": "4.d3 calmly defends e4 and is a fine move. This lesson teaches 4.Ng5 because it puts Black under pressure straight away."
+							"text": "4.d3 calmly defends e4 and is a fine move. This lesson teaches 4.Ng5 because it puts Black under pressure right away."
 						}
 					]
 				},
@@ -325,7 +325,7 @@
 				},
 				{
 					"san": "c3",
-					"why": "[Attack the d4 pawn](aim) straight away. If Black takes, your knight recaptures and you are far ahead in development.",
+					"why": "[Attack the d4 pawn](aim) right away. If Black takes, your knight recaptures and you are far ahead in development.",
 					"arrows": [{ "from": "c3", "to": "d4", "kind": "aim" }],
 					"hint": "The pawn on d4 is cramping you. Challenge it with a pawn.",
 					"alternatives": [
@@ -349,21 +349,21 @@
 		{
 			"id": "wasted-move",
 			"title": "A wasted move",
-			"summary": "Black plays 3…h6 and loses time. Open the centre while you are ahead.",
+			"summary": "Black plays 3…h6 and loses time. Open the center while you are ahead.",
 			"from": 5,
 			"moves": [
 				{
 					"san": "h6",
-					"why": "Black spends a move on the edge of the board to stop Ng5. It develops nothing, so you get a free move in the centre."
+					"why": "Black spends a move on the edge of the board to stop Ng5. It develops nothing, so you get a free move in the center."
 				},
 				{
 					"san": "d4",
-					"why": "Open the centre while you are ahead in development. Your pawn [attacks e5](aim), which is now attacked twice and defended once.",
+					"why": "Open the center while you are ahead in development. Your pawn [attacks e5](aim), which is now attacked twice and defended once.",
 					"arrows": [
 						{ "from": "d4", "to": "e5", "kind": "aim" },
 						{ "from": "f3", "to": "e5", "kind": "aim" }
 					],
-					"hint": "Black wasted time. Use yours to strike in the centre with a pawn.",
+					"hint": "Black wasted time. Use yours to strike in the center with a pawn.",
 					"alternatives": [
 						{
 							"san": "O-O",
@@ -382,7 +382,7 @@
 				{
 					"san": "Nxd4",
 					"why": "Recapture with the knight, which now sits in the middle of the board.",
-					"hint": "Take back the pawn with a piece and bring it to the centre."
+					"hint": "Take back the pawn with a piece and bring it to the center."
 				},
 				{
 					"san": "Nxd4",
@@ -390,7 +390,7 @@
 				},
 				{
 					"san": "Qxd4",
-					"why": "Take back with the queen. Bringing the queen out early is usually risky, but Black's queenside knight is gone, so nothing can easily chase her from the centre.",
+					"why": "Take back with the queen. Bringing the queen out early is usually risky, but Black's queenside knight is gone, so nothing can easily chase her from the center.",
 					"hint": "Recapture the knight. Only one of your pieces can."
 				},
 				{

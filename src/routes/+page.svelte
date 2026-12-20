@@ -28,7 +28,7 @@
 		</h1>
 		<p class="max-w-xl text-lg text-ink-soft">
 			Short lessons for players rated around 1000. Every move comes with its reason, and you
-			practise until you can play it from memory.
+			practice until you can play it from memory.
 		</p>
 		{#if days > 0}
 			<p class="text-[15px] font-semibold text-pine-deep">{days}-day streak</p>

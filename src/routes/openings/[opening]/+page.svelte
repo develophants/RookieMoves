@@ -71,7 +71,7 @@
 			? 'Refresh a line'
 			: next.status === 'new'
 				? 'Learn the next line'
-				: 'Practise'
+				: 'Practice'
 	);
 </script>
 

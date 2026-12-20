@@ -524,7 +524,7 @@
 							<div
 								class="rounded-xl bg-amber-wash px-4 py-3.5 text-[17px] leading-normal text-[#4d330a]"
 							>
-								The lesson move is <b>{asked.label}</b>. Play it to carry on.
+								The lesson move is <b>{asked.label}</b>. Play it to continue.
 							</div>
 						{:else if level === 'medium'}
 							<p class="text-sm text-ink-mute">
