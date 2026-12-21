@@ -21,6 +21,7 @@
 	} from '#lib/lessons/judge.ts';
 	import {
 		ago,
+		drilled,
 		onDay,
 		opensWhen,
 		pickScenarios,
@@ -59,8 +60,9 @@
 	import SessionPage, { type Row } from './SessionPage.svelte';
 
 	/**
-	 * The opening quiz. With `prep` it is quiz prep instead: the same mixed
-	 * scenarios as a study session, where hints are free and nothing is scored.
+	 * The opening quiz. With `prep` it is quiz prep instead: mixed scenarios from
+	 * the lines the learner has drilled, as a study session where hints are free
+	 * and nothing is scored.
 	 *
 	 * A session is a page (the intro, the closed quiz, the results) or a scenario
 	 * on the board. Prep is drawn in blue with dashed edges throughout, so nobody
@@ -97,7 +99,16 @@
 
 	const me = $derived(opening.side === 'white' ? 'White' : 'Black');
 	const them = $derived(opening.side === 'white' ? 'Black' : 'White');
-	const scenarios = $derived(Math.min(opening.lines.length, QUIZ_MAX));
+	/**
+	 * The lines a session can ask. Prep asks only lines with a finished run on
+	 * some level, so it is open from the first drill and grows with each line.
+	 */
+	const pool = untrack(() =>
+		prep ? opening.lines.filter((l) => drilled(progress.line(opening.id, l.id))) : opening.lines
+	);
+	/** Prep covers only some of the lines. */
+	const partial = $derived(pool.length < opening.lines.length);
+	const scenarios = $derived(Math.min(pool.length, QUIZ_MAX));
 	const minutes = $derived(Math.max(1, Math.round((scenarios * 4) / 3)));
 
 	const saved = () => opening.lines.map((l) => progress.line(opening.id, l.id));
@@ -166,7 +177,7 @@
 			? 'results'
 			: phase.kind !== 'intro'
 				? undefined
-				: unlearned.length
+				: (prep ? !pool.length : unlearned.length)
 					? 'locked'
 					: closed
 						? 'closed'
@@ -177,11 +188,9 @@
 		const now = Date.now();
 		const lines = saved();
 		order = pickScenarios(
-			opening.lines.map((l, i) => ({
-				id: l.id,
-				score: score(lines[i], now),
-				due: isDue(lines[i], now)
-			}))
+			opening.lines
+				.map((l, i) => ({ id: l.id, score: score(lines[i], now), due: isDue(lines[i], now) }))
+				.filter((l) => pool.some((p) => p.id === l.id))
 		);
 		scoreBefore = openingScore(lines, now);
 		outcomes = [];
@@ -502,11 +511,27 @@
 		const on = standing.on ?? now;
 		const passedAt = record?.passedAt ?? now;
 
+		if (page === 'locked' && prep) {
+			return {
+				kicker: 'Quiz prep · locked',
+				title: 'Drill a line first.',
+				sub: 'Quiz prep mixes the lines you have drilled. Finish a drill on Easy, Medium or Hard, and it opens with that line.',
+				listTitle: `Lines to drill · ${opening.lines.length}`,
+				rows: opening.lines.map((l): Row => ({
+					name: l.title,
+					detail: triggerOf(opening, l),
+					tag: 'Drill ›',
+					kind: 'todo',
+					to: lineAt(l)
+				}))
+			};
+		}
+
 		if (page === 'locked') {
 			return {
-				kicker: prep ? 'Quiz prep · locked' : `${name} quiz · locked`,
+				kicker: `${name} quiz · locked`,
 				title: 'Learn every line first.',
-				sub: `${prep ? 'Quiz prep' : 'The quiz'} mixes all of this opening’s lines, so it opens once you have been through each one in Learn.`,
+				sub: 'The quiz mixes all of this opening’s lines, so it opens once you have been through each one in Learn.',
 				listTitle: `Left to learn · ${unlearned.length} of ${opening.lines.length}`,
 				rows: unlearned.map((l): Row => ({
 					name: l.title,
@@ -544,7 +569,9 @@
 			return {
 				kicker: 'Quiz prep · not scored',
 				title: 'A practice run, with help.',
-				sub: `The same mixed scenarios as the quiz, as often as you like. About ${minutes} minutes.`,
+				sub: partial
+					? `Mixed scenarios from ${pool.length === 1 ? 'the line' : `the ${numberWord(pool.length)} lines`} you have drilled so far, as often as you like. Each line you drill joins in. About ${count(minutes, 'minute')}.`
+					: `The same mixed scenarios as the quiz, as often as you like. About ${count(minutes, 'minute')}.`,
 				bullets: [
 					{
 						mark: '?',
@@ -642,7 +669,7 @@
 			const again = named(worst.line.title);
 			return {
 				kicker: 'Quiz prep done · not scored',
-				title: `${NumberWord(total)} scenarios practiced`,
+				title: `${NumberWord(total)} ${total === 1 ? 'scenario' : 'scenarios'} practiced`,
 				sub: 'Nothing here changed your scores or your quiz passes. Today counts for your streak.',
 				listTitle: 'How each line went',
 				rows,
@@ -836,7 +863,7 @@
 				<a href={overview} class="{ACTION} {ACTION_OUTLINE}">Back to {opening.name}</a>
 			{:else if page === 'closed'}
 				<a href={prepHref} class="{ACTION} {ACTION_PREP}">
-					Do quiz prep · same scenarios, with hints
+					Do quiz prep · mixed scenarios, with hints
 				</a>
 				{#if due}
 					<a href={lineHref(due)} class="{ACTION} {ACTION_OUTLINE}">Refresh a line: {due.title}</a>

@@ -41,7 +41,7 @@ The change is to stop showing the answer and make the idea the way to find the m
 | Easy      | The idea as a prompt.                                                       | Always                                 | Yes, up to 40%           |
 | Medium    | Nothing, with the idea on request.                                          | Always                                 | Yes, up to 70%           |
 | Hard      | Nothing.                                                                    | Always                                 | Yes, up to 100%          |
-| Quiz prep | Nothing, with hints on request. The opponent picks the line.                | When every line has been through Learn | No                       |
+| Quiz prep | Nothing, with hints on request. The opponent picks the line.                | Once a line has been drilled           | No                       |
 | Quiz      | Nothing, and the opponent picks the line. Line names are hidden.            | When every line has been through Learn | Yes, counts as Hard runs |
 
 - **Learn, on the learner's moves:** the board stops before the move and the card shows the step's idea (the text the lesson file already has as `hint`). A right move shows the full explanation with its arrows. A wrong move costs nothing: the app says it is not the one, draws the move, and the learner plays it.
@@ -87,9 +87,10 @@ Sources: [Rohrer and colleagues (2005), overlearning](https://digitalcommons.usf
 ### Quiz prep
 
 - A study session with the quiz's shape: the opponent picks lines at random and their names are hidden.
+- It asks only lines the learner has drilled: a finished run on Easy, Medium or Hard, clean or not, or a quiz scenario. Decided by the project owner on 2026-12-20, so that a learner can take a quick practice quiz on what they have learned so far.
 - Every move has a hint on request, the idea first and then the move. The reason is shown after each right move, and the line is named as soon as its scenario ends.
 - Nothing is scored. It counts as a day of practice for the streak and changes no line's score.
-- It opens together with the quiz and never closes. It is the warm-up before a try at the quiz, and what there is to do while the quiz is closed after a pass.
+- It opens with the first finished drill, long before the quiz, grows with each line drilled, and never closes. It is a check on the lines so far, the warm-up before a try at the quiz, and what there is to do while the quiz is closed after a pass.
 
 ### Scoring
 
@@ -222,7 +223,7 @@ Decisions 1 to 5 were confirmed by the project owner on 2026-12-19. Decisions 6 
 | 5   | Settings the designer added          | Leave "Board and pieces" and "Sound" out of the first version                                                                                                                                                                                                         |
 | 6   | The three levels                     | Keep Easy, Medium and Hard, all open from the start. A line can be finished in one sitting, and a returning learner can go straight to Hard                                                                                                                           |
 | 7   | Mastering the quiz                   | One pass is not the end, and this is the only place that asks for several days. Three passes master the opening. Each pass closes the quiz for longer (1, 3, 7, 14, 30, 60, then 90 days), and mastery has to be renewed each time it opens again, never for good     |
-| 8   | Quiz prep                            | A study session like the quiz, with hints and with nothing scored                                                                                                                                                                                                     |
+| 8   | Quiz prep                            | A study session like the quiz, with hints and with nothing scored. Open from the first drill, on the lines drilled so far (2026-12-20)                                                                                                                                |
 | 9   | Not passing the quiz                 | Free for now: a try with a miss costs nothing and can be repeated at once. Later it will cost something. The quiz is meant to be closed-book, with no help, where passing or not passing both count toward progress, and with no retries. The rules are to be planned |
 
 ## Not in the first version

@@ -16,8 +16,10 @@ import { daysBetween, INTERVAL_DAYS, type LineProgress } from './scoring.ts';
  *   passing it renews the mastery for longer. It never becomes permanent.
  * - A quiz with a miss costs nothing and can be taken again at once.
  *
- * Quiz prep is the same mixed scenarios as a study session: hints are free and
- * nothing is scored. It opens together with the quiz and never closes.
+ * Quiz prep is a practice quiz as a study session: hints are free and nothing
+ * is scored. It mixes only the lines the learner has drilled, on any level, so
+ * it opens with the first finished drill, long before the quiz, and never
+ * closes.
  */
 
 /** The most scenarios in one quiz. */
@@ -41,7 +43,7 @@ export interface QuizRecord {
 }
 
 export type QuizStatus =
-	/** Some lines have not been through Learn yet. This locks quiz prep too. */
+	/** Some lines have not been through Learn yet. Quiz prep has its own rule: see `drilled`. */
 	| 'locked'
 	/** Open, and not mastered yet. */
 	| 'ready'
@@ -57,6 +59,14 @@ export interface QuizLine {
 	/** The line's score as shown, 0 to 100. */
 	score: number;
 	due: boolean;
+}
+
+/**
+ * Whether quiz prep can ask a line: it has a finished run on Easy, Medium or
+ * Hard, clean or not. A quiz scenario counts as a Hard run, so it counts too.
+ */
+export function drilled(line: LineProgress): boolean {
+	return line.lastRun !== undefined;
 }
 
 function shuffle<T>(items: T[], random: () => number): T[] {

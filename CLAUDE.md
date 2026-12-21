@@ -28,7 +28,7 @@ The reasons are in [docs/plan.md](docs/plan.md).
 - Learn, then Drill at Easy, Medium and Hard. All three levels are open from the start, on any day. Their score caps are 40, 70 and 100.
 - The quiz opens once every line of an opening is learned. Three passes on different days master the opening. After each pass the quiz closes for 1, 3, 7, 14, 30, 60, then 90 days, and a mastered opening has to be renewed.
 - What happens when a quiz is not passed will get stricter. Those rules are not planned yet, so do not build them.
-- Quiz prep gives hints and scores nothing.
+- Quiz prep gives hints and scores nothing. It opens with the first finished drill, before the quiz, and asks only lines with a finished drill on any level.
 - A line at 100 is "Solid". The opening's ring is the "line score". "Mastered" is said only of an opening, after three quiz passes.
 - Progress is saved only for people who sign in. The browser store is a stand-in until sign-in exists.
 

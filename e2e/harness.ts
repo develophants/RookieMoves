@@ -63,24 +63,39 @@ export function harness(id: string) {
 	}
 
 	/**
-	 * Starts the browser with the given lines already taken through Learn, and
-	 * optionally with quiz passes on record, the latest of them some days ago.
+	 * Starts the browser with the given lines already taken through Learn.
+	 * Optionally some lines also have a clean run on Easy, which opens them to
+	 * quiz prep, and there are quiz passes on record, the latest some days ago.
 	 */
-	async function seed(page: Page, ids: string[], quiz?: { passes: number; daysAgo: number }) {
+	async function seed(
+		page: Page,
+		ids: string[],
+		{ quiz, drilled = [] }: { quiz?: { passes: number; daysAgo: number }; drilled?: string[] } = {}
+	) {
 		await page.addInitScript(
-			({ id, ids, quiz }) => {
+			({ id, ids, quiz, drilled }) => {
 				const key = 'rookie-moves:progress:v1';
 				// Runs on every page load, so it must not undo what the test has done since.
 				if (localStorage.getItem(key)) return;
-				const line = { learned: true, levels: {}, cleanRuns: 0 };
-				const saved = Object.fromEntries(ids.map((lineId) => [`${id}/${lineId}`, line]));
-				const at = Date.now() - (quiz?.daysAgo ?? 0) * 24 * 60 * 60 * 1000;
+				const now = Date.now();
+				const line = (lineId: string) =>
+					drilled.includes(lineId)
+						? {
+								learned: ids.includes(lineId),
+								levels: { easy: { accuracy: 1, at: now } },
+								cleanRuns: 1,
+								lastRun: now
+							}
+						: { learned: true, levels: {}, cleanRuns: 0 };
+				const all = [...new Set([...ids, ...drilled])];
+				const saved = Object.fromEntries(all.map((lineId) => [`${id}/${lineId}`, line(lineId)]));
+				const at = now - (quiz?.daysAgo ?? 0) * 24 * 60 * 60 * 1000;
 				const quizzes = quiz
 					? { [id]: { at, clean: 6, total: 6, passedAt: at, passes: quiz.passes } }
 					: {};
 				localStorage.setItem(key, JSON.stringify({ lines: saved, days: [], quizzes }));
 			},
-			{ id, ids, quiz }
+			{ id, ids, quiz, drilled }
 		);
 	}
 

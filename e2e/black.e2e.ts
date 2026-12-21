@@ -164,7 +164,7 @@ test('the quiz asks for Black’s moves, and a clean try is a pass', async ({ pa
 test('a miss in the quiz and the help in quiz prep read right for Black', async ({ page }) => {
 	test.setTimeout(120_000);
 
-	await seed(page, lineIds);
+	await seed(page, lineIds, { drilled: lineIds });
 	await page.goto('/openings/open-game/quiz');
 	await page.getByRole('button', { name: 'Start the quiz' }).click();
 	await move(page, 'e7', 'e5');
