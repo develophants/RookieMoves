@@ -58,8 +58,8 @@ The reasons are in [docs/plan.md](docs/plan.md).
 
 - Commit or push only when the owner asks. Work on a branch from `main`, through a pull request, with CI green.
 - Every commit carries a GitHub no-reply address. Check `git config user.email` before the first commit.
-- `main` is protected. It changes only through a pull request whose checks have passed, so a direct push is rejected. Merge on GitHub with `gh pr merge --merge`.
-- After a merge, check that the merge commit carries a no-reply address too. If it does not, stop and tell the owner.
+- `main` is protected. It changes only through a pull request whose checks have passed, so a direct push is rejected.
+- Agents do not merge pull requests into `main`. Open the pull request, get CI green, and tell the owner it is ready. The owner merges it by hand.
 - If more than one session works in this folder, use a git worktree of your own. Switching branches here moves the other session too.
 - Do not rewrite history, change the repository's visibility, or change its settings unless the owner asks.
 - In workflows, pin every action to a commit and keep the token read-only.
