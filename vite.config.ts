@@ -23,6 +23,8 @@ export default defineConfig({
 				test: {
 					name: 'server',
 					environment: 'node',
+					// A database suite starts its own in-memory Postgres and runs every migration.
+					hookTimeout: 60_000,
 					include: ['src/**/*.{test,spec}.{js,ts}'],
 					exclude: ['src/**/*.svelte.{test,spec}.{js,ts}']
 				}
