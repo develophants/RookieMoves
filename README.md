@@ -2,10 +2,12 @@
 
 A free, open-source web app that teaches chess openings to beginners (players rated around 1000). You learn an opening one short line at a time, with a reason for every move, then drill it until you can play it from memory.
 
-This is an early prototype, and you can try it at [rookiemoves.app](https://rookiemoves.app). It has three openings so far, and more are on the way:
+This is an early prototype, and you can try it at [rookiemoves.app](https://rookiemoves.app). It has five openings so far, and more are on the way:
 
 - the **Italian Game**, which you play as White, with eleven lines
 - the **Open Game**, which you play as Black: meeting 1.e4 with 1…e5, with twelve lines
+- the **London System**, which you play as White: 1.d4 and Bf4, with twelve lines
+- the **Sicilian Defense**, which you meet as White with 2.c3 after 1.e4 c5, with eleven lines
 - the **Scandinavian Defense**, which you meet as White after 1.e4 d5, with eleven lines
 
 The plan for the rest is in [docs/plan.md](docs/plan.md).
