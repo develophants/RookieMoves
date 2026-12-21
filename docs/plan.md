@@ -181,7 +181,7 @@ Signing in is only for keeping history and progress. Every screen works signed o
 
 **Done when** a tester can sign in on a phone and a laptop and see the same progress on both, a signed-out visit's progress survives signing in, and a signed-out visit leaves nothing behind once the tab is closed.
 
-**Built** (2026-12-20): Google sign-in, sessions and sign-out; the progress log in Neon, with migrations run at build time and a branch of the database for each preview; signed-out progress in the tab only; the upload on sign-in; a test sign-in for development and previews; an account page that can delete the account and all its progress; and [the privacy page](../src/routes/privacy/+page.svelte). The page header has a plain Sign in button and the account's name in place of the designed account menu, which comes with milestone 3.
+**Built** (2026-12-20): Google sign-in, sessions and sign-out; the progress log in Neon, with migrations run at build time and a branch of the database for each preview; signed-out progress in the tab only; the upload on sign-in; a test sign-in for development and previews; an account page that can delete the account and all its progress; a username the learner chooses, unique ignoring case, shown in place of the Google name; "Start over", which deletes the progress and keeps the account; and [the privacy page](../src/routes/privacy/+page.svelte). The page header has a plain Sign in button and the account's name in place of the designed account menu, which comes with milestone 3.
 
 **Not built yet:** the signed-out states of the quiz, of prep and of Home after a pass ("Sign in to keep this pass"), listed under milestone 3.
 
