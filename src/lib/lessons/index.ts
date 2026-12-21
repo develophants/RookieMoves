@@ -3,6 +3,7 @@ import italianGame from './data/italian-game.json' with { type: 'json' };
 import londonSystem from './data/london-system.json' with { type: 'json' };
 import openGame from './data/open-game.json' with { type: 'json' };
 import sicilianDefense from './data/sicilian-defense.json' with { type: 'json' };
+import scandinavianDefense from './data/scandinavian-defense.json' with { type: 'json' };
 import type { Arrow, IdeaKind, Line, Mark, Opening, Step } from './types.ts';
 
 export type { Arrow, IdeaKind, Line, Mark, Opening, Step } from './types.ts';
@@ -12,7 +13,8 @@ export const openings: Opening[] = [
 	italianGame as Opening,
 	openGame as Opening,
 	londonSystem as Opening,
-	sicilianDefense as Opening
+	sicilianDefense as Opening,
+	scandinavianDefense as Opening
 ];
 
 export function findOpening(id: string): Opening | undefined {
