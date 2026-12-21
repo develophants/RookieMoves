@@ -1,7 +1,7 @@
 import { error, json } from '@sveltejs/kit';
 import { readEvents } from '#lib/progress/log.ts';
 import { db } from '#lib/server/db/index.ts';
-import { addEvents, listEvents, MAX_EVENTS_PER_SEND } from '#lib/server/progress.ts';
+import { addEvents, clearEvents, listEvents, MAX_EVENTS_PER_SEND } from '#lib/server/progress.ts';
 import type { RequestHandler } from './$types';
 
 /** The signed-in learner's progress log. */
@@ -29,4 +29,11 @@ export const POST: RequestHandler = async ({ locals, request }) => {
 	if (list.length !== raw.length) error(400, 'Some events are not valid.');
 	const added = await addEvents(await db(), locals.auth.user.id, list, now);
 	return json({ added });
+};
+
+/** Deletes the whole log, so the learner starts over. Not undoable. */
+export const DELETE: RequestHandler = async ({ locals }) => {
+	if (!locals.auth) error(401, 'Not signed in.');
+	await clearEvents(await db(), locals.auth.user.id);
+	return new Response(null, { status: 204 });
 };

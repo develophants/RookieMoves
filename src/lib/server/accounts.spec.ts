@@ -5,11 +5,11 @@ import { InvalidIdTokenError, readIdToken } from './auth/google.ts';
 import { createSession, endSession, SESSION_DAYS, validateSession } from './auth/sessions.ts';
 import { testIdentity, testSignInEnabled } from './auth/test-sign-in.ts';
 import { hashToken } from './auth/tokens.ts';
-import { deleteUser, findOrCreateUser } from './auth/users.ts';
+import { deleteUser, findOrCreateUser, readUsername, setUsername } from './auth/users.ts';
 import { createMemoryDatabase } from './db/memory.ts';
 import { sessions } from './db/schema.ts';
 import type { Database } from './db/types.ts';
-import { addEvents, listEvents } from './progress.ts';
+import { addEvents, clearEvents, listEvents } from './progress.ts';
 
 const DAY = 86_400_000;
 const NOW = new Date(Date.UTC(2026, 11, 20, 12));
@@ -44,6 +44,35 @@ describe('users', () => {
 		const first = await findOrCreateUser(db, identity);
 		const other = await findOrCreateUser(db, { ...identity, sub: 'another-id' });
 		expect(other.id).not.toBe(first.id);
+	});
+});
+
+describe('usernames', () => {
+	it('takes 3 to 20 letters, digits, underscores or hyphens, with a letter', () => {
+		expect(readUsername('  Rook_ie-7 ')).toEqual({ username: 'Rook_ie-7' });
+		for (const bad of ['ab', 'a'.repeat(21), 'has space', 'e4!', 'ünïcode', '12345']) {
+			expect(readUsername(bad)).toHaveProperty('problem');
+		}
+	});
+
+	it('gives each username to one account, ignoring case', async () => {
+		const a = await findOrCreateUser(db, someone());
+		const b = await findOrCreateUser(db, someone());
+		expect(await setUsername(db, a.id, 'KnightRider')).toBe(true);
+		expect(await setUsername(db, b.id, 'knightrider')).toBe(false);
+		// The same account may change its own case.
+		expect(await setUsername(db, a.id, 'knightRider')).toBe(true);
+		// Once cleared, it is free again.
+		expect(await setUsername(db, a.id, null)).toBe(true);
+		expect(await setUsername(db, b.id, 'KNIGHTRIDER')).toBe(true);
+	});
+
+	it('keeps the username when Google sends a new name', async () => {
+		const identity = someone();
+		const user = await findOrCreateUser(db, identity);
+		await setUsername(db, user.id, `keep-${user.id.slice(0, 8)}`);
+		const again = await findOrCreateUser(db, { ...identity, name: 'New Name' });
+		expect(again.username).toBe(`keep-${user.id.slice(0, 8)}`);
 	});
 });
 
@@ -136,6 +165,20 @@ describe('progress', () => {
 		await addEvents(db, b.id, [run('event-0001', T + 1)], NOW);
 		expect((await listEvents(db, a.id)).map((e) => e.at)).toEqual([T]);
 		expect((await listEvents(db, b.id)).map((e) => e.at)).toEqual([T + 1]);
+	});
+
+	it('can be cleared to start over, keeping the account and other learners', async () => {
+		const user = await findOrCreateUser(db, someone());
+		const other = await findOrCreateUser(db, someone());
+		const { token } = await createSession(db, user.id, NOW);
+		await addEvents(db, user.id, [run('event-0001', T)], NOW);
+		await addEvents(db, other.id, [run('event-0001', T)], NOW);
+		await clearEvents(db, user.id);
+		expect(await listEvents(db, user.id)).toEqual([]);
+		expect(await listEvents(db, other.id)).toHaveLength(1);
+		expect((await validateSession(db, token, NOW))?.user.id).toBe(user.id);
+		// Events sent again after starting over count again.
+		expect(await addEvents(db, user.id, [run('event-0001', T)], NOW)).toBe(1);
 	});
 
 	it('goes, with the sessions, when the account is deleted', async () => {

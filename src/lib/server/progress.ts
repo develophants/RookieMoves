@@ -49,3 +49,8 @@ export async function addEvents(
 		.returning({ id: events.id });
 	return added.length;
 }
+
+/** Deletes a user's whole log, so they start over. The account stays. */
+export async function clearEvents(db: Database, userId: string): Promise<void> {
+	await db.delete(events).where(eq(events.userId, userId));
+}

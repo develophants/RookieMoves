@@ -142,6 +142,22 @@ class Store {
 		return this.#sending;
 	}
 
+	/**
+	 * Deletes all progress, in the account and in this browser, so the learner
+	 * starts over. Throws when the account's could not be deleted.
+	 */
+	async reset(fetcher: typeof fetch = fetch) {
+		// A send still under way would put events back after the delete.
+		await this.#sending;
+		if (this.account) {
+			const response = await fetcher('/api/progress', { method: 'DELETE' });
+			if (!response.ok) throw new Error(`status ${response.status}`);
+		}
+		writeVisit([]);
+		localStorage.removeItem(LEGACY_KEY);
+		this.events = [];
+	}
+
 	add(event: NewEvent) {
 		const e: ProgressEvent = { ...event, id: eventId(), at: Date.now() };
 		this.events.push(e);
@@ -166,6 +182,7 @@ export const progress = {
 		return store.offline;
 	},
 	connect: (account: Account, fetcher?: typeof fetch) => store.connect(account, fetcher),
+	reset: () => store.reset(),
 	markLearned(opening: string, line: string) {
 		store.add({ kind: 'learned', opening, line });
 	},

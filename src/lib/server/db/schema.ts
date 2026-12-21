@@ -1,17 +1,33 @@
-import { index, jsonb, pgTable, primaryKey, text, timestamp, uuid } from 'drizzle-orm/pg-core';
+import { sql } from 'drizzle-orm';
+import {
+	index,
+	jsonb,
+	pgTable,
+	primaryKey,
+	text,
+	timestamp,
+	uniqueIndex,
+	uuid
+} from 'drizzle-orm/pg-core';
 
 /**
  * Only what sign-in and progress need. A learner is a Google account: its id,
- * email and name, and nothing else about them.
+ * email and name, plus a username if they choose one, and nothing else.
  */
-export const users = pgTable('users', {
-	id: uuid().primaryKey().defaultRandom(),
-	/** Google's stable account id. Made-up test accounts start with "test:". */
-	googleSub: text().notNull().unique(),
-	email: text().notNull(),
-	name: text(),
-	createdAt: timestamp({ withTimezone: true }).notNull().defaultNow()
-});
+export const users = pgTable(
+	'users',
+	{
+		id: uuid().primaryKey().defaultRandom(),
+		/** Google's stable account id. Made-up test accounts start with "test:". */
+		googleSub: text().notNull().unique(),
+		email: text().notNull(),
+		name: text(),
+		/** Chosen by the learner, and shown in place of their Google name. Unique, ignoring case. */
+		username: text(),
+		createdAt: timestamp({ withTimezone: true }).notNull().defaultNow()
+	},
+	(t) => [uniqueIndex('users_username_unique').on(sql`lower(${t.username})`)]
+);
 
 /**
  * One row per signed-in browser. The cookie holds a random token and this holds

@@ -153,3 +153,63 @@ test('the privacy page says what is kept', async ({ page }) => {
 		page.getByText(/your Google account's id, your email address and your name/)
 	).toBeVisible();
 });
+
+test('a learner can choose a username, and only one account can have it', async ({
+	page,
+	browser
+}) => {
+	const name = uniqueName();
+	const username = `rook${Date.now() % 1_000_000_000}`;
+	await page.goto('/');
+	await testSignIn(page, name);
+	await page.getByRole('link', { name }).click();
+
+	const field = page.getByLabel('Username', { exact: true });
+	await field.fill('no');
+	await page.getByRole('button', { name: 'Save username' }).click();
+	await expect(page.getByText(/^Use 3 to 20 letters/)).toBeVisible();
+
+	await field.fill(username);
+	await page.getByRole('button', { name: 'Save username' }).click();
+	await expect(page.getByText(`Your username is now ${username}.`)).toBeVisible();
+	// The header calls them by it at once.
+	await expect(page.getByRole('link', { name: username })).toBeVisible();
+
+	const other = await browser.newContext();
+	const second = await other.newPage();
+	await second.goto('/');
+	const otherName = uniqueName();
+	await testSignIn(second, otherName);
+	await second.getByRole('link', { name: otherName }).click();
+	await second.getByLabel('Username', { exact: true }).fill(username.toUpperCase());
+	await second.getByRole('button', { name: 'Save username' }).click();
+	await expect(second.getByText('That username is taken. Try another.')).toBeVisible();
+	await other.close();
+});
+
+test('starting over deletes the progress and keeps the account', async ({ page, browser }) => {
+	const name = uniqueName();
+	await page.goto(OVERVIEW);
+	await testSignIn(page, name);
+	await learnInTab(page, lineIds[0]);
+	await learnedCount(page, 1);
+	await expect.poll(() => page.evaluate((k) => sessionStorage.getItem(k), VISIT_KEY)).toBeNull();
+
+	await page.getByRole('link', { name }).click();
+	const button = page.getByRole('button', { name: 'Delete all my progress' });
+	await expect(button).toBeDisabled();
+	await page.getByLabel('Yes, delete all my progress.').check();
+	await button.click();
+	await expect(page.getByText('Your progress is deleted. You start fresh.')).toBeVisible();
+
+	// Still signed in, with nothing learned, here and on another device.
+	await page.goto(OVERVIEW);
+	await saved(page);
+	await learnedCount(page, 0);
+	const laptop = await browser.newContext();
+	const second = await laptop.newPage();
+	await second.goto(OVERVIEW);
+	await testSignIn(second, name);
+	await learnedCount(second, 0);
+	await laptop.close();
+});

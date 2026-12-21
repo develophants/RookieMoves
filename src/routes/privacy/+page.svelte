@@ -29,6 +29,7 @@
 	<p>We keep:</p>
 	<ul class="list-disc pl-6">
 		<li>your Google account's id, your email address and your name, as Google gives them to us;</li>
+		<li>a username, if you choose one;</li>
 		<li>
 			your progress: which lines you have learned, the drills and quizzes you have finished, how
 			each move went, and when;
@@ -55,8 +56,8 @@
 		<a href={resolve('/account')} class="font-medium text-pine underline underline-offset-2">
 			your account
 		</a>
-		to delete it. That removes your details and all your progress at once. Signing out removes the cookie
-		from your device.
+		to delete it. That removes your details and all your progress at once. You can also delete only your
+		progress there, to start over. Signing out removes the cookie from your device.
 	</p>
 
 	<h2 class="{H2} text-ink">Questions</h2>
