@@ -218,7 +218,7 @@ test('the quiz mixes the lines, scores each as a Hard run, and closes after a pa
 		)
 	).toBeVisible();
 	await expect(page.getByText(/You are on pass 2 of 3\./)).toBeVisible();
-	await expect(page.getByRole('button')).toHaveCount(0);
+	await expect(page.getByRole('main').getByRole('button')).toHaveCount(0);
 	// Prep stays on offer after a pass, since it is all there is to do until the quiz opens.
 	await expect(page.getByRole('link', { name: 'Quiz prep · not scored' })).toBeVisible();
 
@@ -237,7 +237,7 @@ test('the quiz mixes the lines, scores each as a Hard run, and closes after a pa
 	await expect(heading(page, 'The quiz opens tomorrow.')).toBeVisible();
 	await expect(page.getByText(/You passed it today, and that pass is safe\./)).toBeVisible();
 	await expect(page.getByRole('link', { name: /Do quiz prep/ })).toBeVisible();
-	await expect(page.getByRole('button')).toHaveCount(0);
+	await expect(page.getByRole('main').getByRole('button')).toHaveCount(0);
 
 	await page.goto('/');
 	await expect(page.getByText('Quiz passed 1 of 3 · opens tomorrow')).toBeVisible();
@@ -333,7 +333,7 @@ test('a mastered opening stands for a week, then has to be renewed', async ({ pa
 			/The mastery stands until then\. Passing the quiz when it opens makes it stand for 14 days\./
 		)
 	).toBeVisible();
-	await expect(page.getByRole('button')).toHaveCount(0);
+	await expect(page.getByRole('main').getByRole('button')).toHaveCount(0);
 	// With nothing due in this opening, another one is the thing to start.
 	await expect(page.getByRole('link', { name: 'Start another opening' })).toBeVisible();
 	await page.goto('/');

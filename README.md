@@ -67,7 +67,7 @@ flowchart LR
 A line with a clean run on Hard scores 100 and is called **solid**. Each line comes back for a refresh after a while, and the wait grows with every clean run, because what you recall again after a gap is what lasts.
 
 > [!NOTE]
-> Progress is kept in your browser for now. That is a stand-in: once sign-in is built, progress will be saved only for people who sign in, and a visit without signing in will keep nothing after the tab closes.
+> Progress is saved only if you sign in, with Google. Without signing in, it lasts for the visit: it survives a reload and is gone when you close the tab. Signing in partway through a visit keeps what you have done. The [privacy page](https://rookiemoves.app/privacy) says what is kept.
 
 ## Openings
 
@@ -116,7 +116,7 @@ This is an early prototype, tried so far by a small group of first testers. It i
 | 1. The learning loop              | ✅ Built, in testing |
 | 2. Repository, checks and hosting | ✅ Done              |
 | 3. The designed app               | ⏳ Planned           |
-| 4. Accounts and saved progress    | ⏳ Planned           |
+| 4. Accounts and saved progress    | 🚧 In testing        |
 | 5. Lesson authoring scripts       | 🚧 In progress       |
 | 6. Content: five to ten openings  | 🚧 In progress       |
 | 7. Public launch                  | ⏳ Planned           |
@@ -136,6 +136,8 @@ npm run dev
 
 Then open the address Vite prints, usually http://localhost:5173. The chess engine's files are copied into `static/engine` before the dev server starts.
 
+No database or Google account is needed. Without `DATABASE_URL`, the dev server keeps accounts and progress in an in-memory Postgres that starts empty each time, and the sign-in page offers a test sign-in that makes up an account for any name. To try Google sign-in or a real database, copy [.env.example](.env.example) to `.env` and follow its notes.
+
 | Command                          | What it does                                                                    |
 | -------------------------------- | ------------------------------------------------------------------------------- |
 | `npm run dev`                    | Starts the dev server                                                           |
@@ -144,7 +146,8 @@ Then open the address Vite prints, usually http://localhost:5173. The chess engi
 | `npx vitest --run`               | Runs the unit tests, including lesson validation and the spelling check         |
 | `npm run test:e2e`               | Runs the browser tests (Playwright) against a dev server it starts on port 4173 |
 | `npm test`                       | Runs the unit tests, then the browser tests                                     |
-| `npm run build`                  | Builds for production (Vercel)                                                  |
+| `npm run build`                  | Builds for production (Vercel), after applying database migrations              |
+| `npm run db:generate`            | Writes a migration in `drizzle/` after a change to the database schema          |
 | `node scripts/check-lessons.mjs` | Checks every lesson move with Stockfish                                         |
 
 The first browser test run may ask you to run `npx playwright install chromium`.
@@ -197,11 +200,13 @@ A claim in the text, such as "the queen takes on f7 and it is checkmate", has to
 | Path               | What it holds                                                        |
 | ------------------ | -------------------------------------------------------------------- |
 | `src/lib/lessons`  | The lesson format, the lesson files and their validation             |
-| `src/lib/progress` | Scoring, the quiz rules and the browser progress store               |
+| `src/lib/progress` | Scoring, the quiz rules, the progress log and the progress store     |
+| `src/lib/server`   | Sign-in, sessions, the database schema and the saved progress log    |
 | `src/lib/board`    | The board component (chessground) and its theme                      |
 | `src/lib/engine`   | The Stockfish web worker wrapper                                     |
 | `src/lib/ui`       | Shared components, class strings and helpers for wording             |
 | `src/routes`       | Home, and under `openings/` the opening page, lessons, quiz and prep |
+| `drizzle`          | Database migrations, applied at build time                           |
 | `scripts`          | The engine check, the explorer and build helpers                     |
 | `e2e`              | The browser tests                                                    |
 | `docs/plan.md`     | Product decisions and milestones                                     |
@@ -219,7 +224,7 @@ Issues and pull requests are welcome, especially from chess players who can revi
 
 ## Built with
 
-[SvelteKit](https://svelte.dev/docs/kit) and Svelte 5 · [Tailwind CSS](https://tailwindcss.com) · [chessground](https://github.com/lichess-org/chessground), the board from Lichess · [chess.js](https://github.com/jhlywa/chess.js) · [Stockfish.js](https://github.com/nmrugg/stockfish.js) · [Playwright](https://playwright.dev) and [Vitest](https://vitest.dev) · hosted on [Vercel](https://vercel.com)
+[SvelteKit](https://svelte.dev/docs/kit) and Svelte 5 · [Tailwind CSS](https://tailwindcss.com) · [chessground](https://github.com/lichess-org/chessground), the board from Lichess · [chess.js](https://github.com/jhlywa/chess.js) · [Stockfish.js](https://github.com/nmrugg/stockfish.js) · [Playwright](https://playwright.dev) and [Vitest](https://vitest.dev) · [Drizzle](https://orm.drizzle.team) and [Neon](https://neon.com) Postgres · [Arctic](https://arcticjs.dev) for Google sign-in · hosted on [Vercel](https://vercel.com)
 
 ## License
 

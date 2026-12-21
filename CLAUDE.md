@@ -30,7 +30,7 @@ The reasons are in [docs/plan.md](docs/plan.md).
 - What happens when a quiz is not passed will get stricter. Those rules are not planned yet, so do not build them.
 - Quiz prep gives hints and scores nothing. It opens with the first finished drill, before the quiz, and asks only lines with a finished drill on any level.
 - A line at 100 is "Solid". The opening's ring is the "line score". "Mastered" is said only of an opening, after three quiz passes.
-- Progress is saved only for people who sign in. The browser store is a stand-in until sign-in exists.
+- Progress is saved only for people who sign in. Signed out, it lasts for the tab's visit, and signing in keeps it.
 
 ## Writing
 
@@ -44,6 +44,8 @@ The reasons are in [docs/plan.md](docs/plan.md).
 - Types that a component exports go in `<script lang="ts" module>`.
 - Links call `resolve()` from `$app/paths` with the route's params. The lint rule rejects `href={variable}`.
 - Import from `#lib/...` with the `.ts` extension.
+- The database schema is `src/lib/server/db/schema.ts`. After changing it, run `npm run db:generate` and commit the new migration in `drizzle/`. Never edit a migration that has been merged: production has already run it.
+- Without `DATABASE_URL` the dev server and the tests use an in-memory Postgres, so no database is needed locally. Never point a local `.env` at the production database.
 - Colors and fonts are Tailwind tokens in `src/routes/layout.css`. Shared class strings are in `src/lib/ui/styles.ts`, and helpers for wording are in `src/lib/ui/words.ts`.
 
 ## Lessons

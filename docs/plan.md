@@ -17,7 +17,8 @@ Status: approved by the project owner on 2026-12-19, with one change (nothing is
 - Two steps of the lesson authoring scripts are built. Gather is `node scripts/lichess-explorer.mjs`, which needs a Lichess token in `.env`. Check is `node scripts/check-lessons.mjs`. Both openings pass the check. It found one problem in the Italian Game, which is fixed: the wasted-move line used to end with 7. Nc3, about a pawn and a half behind 7. e5, and now ends with 7. e5.
 - The checks run on GitHub for every pull request: type check, lint, unit tests, a production build, the browser tests, a secret scan and a scan of the workflow files.
 - The prototype is live at [rookiemoves.app](https://rookiemoves.app). It is hosted on Vercel and built from `main`, and the browser tests pass against it. The `www` address and [rookie-moves.vercel.app](https://rookie-moves.vercel.app) reach the same site.
-- Not built: sign-in, the database, review sessions, the draft step of the lesson authoring scripts, and every screen other than home, opening overview, lesson and quiz.
+- Built ahead of milestone 3, at the project owner's request: sign-in and saved progress, from milestone 4.
+- Not built: review sessions, the draft step of the lesson authoring scripts, and every screen other than home, opening overview, lesson and quiz.
 
 ## What the prototype taught us
 
@@ -171,16 +172,20 @@ Signing in is only for keeping history and progress. Every screen works signed o
 
 - **Stack:** the same as ScreenTimeBank. Neon Postgres through `pg` and Drizzle, with migrations run at build time. Google sign-in with `arctic`, a random session token stored only as a hash, and a 90-day sliding session.
 - **Copy the pattern, not the product:** ScreenTimeBank's families, member roles, invitations, parent PIN and push code stay behind. Each file that comes across is reviewed first, because this repository is public and GPL.
-- **Tables:** `users` (Google id, email, name), `sessions`, `runs` (one row per finished drill, quiz scenario or review line: opening, line, level, per-move results, time) and `learned` (lines taken through Learn).
+- **Tables:** `users` (Google id, email, name), `sessions`, and `events`: the progress log, one row per line taken through Learn, finished drill or quiz scenario, finished quiz, or quiz prep session, with its opening, line, level, per-move results and time. One table for the log, rather than one for runs and one for learned lines, keeps merging and ordering in one place.
 - **Progress is a log of runs.** Scores, quiz passes, due dates and the streak are worked out from the log with the scoring functions that already exist, on the client and the server alike. That gives history for free and makes merging simple.
 - **Signed out:** nothing is saved. Progress lasts for the visit: it is held in the tab's session storage, so it survives a reload and the trip to Google and back, and it is gone when the tab closes. The app says so plainly. A signed-out visitor has no streak and nothing ever comes due for review.
 - **Signing in during a visit:** the runs from that visit are uploaded to the account, matched by a run id made in the browser so nothing is counted twice. Signing in after a lesson keeps that lesson.
-- **Until this milestone,** the prototype keeps progress in the browser's local storage as a stand-in, so that testing can span days. This milestone replaces it.
+- **Until this milestone,** the prototype kept progress in the browser's local storage as a stand-in, so that testing could span days. It is still read, so the first testers keep their progress: it moves into the account at their first sign-in, and is then removed from the browser.
 - **Tests:** an in-memory Postgres (PGlite) with the real migrations, as ScreenTimeBank does, and a test sign-in that works only in development and previews.
 
 **Done when** a tester can sign in on a phone and a laptop and see the same progress on both, a signed-out visit's progress survives signing in, and a signed-out visit leaves nothing behind once the tab is closed.
 
-**Needs from the owner:** a Google OAuth client, a Neon project, and the secrets set in Vercel. A short privacy page is needed before the Google consent screen can go to production.
+**Built** (2026-12-20): Google sign-in, sessions and sign-out; the progress log in Neon, with migrations run at build time and a branch of the database for each preview; signed-out progress in the tab only; the upload on sign-in; a test sign-in for development and previews; an account page that can delete the account and all its progress; and [the privacy page](../src/routes/privacy/+page.svelte). The page header has a plain Sign in button and the account's name in place of the designed account menu, which comes with milestone 3.
+
+**Not built yet:** the signed-out states of the quiz, of prep and of Home after a pass ("Sign in to keep this pass"), listed under milestone 3.
+
+**Needs from the owner:** the Google OAuth client, the Neon project and the secrets in Vercel are in place. The privacy page needs the owner's review before the Google consent screen leaves Testing mode, and so does whether anything more applies to the accounts of the younger testers.
 
 ### 5. Lesson authoring scripts
 

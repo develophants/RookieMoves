@@ -17,7 +17,9 @@ export default defineConfig(
 	svelte.configs.prettier,
 	{
 		languageOptions: {
-			parserOptions: { projectService: { allowDefaultProject: ['scripts/*.mjs'] } },
+			parserOptions: {
+				projectService: { allowDefaultProject: ['scripts/*.mjs', 'drizzle.config.ts'] }
+			},
 			globals: { ...globals.browser, ...globals.node }
 		},
 		rules: {
