@@ -92,9 +92,14 @@ test('Learn asks for each move before explaining it, and every level is open', a
 	await page.goto('/openings/italian-game');
 	await expect(page.getByText('Locked', { exact: true })).toBeVisible();
 	await expect(page.getByText(`Left to learn · ${count - 1} of ${count}`)).toBeVisible();
-	await expect(page.getByText('It opens together with the quiz.', { exact: false })).toBeVisible();
 	await expect(page.getByRole('link', { name: 'Start the quiz' })).toHaveCount(0);
-	await expect(page.getByRole('link', { name: 'Start quiz prep' })).toHaveCount(0);
+	// Quiz prep is open already, on the one line drilled so far.
+	await expect(
+		page.getByText('A practice quiz with hints, on the line you have drilled so far.', {
+			exact: false
+		})
+	).toBeVisible();
+	await expect(page.getByRole('link', { name: 'Start quiz prep' })).toBeVisible();
 
 	// Going to the quiz anyway says what is left to learn.
 	await page.goto('/openings/italian-game/quiz');
@@ -291,7 +296,7 @@ test('a wrong move in the quiz shows the lesson move, and the try is not a pass'
 });
 
 test('after a second pass the quiz waits three days', async ({ page }) => {
-	await seed(page, lineIds, { passes: 2, daysAgo: 1 });
+	await seed(page, lineIds, { quiz: { passes: 2, daysAgo: 1 }, drilled: lineIds });
 	await page.goto('/openings/italian-game');
 	await expect(page.getByText('Passed 2 of 3 · opens in 2 days', { exact: true })).toBeVisible();
 	await expect(page.getByText('One more to master it')).toBeVisible();
@@ -311,7 +316,7 @@ test('after a second pass the quiz waits three days', async ({ page }) => {
 });
 
 test('a mastered opening stands for a week, then has to be renewed', async ({ page, browser }) => {
-	await seed(page, lineIds, { passes: 3, daysAgo: 2 });
+	await seed(page, lineIds, { quiz: { passes: 3, daysAgo: 2 } });
 	await page.goto('/openings/italian-game');
 	await expect(page.getByText('Mastered · stands for 5 more days', { exact: true })).toBeVisible();
 	await expect(page.getByText('Passed 3 of 3')).toBeVisible();
@@ -336,7 +341,7 @@ test('a mastered opening stands for a week, then has to be renewed', async ({ pa
 
 	// The same opening a week after the third pass, in a browser of its own.
 	const later = await (await browser.newContext()).newPage();
-	await seed(later, lineIds, { passes: 3, daysAgo: 7 });
+	await seed(later, lineIds, { quiz: { passes: 3, daysAgo: 7 } });
 	await later.goto('/');
 	await expect(heading(later, 'Quizzes')).toBeVisible();
 	await expect(later.getByText('Mastered a week ago')).toBeVisible();
@@ -367,8 +372,8 @@ test('a mastered opening stands for a week, then has to be renewed', async ({ pa
 test('quiz prep gives two hints, takes wrong moves back, and scores nothing', async ({ page }) => {
 	test.setTimeout(180_000);
 
-	// Every line has been through Learn, so prep is open.
-	await seed(page, lineIds);
+	// Every line has been drilled, so prep asks all of them.
+	await seed(page, lineIds, { drilled: lineIds });
 	await page.goto('/openings/italian-game');
 	await page.getByRole('link', { name: 'Start quiz prep' }).click();
 	await expect(heading(page, 'A practice run, with help.')).toBeVisible();
@@ -530,4 +535,51 @@ test('learning the last line opens the quiz, and says so', async ({ page }) => {
 		count
 	);
 	await expect(page.getByRole('link', { name: 'Start the quiz' })).toBeVisible();
+});
+
+test('quiz prep opens with the first drill, before the quiz, and asks only drilled lines', async ({
+	page
+}) => {
+	// Nothing drilled yet: prep is locked, and says what opens it.
+	await page.goto('/openings/italian-game');
+	await expect(
+		page.getByText('It opens after your first drill, on any level.', { exact: false })
+	).toBeVisible();
+	await expect(page.getByRole('link', { name: 'Start quiz prep' })).toHaveCount(0);
+	await page.goto('/openings/italian-game/quiz/prep');
+	await expect(heading(page, 'Drill a line first.')).toBeVisible();
+
+	// One finished drill on Medium, with a miss. Nothing has been through Learn.
+	await page.goto('/openings/italian-game/blackburne-trap');
+	await page.getByRole('button', { name: 'Drill' }).click();
+	await page.getByRole('button', { name: 'Medium' }).click();
+	const moves = ['e2e4', 'g1f3', 'f1c4', 'f3d4', 'c2c3', 'b1c3'];
+	for (const [i, m] of moves.entries()) {
+		await expect(heading(page, `Find White’s move ${i + 1}`)).toBeVisible();
+		if (i === 3) {
+			await move(page, 'f3', 'e5');
+			await expect(page.getByText("That's the trap")).toBeVisible();
+			await page.getByRole('button', { name: 'Take back and try again' }).click();
+		}
+		await move(page, m.slice(0, 2), m.slice(2));
+	}
+	await expect(page.getByText('Line complete · Medium')).toBeVisible();
+
+	// Prep is open now, while the quiz is still locked, and asks that one line.
+	await page.goto('/openings/italian-game');
+	await expect(page.getByText('Locked', { exact: true })).toBeVisible();
+	await expect(
+		page.getByText('A practice quiz with hints, on the line you have drilled so far.', {
+			exact: false
+		})
+	).toBeVisible();
+	await page.getByRole('link', { name: 'Start quiz prep' }).click();
+	await expect(
+		page.getByText('Mixed scenarios from the line you have drilled so far', { exact: false })
+	).toBeVisible();
+	await page.getByRole('button', { name: 'Start quiz prep' }).click();
+	await expect(heading(page, 'Scenario 1 of 1')).toBeVisible();
+	await playScenario(page, [], true);
+	await expect(heading(page, 'One scenario practiced')).toBeVisible();
+	await expect(page.getByText('The Blackburne trap', { exact: false }).first()).toBeVisible();
 });

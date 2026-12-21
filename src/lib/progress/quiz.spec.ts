@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
 	ago,
+	drilled,
 	inDays,
 	onDay,
 	opensWhen,
@@ -18,7 +19,7 @@ import {
 	type QuizLine,
 	type QuizRecord
 } from './quiz.ts';
-import { daysBetween, emptyLine, type LineProgress } from './scoring.ts';
+import { daysBetween, emptyLine, recordRun, type LineProgress } from './scoring.ts';
 
 const DAY = 24 * 60 * 60 * 1000;
 /** Midday, local time, so that a day either side is a different calendar day. */
@@ -36,6 +37,17 @@ function seeded(seed: number): () => number {
 }
 
 const line = (id: string, score = 0, due = false): QuizLine => ({ id, score, due });
+
+describe('drilled', () => {
+	it('takes any finished run, on any level, clean or not, and not Learn alone', () => {
+		const learned = { ...emptyLine(), learned: true };
+		expect(drilled(emptyLine())).toBe(false);
+		expect(drilled(learned)).toBe(false);
+		const missed = [{ hints: 0, missed: true }];
+		expect(drilled(recordRun(emptyLine(), 'easy', missed, NOW))).toBe(true);
+		expect(drilled(recordRun(learned, 'hard', [{ hints: 0, missed: false }], NOW))).toBe(true);
+	});
+});
 
 describe('pickScenarios', () => {
 	it('asks every line once when they all fit', () => {

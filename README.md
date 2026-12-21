@@ -50,7 +50,8 @@ flowchart LR
     E --> M["🟡 <b>Medium</b><br>idea on request<br>up to 70"]
     M --> H["🔴 <b>Hard</b><br>no help<br>up to 100"]
     H -->|every line learned| Q["🏆 <b>Quiz</b><br>random lines<br>no hints"]
-    P["📝 <b>Quiz prep</b><br>hints, no score"] -.-> Q
+    E -.->|any drilled line| P["📝 <b>Quiz prep</b><br>hints, no score"]
+    P -.-> Q
     Q -->|three passes,<br>on three days| MA["⭐ <b>Mastered</b>"]
     MA -->|renew when it opens again| Q
 ```
@@ -60,7 +61,7 @@ flowchart LR
 | **Learn**     | Walk through a line one move at a time. On your moves you get the idea and find the move, then read why it works. Now and then a quick check asks you to tap the square a piece is aiming at.  |
 | **Drill**     | Play the line yourself. **Easy** shows the idea, **Medium** gives it when you ask, and **Hard** gives no help. All three are open from the start, and their best scores are 40, 70 and 100.    |
 | **Quiz**      | Opens once you have learned every line of an opening. The opponent picks lines at random, doesn't say which, and gives no hints.                                                               |
-| **Quiz prep** | The quiz as a study session: two hints for each move if you want them, wrong moves are taken back, and nothing is scored.                                                                      |
+| **Quiz prep** | A practice quiz on the lines you have drilled so far, open from your first drill: two hints for each move if you want them, wrong moves are taken back, and nothing is scored.                 |
 | **Mastery**   | Pass the quiz three times, on different days, to master the opening. After each pass the quiz closes for longer (1, 3, 7, 14, 30, 60, then 90 days), and a mastered opening has to be renewed. |
 
 A line with a clean run on Hard scores 100 and is called **solid**. Each line comes back for a refresh after a while, and the wait grows with every clean run, because what you recall again after a gap is what lasts.

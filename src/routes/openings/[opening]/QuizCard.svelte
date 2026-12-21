@@ -3,6 +3,7 @@
 	import { triggerOf, type Opening } from '#lib/lessons/index.ts';
 	import {
 		ago,
+		drilled,
 		onDay,
 		opensWhen,
 		QUIZ_MAX,
@@ -17,7 +18,8 @@
 	/**
 	 * The opening's quiz, with quiz prep under it, as shown on the overview. While
 	 * the quiz is closed after a pass, quiz prep takes the filled button, so there
-	 * is always something to do.
+	 * is always something to do. Quiz prep has its own lock: it opens with the
+	 * first finished drill, and asks only the lines that have been drilled.
 	 */
 	let { opening }: { opening: Opening } = $props();
 
@@ -28,6 +30,8 @@
 	const standing = $derived(quizStanding(saved, record, now));
 	const unlearned = $derived(opening.lines.filter((_, i) => !saved[i].learned));
 	const scenarios = $derived(Math.min(opening.lines.length, QUIZ_MAX));
+	/** Lines quiz prep can ask: those with a finished drill on some level. */
+	const practiced = $derived(saved.filter(drilled).length);
 
 	type Icon = 'lock' | 'play' | 'check' | 'rook' | 'renew';
 	interface Card {
@@ -116,6 +120,12 @@
 	});
 
 	const locked = $derived(standing.status === 'locked');
+	const prepLocked = $derived(practiced === 0);
+	const drilledSoFar = $derived(
+		practiced === 1
+			? 'the line you have drilled'
+			: `the ${numberWord(practiced)} lines you have drilled`
+	);
 	const closed = $derived(standing.status === 'waiting' || standing.status === 'mastered');
 
 	const FRAME: Record<Icon, string> = {
@@ -230,7 +240,7 @@
 
 	<section
 		aria-label="Quiz prep"
-		class="flex flex-col gap-2 rounded-2xl border-[1.5px] border-dashed bg-idea-mist px-4 py-3.5 {locked
+		class="flex flex-col gap-2 rounded-2xl border-[1.5px] border-dashed bg-idea-mist px-4 py-3.5 {prepLocked
 			? 'border-[#b9c4be]'
 			: 'border-idea'}"
 	>
@@ -258,16 +268,20 @@
 			</span>
 		</div>
 		<p class="text-[13px] leading-normal text-[#2b3f5e]">
-			{#if locked}
-				A practice version with hints. It opens together with the quiz.
+			{#if prepLocked}
+				A practice quiz with hints, on the lines you have drilled. It opens after your first drill,
+				on any level.
 			{:else if closed}
-				While the quiz is closed: the same mixed scenarios, with hints and reasons. It counts for
-				your streak.
+				While the quiz is closed: {practiced < opening.lines.length
+					? `a practice quiz on ${drilledSoFar} so far`
+					: 'the same mixed scenarios'}, with hints and reasons. It counts for your streak.
+			{:else if practiced < opening.lines.length}
+				A practice quiz with hints, on {drilledSoFar} so far. It counts for your streak.
 			{:else}
 				A warm-up: the same mixed scenarios, with hints and reasons. It counts for your streak.
 			{/if}
 		</p>
-		{#if !locked}
+		{#if !prepLocked}
 			<a
 				href={resolve('/openings/[opening]/quiz/prep', { opening: opening.id })}
 				class="flex h-11 items-center justify-center rounded-[10px] text-[15px] font-semibold {closed
