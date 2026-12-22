@@ -68,3 +68,16 @@ test('signed in with a line drilled, Home moves it up a level and shows the stre
 	).toBeVisible();
 	await expect(page.getByRole('region', { name: 'Progress is not being saved' })).toHaveCount(0);
 });
+
+test('signed in, Home does not pretend nothing is started when progress fails to load', async ({
+	page
+}) => {
+	await page.goto('/');
+	await testSignIn(page, uniqueName());
+	await expect(heading(page, 'Pick your first opening')).toBeVisible();
+
+	await page.route('**/api/progress', (route) => route.fulfill({ status: 500 }));
+	await page.reload();
+	await expect(heading(page, 'Your progress didn’t load')).toBeVisible();
+	await expect(heading(page, 'Pick your first opening')).toHaveCount(0);
+});

@@ -227,7 +227,23 @@
 {/snippet}
 
 {#if !mine.length}
-	{#if signedIn}
+	{#if signedIn && progress.offline}
+		<!-- The account's progress did not load, so an empty Home would only look like a loss. -->
+		<main class="mx-auto flex max-w-[1200px] flex-col px-4 pt-5 pb-16 sm:px-8 sm:pt-10">
+			<section class="{CARD} border border-line">
+				<div>
+					<p class={EYEBROW}>Not loaded</p>
+					<h1 class={TITLE}>Your progress didn’t load</h1>
+					<p class={BODY}>
+						Rookie Moves couldn’t reach your account just now. Your progress is safe there. Reload
+						the page to try again. Anything you do in the meantime is kept in this tab and saved
+						when the connection is back.
+					</p>
+				</div>
+				<button type="button" onclick={() => location.reload()} class={GO}>Reload</button>
+			</section>
+		</main>
+	{:else if signedIn}
 		<Welcome />
 	{:else}
 		<Landing google={data.signIn.google} />
@@ -294,10 +310,17 @@
 							<div>
 								<p class={EYEBROW}>{pass.opening.name} quiz · passed today</p>
 								<h1 class={TITLE}>
-									Sign in to keep this {pass.standing.passes >= QUIZ_PASSES ? 'mastery' : 'pass'}
+									Sign in to keep this {pass.standing.passes > QUIZ_PASSES
+										? 'renewal'
+										: pass.standing.passes === QUIZ_PASSES
+											? 'mastery'
+											: 'pass'}
 								</h1>
 								<p class={BODY}>
-									{#if pass.standing.passes >= QUIZ_PASSES}
+									{#if pass.standing.passes > QUIZ_PASSES}
+										The pass renews the mastery. Without signing in, the opening’s passes will be
+										gone when you close the tab.
+									{:else if pass.standing.passes === QUIZ_PASSES}
 										That was the third pass, so the opening is mastered. Without signing in, the
 										passes will be gone when you close the tab.
 									{:else}
