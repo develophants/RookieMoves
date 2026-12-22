@@ -81,3 +81,33 @@ test('signed in, Home does not pretend nothing is started when progress fails to
 	await expect(heading(page, 'Your progress didn’t load')).toBeVisible();
 	await expect(heading(page, 'Pick your first opening')).toHaveCount(0);
 });
+
+test('signed in, Home still says progress did not load after something new is saved', async ({
+	page
+}) => {
+	await page.goto('/');
+	await testSignIn(page, uniqueName());
+	// Reading the account's progress fails, and saving to it still works.
+	await page.route('**/api/progress', (route) =>
+		route.request().method() === 'GET' ? route.fulfill({ status: 500 }) : route.continue()
+	);
+	// A line learned in this tab, sent to the account as the page loads.
+	await page.evaluate((line) => {
+		const event = {
+			id: 'e2e-not-loaded',
+			at: Date.now(),
+			kind: 'learned',
+			opening: 'italian-game',
+			line
+		};
+		sessionStorage.setItem('rookie-moves:visit:v1', JSON.stringify([event]));
+	}, lineIds[0]);
+	const posted = page.waitForResponse(
+		(r) => r.url().endsWith('/api/progress') && r.request().method() === 'POST'
+	);
+	await page.reload();
+	expect((await posted).ok()).toBe(true);
+
+	await expect(page.getByRole('region', { name: 'Progress did not load' })).toBeVisible();
+	await expect(page.getByText('Your progress is saved to your account.')).toHaveCount(0);
+});

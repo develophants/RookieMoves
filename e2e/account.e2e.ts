@@ -145,6 +145,44 @@ test('deleting the account removes its progress', async ({ page }) => {
 	await learnedCount(page, 0);
 });
 
+test('progress not saved yet stays with its account, not the next one in the tab', async ({
+	page
+}) => {
+	const first = uniqueName();
+	await page.goto(OVERVIEW);
+	await testSignIn(page, first);
+	// Saving fails, so the line waits in the tab.
+	await page.route('**/api/progress', (route) =>
+		route.request().method() === 'POST' ? route.fulfill({ status: 503 }) : route.continue()
+	);
+	await learnInTab(page, lineIds[0]);
+	await learnedCount(page, 1);
+	await expect(page.getByText(/Your latest progress is not saved yet\. It is kept/)).toBeVisible();
+
+	// Signed out, the tab does not show it as this visit's.
+	await page.getByRole('button', { name: `Account: ${first}` }).click();
+	await page.getByRole('button', { name: 'Sign out' }).click();
+	await signedOut(page);
+	await page.goto(OVERVIEW);
+	await learnedCount(page, 0);
+
+	// Nor does the next account signed in here get it.
+	await page.unroute('**/api/progress');
+	const second = uniqueName();
+	await testSignIn(page, second);
+	await saved(page);
+	await learnedCount(page, 0);
+
+	// Its own account gets it when it signs in here again.
+	await page.getByRole('button', { name: `Account: ${second}` }).click();
+	await page.getByRole('button', { name: 'Sign out' }).click();
+	await signedOut(page);
+	await page.goto(OVERVIEW);
+	await testSignIn(page, first);
+	await saved(page);
+	await learnedCount(page, 1);
+});
+
 test('the privacy page says what is kept', async ({ page }) => {
 	await page.goto('/');
 	await page.getByRole('link', { name: 'Privacy' }).click();

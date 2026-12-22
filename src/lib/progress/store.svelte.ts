@@ -20,6 +20,10 @@ import {
  * the tab are sent to the account as they happen, and any the account does not
  * have yet, such as a signed-out visit's, are sent when the tab connects.
  *
+ * Events the account does not have yet wait in the tab under that account's own
+ * key, so they can only ever go to that account: not to the signed-out visit
+ * after signing out, and not to someone else who signs in next in the same tab.
+ *
  * The prototype kept progress in the browser's local storage. It is still read,
  * and it moves into the account at the first sign-in, after which it is removed.
  */
@@ -27,24 +31,26 @@ import {
 /** False during tests and server rendering. */
 const browser = typeof sessionStorage !== 'undefined';
 
-/** Events the account does not have yet: all of them while signed out. */
+/** The signed-out visit's events. Signing in moves them to the account's key. */
 const VISIT_KEY = 'rookie-moves:visit:v1';
+/** Events an account does not have yet, made while it was signed in or moved from a visit. */
+const unsentKey = (accountId: string) => `rookie-moves:unsent:v1:${accountId}`;
 /** The prototype's progress. Read, never written, except to give it an id. */
 const LEGACY_KEY = 'rookie-moves:progress:v1';
 
-function readVisit(): ProgressEvent[] {
+function readStored(key: string): ProgressEvent[] {
 	if (!browser) return [];
 	try {
-		return readEvents(JSON.parse(sessionStorage.getItem(VISIT_KEY) ?? '[]'), Date.now()) ?? [];
+		return readEvents(JSON.parse(sessionStorage.getItem(key) ?? '[]'), Date.now()) ?? [];
 	} catch {
 		return [];
 	}
 }
 
-function writeVisit(events: ProgressEvent[]) {
+function writeStored(key: string, events: ProgressEvent[]) {
 	if (!browser) return;
-	if (events.length) sessionStorage.setItem(VISIT_KEY, JSON.stringify(events));
-	else sessionStorage.removeItem(VISIT_KEY);
+	if (events.length) sessionStorage.setItem(key, JSON.stringify(events));
+	else sessionStorage.removeItem(key);
 }
 
 /** The prototype's progress as one import event, or nothing. */
@@ -77,10 +83,15 @@ export interface Account {
 
 class Store {
 	/** Every event known to this tab. */
-	events = $state<ProgressEvent[]>(mergeEvents(readVisit(), readLegacy()));
+	events = $state<ProgressEvent[]>(mergeEvents(readStored(VISIT_KEY), readLegacy()));
 	/** Who is signed in, once connected. */
 	account = $state<Account | null>(null);
-	/** The account's log could not be read or written. Progress still counts for the visit. */
+	/** The account's log has been read into this tab. Until it is, the tab shows only part of it. */
+	loaded = $state(false);
+	/**
+	 * The account's log has not been read yet, or the latest events could not be
+	 * sent to it. Progress still counts for the visit.
+	 */
 	offline = $state(false);
 
 	#derived = $derived(fold(this.events));
@@ -96,6 +107,11 @@ class Store {
 		return this.#derived.quizzes;
 	}
 
+	/** Where events the account does not have yet wait in the tab. */
+	get #key(): string {
+		return this.account ? unsentKey(this.account.id) : VISIT_KEY;
+	}
+
 	/**
 	 * Loads the signed-in account's log and sends it what this tab has. Waited
 	 * for before the first page shows, so no page reads half the progress.
@@ -103,43 +119,68 @@ class Store {
 	async connect(account: Account, fetcher: typeof fetch = fetch) {
 		if (this.account?.id === account.id) return;
 		this.account = account;
+		this.loaded = false;
+		// The signed-out visit now belongs to this account, and to no one who signs in after it.
+		const key = unsentKey(account.id);
+		writeStored(key, mergeEvents(readStored(key), readStored(VISIT_KEY)));
+		writeStored(VISIT_KEY, []);
+		this.events = mergeEvents(this.events, readStored(key));
+		await this.send(fetcher);
+	}
+
+	/**
+	 * Reads the account's log, if it has not been read yet, and sends it what it
+	 * does not have. Either is tried again with the next event. One at a time.
+	 */
+	send(fetcher: typeof fetch = fetch): Promise<void> {
+		const account = this.account;
+		if (!account) return Promise.resolve();
+		this.#sending = (this.#sending ?? Promise.resolve()).then(async () => {
+			const loaded = this.loaded || (await this.#load(fetcher));
+			const sent = await this.#post(unsentKey(account.id), fetcher);
+			this.offline = !(loaded && sent);
+		});
+		return this.#sending;
+	}
+
+	/** Merges the account's log into the tab. False when it could not be read. */
+	async #load(fetcher: typeof fetch): Promise<boolean> {
 		try {
 			const response = await fetcher('/api/progress');
 			if (!response.ok) throw new Error(`status ${response.status}`);
 			const body = (await response.json()) as { events?: unknown };
 			const saved = readEvents(body.events, Date.now()) ?? [];
 			this.events = mergeEvents(saved, this.events);
-			this.offline = false;
+			this.loaded = true;
+			return true;
 		} catch {
-			this.offline = true;
+			return false;
 		}
-		await this.send(fetcher);
 	}
 
-	/** Sends what the account does not have yet. One send at a time. */
-	send(fetcher: typeof fetch = fetch): Promise<void> {
-		if (!this.account) return Promise.resolve();
-		this.#sending = (this.#sending ?? Promise.resolve()).then(async () => {
-			const pending = mergeEvents(readVisit(), readLegacy());
-			if (!pending.length) return;
-			try {
-				const response = await fetcher('/api/progress', {
-					method: 'POST',
-					headers: { 'content-type': 'application/json' },
-					body: JSON.stringify({ events: pending })
-				});
-				if (!response.ok) throw new Error(`status ${response.status}`);
-				// Only what was sent is cleared: more may have been added meanwhile.
-				const sent = new Set(pending.map((e) => e.id));
-				writeVisit(readVisit().filter((e) => !sent.has(e.id)));
-				if (pending.some((e) => e.kind === 'import')) localStorage.removeItem(LEGACY_KEY);
-				this.offline = false;
-			} catch {
-				// Kept in the tab, and tried again with the next event or visit.
-				this.offline = true;
-			}
-		});
-		return this.#sending;
+	/** Sends the account what waits for it under `key`. False when that could not be sent. */
+	async #post(key: string, fetcher: typeof fetch): Promise<boolean> {
+		const pending = mergeEvents(readStored(key), readLegacy());
+		if (!pending.length) return true;
+		try {
+			const response = await fetcher('/api/progress', {
+				method: 'POST',
+				headers: { 'content-type': 'application/json' },
+				body: JSON.stringify({ events: pending })
+			});
+			if (!response.ok) throw new Error(`status ${response.status}`);
+			// Only what was sent is cleared: more may have been added meanwhile.
+			const sent = new Set(pending.map((e) => e.id));
+			writeStored(
+				key,
+				readStored(key).filter((e) => !sent.has(e.id))
+			);
+			if (pending.some((e) => e.kind === 'import')) localStorage.removeItem(LEGACY_KEY);
+			return true;
+		} catch {
+			// Kept in the tab, and tried again with the next event or visit.
+			return false;
+		}
 	}
 
 	/**
@@ -153,7 +194,8 @@ class Store {
 			const response = await fetcher('/api/progress', { method: 'DELETE' });
 			if (!response.ok) throw new Error(`status ${response.status}`);
 		}
-		writeVisit([]);
+		writeStored(this.#key, []);
+		writeStored(VISIT_KEY, []);
 		localStorage.removeItem(LEGACY_KEY);
 		this.events = [];
 	}
@@ -161,7 +203,8 @@ class Store {
 	add(event: NewEvent) {
 		const e: ProgressEvent = { ...event, id: eventId(), at: Date.now() };
 		this.events.push(e);
-		writeVisit([...readVisit(), e]);
+		const key = this.#key;
+		writeStored(key, [...readStored(key), e]);
 		void this.send();
 	}
 }
@@ -184,6 +227,10 @@ export const progress = {
 	},
 	get offline() {
 		return store.offline;
+	},
+	/** Signed in, and the account's log has been read. */
+	get loaded() {
+		return store.loaded;
 	},
 	connect: (account: Account, fetcher?: typeof fetch) => store.connect(account, fetcher),
 	reset: () => store.reset(),

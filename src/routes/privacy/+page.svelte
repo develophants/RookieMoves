@@ -24,6 +24,10 @@
 		Nothing is saved. Your progress is kept in this browser tab only, so it survives a reload, and
 		it is gone when you close the tab. Nothing about you is sent to us.
 	</p>
+	<p>
+		If you used Rookie Moves before it had sign-in, the progress it kept in this browser stays here
+		until you sign in, when it moves into your account.
+	</p>
 
 	<h2 class="{H2} text-ink">If you sign in with Google</h2>
 	<p>We keep:</p>
@@ -35,7 +39,8 @@
 			each move went, and when;
 		</li>
 		<li>
-			a cookie that keeps you signed in on this device for up to 90 days after you last use it.
+			a cookie that keeps you signed in on this device for up to 90 days after you last use it, and
+			a record of when each signed-in device was last used.
 		</li>
 	</ul>
 	<p>

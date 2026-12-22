@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { Chess } from 'chess.js';
 import { describe, expect, it } from 'vitest';
+import { SLUG } from '#lib/progress/log.ts';
 import {
 	catalogOf,
 	kindsUsed,
@@ -100,6 +101,11 @@ describe.each([...openings, ...drafts])('opening $id', (opening) => {
 		expect(entry.plies).toBeLessThanOrEqual(opening.trunk.length);
 		expect(entry.idea.length, 'the idea fits on a catalog card').toBeLessThanOrEqual(70);
 		expect(entry.note?.length ?? 0, 'the note is a few words').toBeLessThanOrEqual(30);
+	});
+
+	it('has ids that progress can be saved under', () => {
+		// The progress log drops events whose ids do not fit, so a line with such an id would forget everything.
+		for (const id of [opening.id, ...opening.lines.map((l) => l.id)]) expect(id).toMatch(SLUG);
 	});
 
 	it('keeps "quiz" free for the quiz page', () => {

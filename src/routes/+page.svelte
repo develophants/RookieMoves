@@ -94,7 +94,7 @@
 			parts.push(`Across ${where.length} openings.`);
 		}
 		const { moves, firstTry } = drillMoves(progress.events);
-		if (moves) parts.push(`${firstTry} of your ${moves} drill moves were right the first time.`);
+		if (moves) parts.push(`${firstTry} of your ${moves} moves were right the first time.`);
 		return { title: `${count(learned.length, 'line')} learned`, text: parts.join(' ') };
 	});
 
@@ -227,7 +227,7 @@
 {/snippet}
 
 {#if !mine.length}
-	{#if signedIn && progress.offline}
+	{#if signedIn && !progress.loaded}
 		<!-- The account's progress did not load, so an empty Home would only look like a loss. -->
 		<main class="mx-auto flex max-w-[1200px] flex-col px-4 pt-5 pb-16 sm:px-8 sm:pt-10">
 			<section class="{CARD} border border-line">
@@ -300,6 +300,23 @@
 							</svg>
 						</button>
 					</div>
+				</section>
+			{:else if signedIn && !progress.loaded}
+				<!-- What shows is only this tab's part of the account's progress. -->
+				<section
+					aria-label="Progress did not load"
+					class="flex flex-wrap items-center gap-x-3.5 gap-y-1 rounded-2xl border border-amber bg-amber-wash py-2.5 pr-2.5 pl-4"
+				>
+					<p class="flex-[1_1_240px] text-[15px] leading-[1.45]">
+						<b>Your progress didn’t load.</b> Only what you did in this tab shows until it does.
+					</p>
+					<button
+						type="button"
+						onclick={() => location.reload()}
+						class="h-11 rounded-[10px] border border-line-strong bg-paper px-3.5 text-sm font-semibold text-ink hover:bg-mist"
+					>
+						Reload
+					</button>
 				</section>
 			{/if}
 

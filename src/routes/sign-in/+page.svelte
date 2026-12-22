@@ -35,8 +35,8 @@
 		{/if}
 
 		<p class="text-sm text-ink-mute">
-			We keep your Google name and email address and the progress you make, and nothing else. See
-			the
+			We keep your Google account's id, name and email address, a username if you choose one, and
+			the progress you make. See the
 			<a href={resolve('/privacy')} class="font-medium underline underline-offset-2">
 				privacy page
 			</a>.

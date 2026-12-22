@@ -261,6 +261,8 @@
 		phase = { kind: 'correct' };
 		// Prep shows why the move was right and waits for the learner to read it.
 		if (prep) return;
+		// The last move is saved at once, so leaving during the pause loses nothing.
+		if (at + 2 >= plies.length) recordScenario();
 		const id = ++token;
 		setTimeout(() => {
 			if (id === token) advance();
@@ -284,8 +286,17 @@
 		hints++;
 	}
 
-	/** A quiz scenario counts as a Hard run of its line. A prep scenario counts for nothing. */
 	function finishScenario() {
+		recordScenario();
+		phase = { kind: n + 1 < order.length ? 'between' : 'results' };
+	}
+
+	/**
+	 * Saves the scenario just played, once. A quiz scenario counts as a Hard run
+	 * of its line. A prep scenario counts for nothing. The last one ends the session.
+	 */
+	function recordScenario() {
+		if (outcomes.length > n) return;
 		const played = line!;
 		const was = score(progress.line(opening.id, played.id), Date.now());
 		if (!prep) progress.finishRun(opening.id, played.id, 'hard', results);
@@ -298,13 +309,9 @@
 			before: was,
 			after: score(progress.line(opening.id, played.id), Date.now())
 		});
-		if (n + 1 < order.length) {
-			phase = { kind: 'between' };
-			return;
-		}
+		if (n + 1 < order.length) return;
 		if (prep) progress.studied();
 		else progress.finishQuiz(opening.id, outcomes.filter(spotless).length, outcomes.length);
-		phase = { kind: 'results' };
 	}
 
 	function takeBack() {

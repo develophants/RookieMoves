@@ -6,7 +6,7 @@
 	interface Props {
 		user: { name: string; email: string } | null;
 		signIn: { google: boolean; test: boolean };
-		/** Signed in, and the latest progress is not saved yet. */
+		/** Signed in, and the account's progress has not loaded or the latest is not saved yet. */
 		offline: boolean;
 	}
 

@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { expect, test, type Page } from '@playwright/test';
 import { harness, heading } from './harness.ts';
 
 const { lineIds, count, scenarios, tap, move, seed, waiting, playScenario, startOf } =
@@ -485,17 +485,9 @@ test('quiz prep gives two hints, takes wrong moves back, and scores nothing', as
 	await expect(page.getByText('Open · first try')).toBeVisible();
 });
 
-test('learning the last line opens the quiz, and says so', async ({ page }) => {
-	// Every line but one has been through Learn.
-	await seed(
-		page,
-		lineIds.filter((id) => id !== 'damiano')
-	);
-	await page.goto('/openings/italian-game');
-	await expect(page.getByText(`Left to learn · 1 of ${count}`)).toBeVisible();
+/** Plays the Damiano line through Learn, up to its last step. A tap check may come up after a move. */
+async function learnDamiano(page: Page) {
 	await page.goto('/openings/italian-game/damiano');
-
-	// Play the line through Learn. A tap check may come up after a move.
 	const moves = ['e2e4', 'g1f3', 'f3e5', 'd1h5', 'h5e5', 'e5h8'];
 	const check = page.getByText('Tap a square on the board.');
 	const answer = async () => {
@@ -513,6 +505,31 @@ test('learning the last line opens the quiz, and says so', async ({ page }) => {
 		await answer();
 		await page.getByRole('button', { name: 'Next: your move' }).click();
 	}
+}
+
+test('a line added after a quiz pass does not say the quiz is open', async ({ page }) => {
+	// The quiz was passed today, and a new line has come out since.
+	await seed(
+		page,
+		lineIds.filter((id) => id !== 'damiano'),
+		{ quiz: { passes: 1, daysAgo: 0 } }
+	);
+	await learnDamiano(page);
+	await expect(page.getByRole('button', { name: 'Finish the line' })).toHaveCount(0);
+	await page.getByRole('button', { name: 'Start the drill' }).click();
+	await expect(heading(page, 'That’s every line. The quiz is open.')).toHaveCount(0);
+	await expect(page.getByText(/^Your move · /)).toBeVisible();
+});
+
+test('learning the last line opens the quiz, and says so', async ({ page }) => {
+	// Every line but one has been through Learn.
+	await seed(
+		page,
+		lineIds.filter((id) => id !== 'damiano')
+	);
+	await page.goto('/openings/italian-game');
+	await expect(page.getByText(`Left to learn · 1 of ${count}`)).toBeVisible();
+	await learnDamiano(page);
 
 	// The last step leads to the news, not straight into a drill.
 	await expect(page.getByRole('button', { name: 'Start the drill' })).toHaveCount(0);
