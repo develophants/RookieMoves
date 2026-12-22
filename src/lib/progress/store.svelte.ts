@@ -247,7 +247,19 @@ export const progress = {
 	quiz(openingId: string): QuizRecord | undefined {
 		return store.quizzes[openingId];
 	},
-	finishQuiz(opening: string, clean: number, total: number) {
-		store.add({ kind: 'quiz', opening, clean, total });
+	/**
+	 * Where a quiz try stands: `clean` of `total` scenarios clean so far. A try's
+	 * latest record is the one that counts, so a try left partway is not a pass.
+	 */
+	quizTry(opening: string, attempt: string, clean: number, total: number) {
+		store.add({ kind: 'quiz', opening, attempt, clean, total });
+	},
+	/**
+	 * Cancels a quiz try the engine failed during. It counts neither way. Read
+	 * without `voided`, as by a tab still on an older version, it is a try with
+	 * nothing clean, never a pass.
+	 */
+	voidQuiz(opening: string, attempt: string, total: number) {
+		store.add({ kind: 'quiz', opening, attempt, clean: 0, total, voided: true });
 	}
 };

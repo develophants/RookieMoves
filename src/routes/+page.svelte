@@ -128,7 +128,8 @@
 
 	const when = (c: Card) => ago(c.standing.since ?? 0, c.record?.passedAt ?? now);
 	/** The quiz came open today, not on some earlier day. */
-	const today = (c: Card) => c.standing.on !== undefined && daysBetween(c.standing.on, now) === 0;
+	const today = (c: Card) =>
+		c.standing.opensAt !== undefined && daysBetween(c.standing.opensAt, now) === 0;
 
 	function quizKicker(c: Card): string {
 		const { passes } = c.standing;
@@ -154,7 +155,7 @@
 
 	/** The one line about the quiz at the foot of an opening's card. */
 	function quizLine(c: Card): { text: string; style: string } {
-		const { status, passes, days: wait, on = now } = c.standing;
+		const { status, passes, opensAt = now } = c.standing;
 		// Signed out, a pass lasts only as long as the tab.
 		const unsaved = !signedIn && (status === 'waiting' || status === 'mastered');
 		switch (status) {
@@ -170,12 +171,12 @@
 				};
 			case 'waiting':
 				return {
-					text: `Quiz passed ${passes} of ${QUIZ_PASSES} · ${unsaved ? 'not saved' : `opens ${opensWhen(wait, on)}`}`,
+					text: `Quiz passed ${passes} of ${QUIZ_PASSES} · ${unsaved ? 'not saved' : `opens ${opensWhen(opensAt, now)}`}`,
 					style: unsaved ? 'text-amber-deep' : 'text-pine-deep'
 				};
 			case 'mastered':
 				return {
-					text: `Mastered · ${unsaved ? 'not saved' : `stands ${standsFor(wait, on)}`}`,
+					text: `Mastered · ${unsaved ? 'not saved' : `stands ${standsFor(opensAt, now)}`}`,
 					style: unsaved ? 'text-amber-deep' : 'text-pine-deep'
 				};
 			case 'retake':
@@ -341,9 +342,9 @@
 										That was the third pass, so the opening is mastered. Without signing in, the
 										passes will be gone when you close the tab.
 									{:else}
-										The next try opens {opensWhen(pass.standing.days, pass.standing.on ?? now)}.
-										Without signing in, {pass.standing.passes === 1 ? 'this pass' : 'these passes'} will
-										be gone when you close the tab, and the next try would be the first again.
+										The next try opens {opensWhen(pass.standing.opensAt ?? now, now)}. Without
+										signing in, {pass.standing.passes === 1 ? 'this pass' : 'these passes'} will be gone
+										when you close the tab, and the next try would be the first again.
 									{/if}
 								</p>
 							</div>

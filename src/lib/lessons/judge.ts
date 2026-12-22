@@ -31,6 +31,8 @@ export interface Alternative {
 	kind: 'alt';
 	move: Played;
 	text: string;
+	/** The engine could not judge the move, so it is let through unjudged. */
+	unchecked?: true;
 }
 
 export type Verdict =
@@ -109,7 +111,8 @@ export async function askEngine(
 		return {
 			kind: 'alt',
 			move,
-			text: `We couldn’t check ${move.label} just now. It isn’t the move this lesson teaches.`
+			text: `We couldn’t check ${move.label} just now. It isn’t the move this lesson teaches.`,
+			unchecked: true
 		};
 	}
 }

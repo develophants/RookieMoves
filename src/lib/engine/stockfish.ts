@@ -7,6 +7,9 @@
 const ENGINE_URL = '/engine/stockfish-19-lite-single.js';
 const DEPTH = 12;
 const TIMEOUT_MS = 10_000;
+/** Long enough to download the engine on a slow connection. */
+const LOAD_TIMEOUT_MS = 30_000;
+const START_FEN = 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1';
 /** A move that costs this many centipawns or more is called a mistake. */
 export const MISTAKE_CP = 150;
 const MATE = 100_000;
@@ -38,16 +41,29 @@ function reset() {
 function start(): Promise<void> {
 	if (!ready) {
 		ready = new Promise<void>((resolve, reject) => {
-			worker = new Worker(ENGINE_URL);
-			const onMessage = (e: MessageEvent) => {
-				if (String(e.data).startsWith('uciok')) {
-					worker?.removeEventListener('message', onMessage);
-					resolve();
-				}
+			const timer = setTimeout(
+				() => reject(new Error('The engine took too long to load')),
+				LOAD_TIMEOUT_MS
+			);
+			const fail = () => {
+				clearTimeout(timer);
+				reject(new Error('The engine failed to load'));
 			};
-			worker.addEventListener('message', onMessage);
-			worker.addEventListener('error', () => reject(new Error('The engine failed to load')));
-			worker.postMessage('uci');
+			try {
+				worker = new Worker(ENGINE_URL);
+				const onMessage = (e: MessageEvent) => {
+					if (String(e.data).startsWith('uciok')) {
+						clearTimeout(timer);
+						worker?.removeEventListener('message', onMessage);
+						resolve();
+					}
+				};
+				worker.addEventListener('message', onMessage);
+				worker.addEventListener('error', fail);
+				worker.postMessage('uci');
+			} catch {
+				fail();
+			}
 		});
 		// A failed load is tried again next time, not kept for the rest of the visit.
 		ready.catch(reset);
@@ -55,7 +71,7 @@ function start(): Promise<void> {
 	return ready;
 }
 
-function search(fen: string): Promise<Analysis> {
+function search(fen: string, depth: number): Promise<Analysis> {
 	return new Promise((resolve, reject) => {
 		const w = worker!;
 		let score = 0;
@@ -81,19 +97,41 @@ function search(fen: string): Promise<Analysis> {
 			}
 		};
 		w.addEventListener('message', onMessage);
-		w.postMessage(`position fen ${fen}`);
-		w.postMessage(`go depth ${DEPTH}`);
+		try {
+			w.postMessage(`position fen ${fen}`);
+			w.postMessage(`go depth ${depth}`);
+		} catch {
+			// A worker that cannot take a message is broken. The next analysis starts a new one.
+			clearTimeout(timer);
+			w.removeEventListener('message', onMessage);
+			reset();
+			reject(new Error('The engine stopped working'));
+		}
 	});
 }
 
 /** Analyzes one position. Calls are run one at a time. */
-export function analyze(fen: string): Promise<Analysis> {
+export function analyze(fen: string, depth = DEPTH): Promise<Analysis> {
 	const next = queue.then(async () => {
 		await start();
-		return search(fen);
+		return search(fen, depth);
 	});
 	queue = next.catch(() => undefined);
 	return next;
+}
+
+/**
+ * Whether the engine loads and answers, starting it if need be. The quiz asks
+ * before it starts, and again when a move could not be checked, to tell an
+ * engine that has stopped from one move it could not judge in time.
+ */
+export async function engineWorks(): Promise<boolean> {
+	try {
+		await analyze(START_FEN, 1);
+		return true;
+	} catch {
+		return false;
+	}
 }
 
 /**

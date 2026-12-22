@@ -26,7 +26,9 @@ On Windows:
 The reasons are in [docs/plan.md](docs/plan.md).
 
 - Learn, then Drill at Easy, Medium and Hard. All three levels are open from the start, on any day. Their score caps are 40, 70 and 100.
-- The quiz opens once every line of an opening is learned. Three passes on different days master the opening. After each pass the quiz closes for 1, 3, 7, 14, 30, 60, then 90 days, and a mastered opening has to be renewed.
+- The quiz opens once every line of an opening is learned. Three passes master the opening. After each pass the quiz closes for 24 hours, then 3, 7, 14, 30, 60 and 90 days, counted from the moment of the pass, and a mastered opening has to be renewed.
+- The quiz is serious, and everything else is study. A try counts from its first move: leaving it, starting again or closing the tab counts as a try that was not passed.
+- The quiz needs the chess engine. It does not start without it. If the engine stops during a try, the try counts neither way. A move the working engine cannot judge is taken back without a miss.
 - What happens when a quiz is not passed will get stricter. Those rules are not planned yet, so do not build them.
 - Quiz prep gives hints and scores nothing. It opens with the first finished drill, before the quiz, and asks only lines with a finished drill on any level.
 - A line at 100 is "Solid". The opening's ring is the "line score". "Mastered" is said only of an opening, after three quiz passes.

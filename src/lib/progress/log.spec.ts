@@ -40,6 +40,14 @@ const run = (at: number, results = clean, level: Level = 'easy', line = 'a'): Pr
 	level,
 	results
 });
+/** A record of a quiz try. Tries saved since waits were counted in hours have an attempt id. */
+const quiz = (
+	at: number,
+	clean: number,
+	total: number,
+	more: { attempt?: string; voided?: true } = {}
+): ProgressEvent => ({ id: id(), at, kind: 'quiz', opening: 'o', clean, total, ...more });
+const MINUTE = 60_000;
 
 describe('fold', () => {
 	it('works out the same progress as recording each run in turn', () => {
@@ -73,6 +81,44 @@ describe('fold', () => {
 		];
 		const expected = recordQuiz(recordQuiz(undefined, 6, 6, T), 5, 6, T + 2 * DAY);
 		expect(fold(events).quizzes.o).toEqual(expected);
+	});
+
+	it('counts only the latest record of a quiz try, so a try left partway is not a pass', () => {
+		const attempt = 'attempt-one';
+		// Saved at the first move, then after each scenario, then left after the second.
+		const left = [
+			quiz(T, 0, 6, { attempt }),
+			quiz(T + MINUTE, 1, 6, { attempt }),
+			quiz(T + 2 * MINUTE, 2, 6, { attempt })
+		];
+		expect(fold(left).quizzes.o).toEqual(recordQuiz(undefined, 2, 6, T + 2 * MINUTE));
+		// The tab was closed before the first scenario ended: the try still counts, as not passed.
+		expect(fold(left.slice(0, 1)).quizzes.o).toEqual(recordQuiz(undefined, 0, 6, T));
+
+		const passed = [quiz(T, 0, 2, { attempt }), quiz(T + 5 * MINUTE, 2, 2, { attempt })];
+		expect(fold(passed).quizzes.o).toEqual(recordQuiz(undefined, 2, 2, T + 5 * MINUTE));
+	});
+
+	it('cancels a quiz try the engine failed during, so it counts neither way', () => {
+		const pass = quiz(T - 2 * DAY, 6, 6, { attempt: 'attempt-one' });
+		const attempt = 'attempt-two';
+		const canceled = [
+			pass,
+			quiz(T, 0, 6, { attempt }),
+			quiz(T + MINUTE, 1, 6, { attempt }),
+			quiz(T + 2 * MINUTE, 0, 6, { attempt, voided: true })
+		];
+		expect(fold(canceled).quizzes.o).toEqual(fold([pass]).quizzes.o);
+		expect(fold(canceled.slice(1)).quizzes.o).toBeUndefined();
+	});
+
+	it('counts a wait in hours for a try with an attempt id, and by the calendar for an older one', () => {
+		const lateEvening = new Date(2026, 11, 19, 23, 30).getTime();
+		const nextMorning = new Date(2026, 11, 20, 8, 0).getTime();
+		const before = [quiz(lateEvening, 6, 6), quiz(nextMorning, 6, 6)];
+		expect(fold(before).quizzes.o.passes).toBe(2);
+		const since = [quiz(lateEvening, 6, 6), quiz(nextMorning, 6, 6, { attempt: 'attempt-one' })];
+		expect(fold(since).quizzes.o.passes).toBe(1);
 	});
 
 	it('carries the prototype progress over and builds on it', () => {
@@ -164,7 +210,9 @@ describe('readEvent', () => {
 			learned(T),
 			run(T, missed, 'easy'),
 			{ id: id(), at: T, kind: 'study' },
-			{ id: id(), at: T, kind: 'quiz', opening: 'o', clean: 2, total: 3 },
+			quiz(T, 2, 3),
+			quiz(T, 2, 3, { attempt: eventId() }),
+			quiz(T, 0, 3, { attempt: eventId(), voided: true }),
 			{
 				id: id(),
 				at: T,
@@ -197,7 +245,10 @@ describe('readEvent', () => {
 			{ ...good, results: [{ hints: 3, missed: false }] },
 			{ ...good, results: [{ hints: 0 }] },
 			{ ...good, results: Array(201).fill({ hints: 0, missed: false }) },
-			{ id: id(), at: T, kind: 'quiz', opening: 'o', clean: 4, total: 3 },
+			quiz(T, 4, 3),
+			quiz(T, 2, 3, { attempt: 'short' }),
+			{ ...quiz(T, 2, 3), attempt: 12345678 },
+			{ ...quiz(T, 2, 3), voided: false },
 			{ id: id(), at: T, kind: 'import', progress: { lines: { 'o/a/b': emptyLine() }, days: [] } }
 		];
 		for (const e of bad) expect(readEvent(e, now)).toBeNull();
