@@ -18,6 +18,7 @@ Status: approved by the project owner on 2026-12-19, with one change (nothing is
 - The checks run on GitHub for every pull request: type check, lint, unit tests, a production build, the browser tests, a secret scan and a scan of the workflow files.
 - The prototype is live at [rookiemoves.app](https://rookiemoves.app). It is hosted on Vercel and built from `main`, and the browser tests pass against it. The `www` address and [rookie-moves.vercel.app](https://rookie-moves.vercel.app) reach the same site.
 - Built ahead of milestone 3, at the project owner's request: sign-in and saved progress, from milestone 4.
+- Milestone 3 has started with the shell and the catalog: the wordmark and favicon, the top navigation, the account menu, and the opening catalog.
 - Not built: review sessions, the draft step of the lesson authoring scripts, and every screen other than home, opening overview, lesson and quiz.
 
 ## What the prototype taught us
@@ -164,6 +165,8 @@ Build the screens from the canvas, replacing the prototype's stand-ins. The colo
 
 **Left over from rounds four and five**, to build here or in milestone 4: the phone-only details of the lesson and quiz (the icon back arrow and the square Previous button), line complete as a full screen on a phone, "Refresh 2 lines" on the closed quiz page (it needs the review session, so the page links to one line that is due for now), the "Next: {line}" button and the streak row on line complete, the quiz on the landing page, the first-visit steps on Home, and the signed-out states of the quiz, of prep and of Home after a pass ("Sign in to keep this pass"), which wait for sign-in.
 
+**Built** (2026-12-21): the wordmark and favicon; the top navigation, whose links take a row of their own on a phone; the account menu, signed in and signed out; and the catalog at `/openings`, with a board for each opening, the White and Black toggle, and "In repertoire" on openings already started. An opening's file can say how the catalog shows it (`catalog`: the moves that name it, a short idea and a note). The menu has "Your account" and "Privacy" where the canvas has "About Rookie Moves", since there is no about page yet, and a test sign-in beside Google's in development and previews.
+
 **Back to the designer:** nothing is waiting. Round five answered every item in [the round-five note](design/round-5-note.md).
 
 ### 4. Accounts and saved progress
@@ -181,7 +184,7 @@ Signing in is only for keeping history and progress. Every screen works signed o
 
 **Done when** a tester can sign in on a phone and a laptop and see the same progress on both, a signed-out visit's progress survives signing in, and a signed-out visit leaves nothing behind once the tab is closed.
 
-**Built** (2026-12-20): Google sign-in, sessions and sign-out; the progress log in Neon, with migrations run at build time and a branch of the database for each preview; signed-out progress in the tab only; the upload on sign-in; a test sign-in for development and previews; an account page that can delete the account and all its progress; a username the learner chooses, unique ignoring case, shown in place of the Google name; "Start over", which deletes the progress and keeps the account; and [the privacy page](../src/routes/privacy/+page.svelte). The page header has a plain Sign in button and the account's name in place of the designed account menu, which comes with milestone 3.
+**Built** (2026-12-20): Google sign-in, sessions and sign-out; the progress log in Neon, with migrations run at build time and a branch of the database for each preview; signed-out progress in the tab only; the upload on sign-in; a test sign-in for development and previews; an account page that can delete the account and all its progress; a username the learner chooses, unique ignoring case, shown in place of the Google name; "Start over", which deletes the progress and keeps the account; and [the privacy page](../src/routes/privacy/+page.svelte). The designed account menu replaced the plain Sign in button with milestone 3.
 
 **Not built yet:** the signed-out states of the quiz, of prep and of Home after a pass ("Sign in to keep this pass"), listed under milestone 3.
 

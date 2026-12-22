@@ -3,6 +3,11 @@
 	"name": "London System",
 	"side": "white",
 	"summary": "Play 1.d4 and build the London System: bishop to f4, pawns on e3 and c3, and a safe king. Learn what to do when Black copies you, attacks b2 or sets a trap.",
+	"catalog": {
+		"plies": 3,
+		"idea": "The same calm setup against almost anything.",
+		"note": "little to memorize"
+	},
 	"trunk": [
 		{
 			"san": "d4",

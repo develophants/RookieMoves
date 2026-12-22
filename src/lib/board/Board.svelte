@@ -24,6 +24,8 @@
 		onselect?: (square: string) => void;
 		/** Describes the position for screen readers. */
 		label: string;
+		/** File letters and rank numbers. Off for small boards, such as the catalog's. */
+		coordinates?: boolean;
 	}
 
 	let {
@@ -35,7 +37,8 @@
 		squares = {},
 		onmove,
 		onselect,
-		label
+		label,
+		coordinates = true
 	}: Props = $props();
 
 	const brush = (key: string, color: string) => ({ key, color, opacity: 1, lineWidth: 10 });
@@ -59,7 +62,7 @@
 			turnColor: turn,
 			check: position.inCheck(),
 			lastMove: lastMove as Key[] | undefined,
-			coordinates: true,
+			coordinates,
 			animation: { enabled: true, duration: 220 },
 			highlight: {
 				lastMove: true,

@@ -4,11 +4,22 @@
 	import './layout.css';
 	import favicon from '#lib/assets/favicon.svg';
 	import { progress } from '#lib/progress/store.svelte.ts';
+	import AccountMenu from '#lib/ui/AccountMenu.svelte';
+	import Wordmark from '#lib/ui/Wordmark.svelte';
 	import type { LayoutProps } from './$types';
 
 	let { children, data }: LayoutProps = $props();
 
 	const LINK = 'font-medium underline underline-offset-2 hover:text-ink';
+
+	/** Which top link the page sits under, if any. */
+	const section = $derived(
+		page.route.id === '/' ? 'home' : page.route.id?.startsWith('/openings') ? 'openings' : null
+	);
+	const tab = (on: boolean) =>
+		on
+			? 'font-semibold text-ink shadow-[inset_0_-3px_0_var(--color-pine)]'
+			: 'font-medium text-ink-mute hover:text-ink';
 </script>
 
 <svelte:head>
@@ -17,33 +28,32 @@
 </svelte:head>
 
 <div class="flex min-h-screen flex-col">
-	<header class="border-b border-line bg-paper">
-		<nav class="mx-auto flex h-16 max-w-[1360px] items-center gap-6 px-4 sm:px-8">
-			<a href={resolve('/')} class="font-display text-2xl font-bold tracking-tight text-ink">
-				Rookie Moves<span class="text-pine">.</span>
+	<header class="relative z-10 border-b border-line bg-paper">
+		<nav
+			aria-label="Main"
+			class="mx-auto flex min-h-[60px] max-w-[1200px] flex-wrap items-center gap-x-7 px-4 sm:min-h-[68px] sm:px-8"
+		>
+			<a href={resolve('/')} class="flex h-11 items-center">
+				<Wordmark size={21} />
 			</a>
-			<a href={resolve('/')} class="text-[15px] font-medium text-ink-mute hover:text-ink">
-				Openings
-			</a>
-			<div class="ml-auto">
-				{#if data.user}
-					<a
-						href={resolve('/account')}
-						class="block max-w-[16ch] truncate text-[15px] font-medium text-ink-mute hover:text-ink"
-					>
-						{data.user.name}
-					</a>
-				{:else if page.route.id !== '/sign-in'}
-					<form method="GET" action={resolve('/sign-in')}>
-						<input type="hidden" name="back" value={page.url.pathname} />
-						<button
-							class="flex h-10 items-center rounded-xl border border-line-strong px-4 text-[15px] font-semibold text-ink hover:bg-mist"
-						>
-							Sign in
-						</button>
-					</form>
-				{/if}
+			<div class="order-3 flex basis-full gap-7 sm:order-none sm:basis-auto">
+				<a
+					href={resolve('/')}
+					aria-current={section === 'home' ? 'page' : undefined}
+					class="pt-2 pb-3 text-[15px] sm:py-6 {tab(section === 'home')}"
+				>
+					Home
+				</a>
+				<a
+					href={resolve('/openings')}
+					aria-current={section === 'openings' ? 'page' : undefined}
+					class="pt-2 pb-3 text-[15px] sm:py-6 {tab(section === 'openings')}"
+				>
+					Openings
+				</a>
 			</div>
+			<span class="flex-1"></span>
+			<AccountMenu user={data.user} signIn={data.signIn} offline={progress.offline} />
 		</nav>
 	</header>
 
@@ -52,7 +62,7 @@
 	</div>
 
 	<footer
-		class="mx-auto flex w-full max-w-[1360px] flex-wrap justify-between gap-x-6 gap-y-2 px-4 py-6 text-sm text-ink-mute sm:px-8"
+		class="mx-auto flex w-full max-w-[1200px] flex-wrap justify-between gap-x-6 gap-y-2 px-4 py-6 text-sm text-ink-mute sm:px-8"
 	>
 		<p>
 			Free and open source.

@@ -6,7 +6,7 @@ import sicilianDefense from './data/sicilian-defense.json' with { type: 'json' }
 import scandinavianDefense from './data/scandinavian-defense.json' with { type: 'json' };
 import type { Arrow, IdeaKind, Line, Mark, Opening, Step } from './types.ts';
 
-export type { Arrow, IdeaKind, Line, Mark, Opening, Step } from './types.ts';
+export type { Arrow, CatalogEntry, IdeaKind, Line, Mark, Opening, Step } from './types.ts';
 
 /** Every opening the app ships. Add a new JSON file in `data/` and list it here. */
 export const openings: Opening[] = [
@@ -102,6 +102,33 @@ export function commonPlies(opening: Opening): number {
 	let n = 0;
 	while (all.every((moves) => n < moves.length && moves[n] === all[0][n])) n++;
 	return n;
+}
+
+/** What the catalog shows for an opening. */
+export interface CatalogCard {
+	/** The moves that name it: "1. e4 e5 2. Nf3 Nc6 3. Bc4". */
+	moves: string;
+	/** The position after those moves. */
+	fen: string;
+	idea: string;
+	note?: string;
+}
+
+export function catalogOf(opening: Opening): CatalogCard {
+	const shared = Math.max(1, Math.min(commonPlies(opening), opening.trunk.length));
+	const plies = opening.catalog?.plies ?? shared;
+	const chess = new Chess();
+	const words: string[] = [];
+	opening.trunk.slice(0, plies).forEach((step, i) => {
+		chess.move(step.san, { strict: true });
+		words.push(i % 2 ? step.san : `${i / 2 + 1}. ${step.san}`);
+	});
+	return {
+		moves: words.join(' '),
+		fen: chess.fen(),
+		idea: opening.catalog?.idea ?? opening.summary,
+		note: opening.catalog?.note
+	};
 }
 
 export type Segment = { text: string; kind?: IdeaKind };

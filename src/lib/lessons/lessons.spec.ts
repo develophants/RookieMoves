@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 import { Chess } from 'chess.js';
 import { describe, expect, it } from 'vitest';
 import {
+	catalogOf,
 	kindsUsed,
 	openings,
 	plain,
@@ -52,6 +53,24 @@ function reaches(piece: { type: string; color: string }, from: string, to: strin
 	}
 }
 
+describe('catalogOf', () => {
+	it('lists the moves that name an opening and the position after them', () => {
+		const italian = openings.find((o) => o.id === 'italian-game');
+		expect(italian && catalogOf(italian)).toMatchObject({
+			moves: '1. e4 e5 2. Nf3 Nc6 3. Bc4',
+			fen: 'r1bqkbnr/pppp1ppp/2n5/4p3/2B1P3/5N2/PPPP1PPP/RNBQK2R b KQkq - 3 3'
+		});
+	});
+
+	it('falls back to the moves every line shares and the summary', () => {
+		const italian = openings.find((o) => o.id === 'italian-game');
+		if (!italian) throw new Error('the Italian Game is missing');
+		const card = catalogOf({ ...italian, catalog: undefined });
+		expect(card.idea).toBe(italian.summary);
+		expect(card.moves).toBe('1. e4 e5 2. Nf3');
+	});
+});
+
 describe('segments', () => {
 	it('splits linked phrases from plain text', () => {
 		expect(segments('The bishop [aims at f7](aim), a weak square.')).toEqual([
@@ -72,6 +91,15 @@ describe.each([...openings, ...drafts])('opening $id', (opening) => {
 	it('names each line by a different move', () => {
 		const triggers = opening.lines.map((l) => triggerOf(opening, l));
 		expect(new Set(triggers).size).toBe(triggers.length);
+	});
+
+	it('names itself in the catalog with moves from its trunk and a short idea', () => {
+		const entry = opening.catalog;
+		if (!entry) return;
+		expect(entry.plies).toBeGreaterThan(0);
+		expect(entry.plies).toBeLessThanOrEqual(opening.trunk.length);
+		expect(entry.idea.length, 'the idea fits on a catalog card').toBeLessThanOrEqual(70);
+		expect(entry.note?.length ?? 0, 'the note is a few words').toBeLessThanOrEqual(30);
 	});
 
 	it('keeps "quiz" free for the quiz page', () => {

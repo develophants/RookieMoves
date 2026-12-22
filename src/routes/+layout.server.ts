@@ -1,3 +1,4 @@
+import { canTestSignIn, googleConfig } from '#lib/server/config.ts';
 import type { LayoutServerLoad } from './$types';
 
 /** Who is signed in. Only what the pages show: never the session. */
@@ -12,6 +13,8 @@ export const load: LayoutServerLoad = ({ locals }) => {
 					username: user.username,
 					email: user.email
 				}
-			: null
+			: null,
+		/** The ways to sign in that this copy of the app has, for the account menu. */
+		signIn: { google: googleConfig() !== null, test: canTestSignIn() }
 	};
 };

@@ -3,6 +3,11 @@
 	"name": "Italian Game",
 	"side": "white",
 	"summary": "Quick development and a bishop aimed at f7, the weakest square near Black's king.",
+	"catalog": {
+		"plies": 5,
+		"idea": "Quick development and a bishop aimed at f7.",
+		"note": "great first opening"
+	},
 	"trunk": [
 		{
 			"san": "e4",
