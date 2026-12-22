@@ -13,6 +13,21 @@ interface OpeningFile {
 
 export const heading = (page: Page, name: string | RegExp) => page.getByRole('heading', { name });
 
+/** Signs in through the account menu with the test sign-in, under `name`. */
+export async function testSignIn(page: Page, name: string) {
+	await page.getByRole('button', { name: 'Account: not signed in' }).click();
+	const menu = page.locator('#account-menu');
+	await expect(
+		menu.getByText('This visit’s progress will be gone when you close the tab.')
+	).toBeVisible();
+	// "Sign in" where Google sign-in is not set up, as in CI; "Test sign-in" beside Google's.
+	await menu.getByRole('button', { name: /^(Test sign-in|Sign in)$/ }).click();
+	await expect(page.getByRole('heading', { name: 'Keep your progress.' })).toBeVisible();
+	await page.getByLabel('Name').fill(name);
+	await page.getByRole('button', { name: 'Sign in as a test user' }).click();
+	await expect(page.getByRole('button', { name: `Account: ${name}` })).toBeVisible();
+}
+
 /**
  * What the tests need to know about one opening, and the helpers that play it.
  * The board is drawn from the learner's side, so the helpers follow `side`.

@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { harness } from './harness.ts';
+import { harness, testSignIn } from './harness.ts';
 
 // The dev server's database is in memory and lasts as long as the server, so
 // every test signs in under a name of its own.
@@ -35,19 +35,6 @@ async function learnInTab(page: Page, line: string) {
 		[VISIT_KEY, line]
 	);
 	await page.reload();
-}
-
-async function testSignIn(page: Page, name: string) {
-	await page.getByRole('button', { name: 'Account: not signed in' }).click();
-	await expect(
-		page.getByText('This visit’s progress will be gone when you close the tab.')
-	).toBeVisible();
-	// "Sign in" where Google sign-in is not set up, as in CI; "Test sign-in" beside Google's.
-	await page.getByRole('button', { name: /^(Test sign-in|Sign in)$/ }).click();
-	await expect(page.getByRole('heading', { name: 'Keep your progress.' })).toBeVisible();
-	await page.getByLabel('Name').fill(name);
-	await page.getByRole('button', { name: 'Sign in as a test user' }).click();
-	await expect(page.getByRole('button', { name: `Account: ${name}` })).toBeVisible();
 }
 
 /** Opens the account menu and goes to the account page. */

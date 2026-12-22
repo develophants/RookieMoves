@@ -239,8 +239,13 @@ test('the quiz mixes the lines, scores each as a Hard run, and closes after a pa
 	await expect(page.getByRole('link', { name: /Do quiz prep/ })).toBeVisible();
 	await expect(page.getByRole('main').getByRole('button')).toHaveCount(0);
 
+	// Signed out, Home asks to sign in so the pass is kept.
 	await page.goto('/');
-	await expect(page.getByText('Quiz passed 1 of 3 · opens tomorrow')).toBeVisible();
+	await expect(heading(page, 'Sign in to keep this pass')).toBeVisible();
+	await expect(page.getByText(/^The next try opens tomorrow\./)).toBeVisible();
+	await expect(page.getByRole('img', { name: 'Passed 1 of 3, not saved' })).toBeVisible();
+	await expect(page.getByText('Quiz passed 1 of 3 · not saved')).toBeVisible();
+	await expect(page.getByRole('link', { name: 'Start quiz prep' })).toBeVisible();
 	await expect(heading(page, 'Quizzes')).toHaveCount(0);
 });
 
@@ -336,8 +341,9 @@ test('a mastered opening stands for a week, then has to be renewed', async ({ pa
 	await expect(page.getByRole('main').getByRole('button')).toHaveCount(0);
 	// With nothing due in this opening, another one is the thing to start.
 	await expect(page.getByRole('link', { name: 'Start another opening' })).toBeVisible();
+	// Signed out, the passes last only as long as the tab.
 	await page.goto('/');
-	await expect(page.getByText('Mastered · stands for 5 more days')).toBeVisible();
+	await expect(page.getByText('Mastered · not saved', { exact: true })).toBeVisible();
 
 	// The same opening a week after the third pass, in a browser of its own.
 	const later = await (await browser.newContext()).newPage();
@@ -473,9 +479,8 @@ test('quiz prep gives two hints, takes wrong moves back, and scores nothing', as
 	await expect(page.getByText('No passes yet')).toBeVisible();
 	await expect(page.getByRole('link', { name: 'Start the quiz' })).toBeVisible();
 
-	// A study session still counts as a day of practice, and Home offers the quiz.
+	// Home offers the quiz.
 	await page.goto('/');
-	await expect(page.getByText('1-day streak')).toBeVisible();
 	await expect(heading(page, 'Quizzes')).toBeVisible();
 	await expect(page.getByText('Open · first try')).toBeVisible();
 });

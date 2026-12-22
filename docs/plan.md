@@ -18,7 +18,7 @@ Status: approved by the project owner on 2026-12-19, with one change (nothing is
 - The checks run on GitHub for every pull request: type check, lint, unit tests, a production build, the browser tests, a secret scan and a scan of the workflow files.
 - The prototype is live at [rookiemoves.app](https://rookiemoves.app). It is hosted on Vercel and built from `main`, and the browser tests pass against it. The `www` address and [rookie-moves.vercel.app](https://rookie-moves.vercel.app) reach the same site.
 - Built ahead of milestone 3, at the project owner's request: sign-in and saved progress, from milestone 4.
-- Milestone 3 has started with the shell and the catalog: the wordmark and favicon, the top navigation, the account menu, and the opening catalog.
+- Milestone 3 has started with the shell and the catalog: the wordmark and favicon, the top navigation, the account menu, and the opening catalog. Home in its states and the landing page came next.
 - Not built: review sessions, the draft step of the lesson authoring scripts, and every screen other than home, opening overview, lesson and quiz.
 
 ## What the prototype taught us
@@ -163,9 +163,11 @@ Build the screens from the canvas, replacing the prototype's stand-ins. The colo
 
 **Done when** every screen matches the canvas at 1440 and 390 pixels wide, checked by screenshot, and the browser test plays a lesson at phone size.
 
-**Left over from rounds four and five**, to build here or in milestone 4: the phone-only details of the lesson and quiz (the icon back arrow and the square Previous button), line complete as a full screen on a phone, "Refresh 2 lines" on the closed quiz page (it needs the review session, so the page links to one line that is due for now), the "Next: {line}" button and the streak row on line complete, the quiz on the landing page, the first-visit steps on Home, and the signed-out states of the quiz, of prep and of Home after a pass ("Sign in to keep this pass"), which wait for sign-in.
+**Left over from rounds four and five**, to build here or in milestone 4: the phone-only details of the lesson and quiz (the icon back arrow and the square Previous button), line complete as a full screen on a phone, "Refresh 2 lines" on the closed quiz page (it needs the review session, so the page links to one line that is due for now), the "Next: {line}" button and the streak row on line complete, the quiz on the landing page, and the signed-out states of the quiz and of prep.
 
 **Built** (2026-12-21): the wordmark and favicon; the top navigation, whose links take a row of their own on a phone; the account menu, signed in and signed out; and the catalog at `/openings`, with a board for each opening, the White and Black toggle, and "In repertoire" on openings already started. An opening's file can say how the catalog shows it (`catalog`: the moves that name it, a short idea and a note). The menu has "Your account" and "Privacy" where the canvas has "About Rookie Moves", since there is no about page yet, and a test sign-in beside Google's in development and previews.
+
+**Built** (2026-12-21): Home in its states. Signed out with nothing started, Home is the landing page. Signed in with nothing started, it offers three first openings, the three steps and an empty repertoire. Once something is started, the top card is the first of these: a quiz passed today while signed out ("Sign in to keep this pass"), lines due for a refresh, the line practiced last that is not solid yet ("now on Medium"), the next new line, or "Nothing is due today". Beside it are the streak with the last seven days, or "This visit" signed out, and a new line to learn, or quiz prep after a signed-out pass. Then come the Quizzes section and the repertoire. Signed out, a notice that can be put away for the visit says nothing is saved, and the repertoire is "Started this visit". Departures from the canvas: "Start review" opens the weakest due line, since the review session is not built; the landing page keeps the app's header, whose account menu offers sign-in; "Add an opening" shows signed in too; and on a phone the cards stack in the desktop order, where the canvas has its own compact phone layout and a bottom tab bar.
 
 **Back to the designer:** nothing is waiting. Round five answered every item in [the round-five note](design/round-5-note.md).
 
@@ -186,7 +188,7 @@ Signing in is only for keeping history and progress. Every screen works signed o
 
 **Built** (2026-12-20): Google sign-in, sessions and sign-out; the progress log in Neon, with migrations run at build time and a branch of the database for each preview; signed-out progress in the tab only; the upload on sign-in; a test sign-in for development and previews; an account page that can delete the account and all its progress; a username the learner chooses, unique ignoring case, shown in place of the Google name; "Start over", which deletes the progress and keeps the account; and [the privacy page](../src/routes/privacy/+page.svelte). The designed account menu replaced the plain Sign in button with milestone 3.
 
-**Not built yet:** the signed-out states of the quiz, of prep and of Home after a pass ("Sign in to keep this pass"), listed under milestone 3.
+**Not built yet:** the signed-out states of the quiz and of prep, listed under milestone 3.
 
 **Needs from the owner:** the Google OAuth client, the Neon project and the secrets in Vercel are in place. The privacy page needs the owner's review before the Google consent screen leaves Testing mode, and so does whether anything more applies to the accounts of the younger testers.
 

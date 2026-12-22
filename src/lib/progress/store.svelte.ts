@@ -175,6 +175,10 @@ export const progress = {
 	get days(): string[] {
 		return store.days;
 	},
+	/** Every event known to this tab. Signed out, that is this visit's. */
+	get events(): readonly ProgressEvent[] {
+		return store.events;
+	},
 	get account() {
 		return store.account;
 	},
