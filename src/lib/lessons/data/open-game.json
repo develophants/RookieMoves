@@ -3,6 +3,11 @@
 	"name": "Open Game",
 	"side": "black",
 	"summary": "Meet 1.e4 with 1…e5 and know what to do when White attacks early: the Scholar's Mate, the knight jump to g5 and the King's Gambit.",
+	"catalog": {
+		"plies": 2,
+		"idea": "Answer 1.e4 with 1…e5 and beat White's early attacks.",
+		"note": "vs 1.e4"
+	},
 	"trunk": [
 		{
 			"san": "e4",

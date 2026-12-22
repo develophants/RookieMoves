@@ -3,6 +3,11 @@
 	"name": "Scandinavian Defense",
 	"side": "white",
 	"summary": "Meet 1…d5 by taking the pawn, then bring out your pieces with attacks on Black's queen. Know the traps that win the queen when she lands on the wrong square.",
+	"catalog": {
+		"plies": 3,
+		"idea": "Take the pawn, then develop with attacks on the queen.",
+		"note": "vs the Scandinavian"
+	},
 	"trunk": [
 		{
 			"san": "e4",

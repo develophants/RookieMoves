@@ -3,6 +3,11 @@
 	"name": "Sicilian Defense",
 	"side": "white",
 	"summary": "Meet the Sicilian with c3 and d4 and build the same big pawn center as in the Italian Game.",
+	"catalog": {
+		"plies": 3,
+		"idea": "Answer the Sicilian with c3 and a big pawn center.",
+		"note": "vs the Sicilian"
+	},
 	"trunk": [
 		{
 			"san": "e4",

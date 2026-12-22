@@ -38,11 +38,23 @@ async function learnInTab(page: Page, line: string) {
 }
 
 async function testSignIn(page: Page, name: string) {
-	await page.getByRole('button', { name: 'Sign in', exact: true }).click();
+	await page.getByRole('button', { name: 'Account: not signed in' }).click();
+	await expect(
+		page.getByText('This visit’s progress will be gone when you close the tab.')
+	).toBeVisible();
+	// "Sign in" where Google sign-in is not set up, as in CI; "Test sign-in" beside Google's.
+	await page.getByRole('button', { name: /^(Test sign-in|Sign in)$/ }).click();
 	await expect(page.getByRole('heading', { name: 'Keep your progress.' })).toBeVisible();
 	await page.getByLabel('Name').fill(name);
 	await page.getByRole('button', { name: 'Sign in as a test user' }).click();
-	await expect(page.getByRole('link', { name })).toBeVisible();
+	await expect(page.getByRole('button', { name: `Account: ${name}` })).toBeVisible();
+}
+
+/** Opens the account menu and goes to the account page. */
+async function openAccount(page: Page, name: string) {
+	await page.getByRole('button', { name: `Account: ${name}` }).click();
+	await page.getByRole('link', { name: 'Your account' }).click();
+	await expect(page).toHaveURL('/account');
 }
 
 test('signed out, progress lasts for the tab and no longer', async ({ page, context }) => {
@@ -90,7 +102,10 @@ test('signing in keeps the visit, and the account shows it on another device', a
 	await learnedCount(second, 2);
 
 	// Signing out leaves nothing behind in the browser.
-	await second.getByRole('link', { name }).click();
+	await second.getByRole('button', { name: `Account: ${name}` }).click();
+	await expect(
+		second.getByText('Progress is saved to your account', { exact: true })
+	).toBeVisible();
 	await second.getByRole('button', { name: 'Sign out' }).click();
 	await signedOut(second);
 	await second.goto(OVERVIEW);
@@ -129,7 +144,7 @@ test('deleting the account removes its progress', async ({ page }) => {
 	await learnedCount(page, 1);
 	await expect.poll(() => page.evaluate((k) => sessionStorage.getItem(k), VISIT_KEY)).toBeNull();
 
-	await page.getByRole('link', { name }).click();
+	await openAccount(page, name);
 	// Nothing happens until the box is ticked.
 	await page.getByRole('button', { name: 'Delete my account' }).click();
 	await expect(page).toHaveURL('/account');
@@ -162,7 +177,7 @@ test('a learner can choose a username, and only one account can have it', async 
 	const username = `rook${Date.now() % 1_000_000_000}`;
 	await page.goto('/');
 	await testSignIn(page, name);
-	await page.getByRole('link', { name }).click();
+	await openAccount(page, name);
 
 	const field = page.getByLabel('Username', { exact: true });
 	await field.fill('no');
@@ -173,14 +188,14 @@ test('a learner can choose a username, and only one account can have it', async 
 	await page.getByRole('button', { name: 'Save username' }).click();
 	await expect(page.getByText(`Your username is now ${username}.`)).toBeVisible();
 	// The header calls them by it at once.
-	await expect(page.getByRole('link', { name: username })).toBeVisible();
+	await expect(page.getByRole('button', { name: `Account: ${username}` })).toBeVisible();
 
 	const other = await browser.newContext();
 	const second = await other.newPage();
 	await second.goto('/');
 	const otherName = uniqueName();
 	await testSignIn(second, otherName);
-	await second.getByRole('link', { name: otherName }).click();
+	await openAccount(second, otherName);
 	await second.getByLabel('Username', { exact: true }).fill(username.toUpperCase());
 	await second.getByRole('button', { name: 'Save username' }).click();
 	await expect(second.getByText('That username is taken. Try another.')).toBeVisible();
@@ -195,7 +210,7 @@ test('starting over deletes the progress and keeps the account', async ({ page, 
 	await learnedCount(page, 1);
 	await expect.poll(() => page.evaluate((k) => sessionStorage.getItem(k), VISIT_KEY)).toBeNull();
 
-	await page.getByRole('link', { name }).click();
+	await openAccount(page, name);
 	const button = page.getByRole('button', { name: 'Delete all my progress' });
 	await expect(button).toBeDisabled();
 	await page.getByLabel('Yes, delete all my progress.').check();

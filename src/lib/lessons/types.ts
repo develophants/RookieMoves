@@ -79,12 +79,27 @@ export interface Line {
 	moves: Step[];
 }
 
+/** How an opening is shown in the catalog. */
+export interface CatalogEntry {
+	/**
+	 * How many plies of the trunk name the opening: 5 for 1.e4 e5 2.Nf3 Nc6 3.Bc4.
+	 * The catalog lists those moves and shows the position after them.
+	 */
+	plies: number;
+	/** The main idea, in one short sentence. */
+	idea: string;
+	/** A few words on when to choose it, such as "great first opening" or "vs 1.e4". */
+	note?: string;
+}
+
 export interface Opening {
 	id: string;
 	name: string;
 	/** The side the learner plays. */
 	side: 'white' | 'black';
 	summary: string;
+	/** Leave it out and the catalog uses the moves every line shares and the summary. */
+	catalog?: CatalogEntry;
 	trunk: Step[];
 	lines: Line[];
 }

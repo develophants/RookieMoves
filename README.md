@@ -115,7 +115,7 @@ This is an early prototype, tried so far by a small group of first testers. It i
 | --------------------------------- | -------------------- |
 | 1. The learning loop              | ✅ Built, in testing |
 | 2. Repository, checks and hosting | ✅ Done              |
-| 3. The designed app               | ⏳ Planned           |
+| 3. The designed app               | 🚧 In progress       |
 | 4. Accounts and saved progress    | 🚧 In testing        |
 | 5. Lesson authoring scripts       | 🚧 In progress       |
 | 6. Content: five to ten openings  | 🚧 In progress       |
@@ -136,7 +136,7 @@ npm run dev
 
 Then open the address Vite prints, usually http://localhost:5173. The chess engine's files are copied into `static/engine` before the dev server starts.
 
-No database or Google account is needed. Without `DATABASE_URL`, the dev server keeps accounts and progress in an in-memory Postgres that starts empty each time, and the sign-in page offers a test sign-in that makes up an account for any name. To try Google sign-in or a real database, copy [.env.example](.env.example) to `.env` and follow its notes.
+No database or Google account is needed. Without `DATABASE_URL`, the dev server keeps accounts and progress in an in-memory Postgres that starts empty each time, and the account menu offers a test sign-in that makes up an account for any name. To try Google sign-in or a real database, copy [.env.example](.env.example) to `.env` and follow its notes.
 
 | Command                          | What it does                                                                    |
 | -------------------------------- | ------------------------------------------------------------------------------- |
@@ -177,6 +177,7 @@ An opening is a **trunk** of moves every line shares, plus **lines** that branch
 - **`why`** explains the move. A `[phrase](kind)` link colors that phrase to match the arrows and marked squares of the same kind: `move`, `aim` or `threat`.
 - **`arrows`** that start on the piece that just moved become the answer to a quick check, so point them only at real targets.
 - **`mistakes`** and **`alternatives`** are wrong and sound moves a beginner is likely to try, with what to say about each. Any other move goes to the engine.
+- **`catalog`**, at the top of the file, is how the opening shows in the catalog: `plies`, the number of trunk moves that name it, a short `idea`, and an optional `note` such as "vs 1.e4".
 - Lessons, like the rest of the app, are written in **American English**.
 
 ### Checking a lesson
@@ -197,21 +198,21 @@ A claim in the text, such as "the queen takes on f7 and it is checkmate", has to
 
 ## Project layout
 
-| Path               | What it holds                                                        |
-| ------------------ | -------------------------------------------------------------------- |
-| `src/lib/lessons`  | The lesson format, the lesson files and their validation             |
-| `src/lib/progress` | Scoring, the quiz rules, the progress log and the progress store     |
-| `src/lib/server`   | Sign-in, sessions, the database schema and the saved progress log    |
-| `src/lib/board`    | The board component (chessground) and its theme                      |
-| `src/lib/engine`   | The Stockfish web worker wrapper                                     |
-| `src/lib/ui`       | Shared components, class strings and helpers for wording             |
-| `src/routes`       | Home, and under `openings/` the opening page, lessons, quiz and prep |
-| `drizzle`          | Database migrations, applied at build time                           |
-| `scripts`          | The engine check, the explorer and build helpers                     |
-| `e2e`              | The browser tests                                                    |
-| `docs/plan.md`     | Product decisions and milestones                                     |
-| `docs/design`      | Notes exchanged with the designer                                    |
-| `docs/images`      | The screenshots in this README                                       |
+| Path               | What it holds                                                                     |
+| ------------------ | --------------------------------------------------------------------------------- |
+| `src/lib/lessons`  | The lesson format, the lesson files and their validation                          |
+| `src/lib/progress` | Scoring, the quiz rules, the progress log and the progress store                  |
+| `src/lib/server`   | Sign-in, sessions, the database schema and the saved progress log                 |
+| `src/lib/board`    | The board component (chessground) and its theme                                   |
+| `src/lib/engine`   | The Stockfish web worker wrapper                                                  |
+| `src/lib/ui`       | Shared components, class strings and helpers for wording                          |
+| `src/routes`       | Home, and under `openings/` the catalog, the opening page, lessons, quiz and prep |
+| `drizzle`          | Database migrations, applied at build time                                        |
+| `scripts`          | The engine check, the explorer and build helpers                                  |
+| `e2e`              | The browser tests                                                                 |
+| `docs/plan.md`     | Product decisions and milestones                                                  |
+| `docs/design`      | Notes exchanged with the designer                                                 |
+| `docs/images`      | The screenshots in this README                                                    |
 
 ## Contributing
 
