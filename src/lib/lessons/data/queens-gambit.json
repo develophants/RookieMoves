@@ -66,7 +66,7 @@
 			"alternatives": [
 				{
 					"san": "cxd5",
-					"text": "4.cxd5 is the Exchange Variation, the engine’s choice by a hair and a good opening for later. This lesson pins the knight."
+					"text": "4.cxd5 is the Exchange Variation, just as good and a good opening for later. This lesson pins the knight."
 				},
 				{
 					"san": "Nf3",
@@ -94,7 +94,7 @@
 					"alternatives": [
 						{
 							"san": "e4",
-							"text": "3.e4 takes the whole center at once, and is the engine’s choice by a hair. This lesson plays 3.e3, which attacks the pawn just the same."
+							"text": "3.e4 takes the whole center at once, and is just as good. This lesson plays 3.e3, which attacks the pawn just the same."
 						},
 						{
 							"san": "Nf3",
@@ -131,8 +131,12 @@
 				},
 				{
 					"san": "Qf3",
-					"why": "The queen [attacks the rook](aim) in the corner. Black can only block with a piece, and you take that piece.",
+					"why": "The queen [attacks the rook](aim) in the corner, and the rook cannot move. Black has to block with a piece and lose it, or lose the rook.",
 					"arrows": [{ "from": "f3", "to": "a8", "kind": "aim" }],
+					"ask": {
+						"text": "Which black rook does your queen attack?",
+						"squares": ["a8"]
+					},
 					"hint": "Black’s rook in the corner has nothing in front of it. Attack it from far away."
 				}
 			]
@@ -155,7 +159,7 @@
 					"alternatives": [
 						{
 							"san": "e4",
-							"text": "3.e4 takes the whole center at once, and is the engine’s choice by a hair. This lesson plays 3.e3, which attacks the pawn just the same."
+							"text": "3.e4 takes the whole center at once, and is just as good. This lesson plays 3.e3, which attacks the pawn just the same."
 						},
 						{
 							"san": "Nf3",
@@ -196,7 +200,7 @@
 					"arrows": [{ "from": "b4", "to": "e1", "kind": "threat" }],
 					"aside": {
 						"title": "The usual move",
-						"text": "Most strong players play 5…c5 here, which attacks your center. Castle: d4 is guarded twice and your pieces are out."
+						"text": "Most strong players play 5…c5 here, which attacks your center. Castle: your center pawn is well guarded and your pieces are out."
 					}
 				},
 				{
@@ -243,7 +247,7 @@
 					"alternatives": [
 						{
 							"san": "Nf3",
-							"text": "4.Nf3 is the engine’s choice by a little: develop first, then push the pawn. This lesson chases the knight at once."
+							"text": "4.Nf3 is just as good: develop first, then push the pawn. This lesson chases the knight at once."
 						}
 					]
 				},
@@ -302,7 +306,7 @@
 					"alternatives": [
 						{
 							"san": "Nf3",
-							"text": "4.Nf3 is the engine’s choice by a little: develop first, then push the pawn. This lesson chases the knight at once."
+							"text": "4.Nf3 is just as good: develop first, then push the pawn. This lesson chases the knight at once."
 						}
 					]
 				},
@@ -401,7 +405,7 @@
 				},
 				{
 					"san": "e3",
-					"why": "Open a door for your other bishop, and guard your pawns on d4 and c4.",
+					"why": "Open a door for your other bishop, which guards c4, and guard your pawn on d4 with a pawn.",
 					"ask": {
 						"text": "Which of your pawns does the new pawn guard?",
 						"squares": ["d4"]
@@ -512,8 +516,8 @@
 				},
 				{
 					"san": "e3",
-					"why": "Guard your pawn on c4 and open a door for your bishop.",
-					"hint": "Support your c-pawn with a pawn, and open a door for a bishop.",
+					"why": "Open a door for your bishop, which then guards your pawn on c4.",
+					"hint": "Open a door for the bishop on your king’s side, so that it guards your c-pawn.",
 					"alternatives": [
 						{
 							"san": "Nf3",
@@ -554,7 +558,7 @@
 				},
 				{
 					"san": "Bb5+",
-					"why": "[Check](aim). Whatever Black puts on d7 to block it cuts the queen off from d5.",
+					"why": "[Check](aim). Most ways to block it take a guard away from Black’s pawn on d5.",
 					"arrows": [{ "from": "b5", "to": "e8", "kind": "aim" }],
 					"hint": "Give a check. Every way to block it takes a guard away from Black’s center pawn."
 				},
@@ -601,8 +605,8 @@
 				},
 				{
 					"san": "e3",
-					"why": "Guard your pawn on c4 and open a door for your bishop.",
-					"hint": "Support your c-pawn with a pawn, and open a door for a bishop.",
+					"why": "Open a door for your bishop, which then guards your pawn on c4.",
+					"hint": "Open a door for the bishop on your king’s side, so that it guards your c-pawn.",
 					"alternatives": [
 						{
 							"san": "Nf3",
@@ -664,11 +668,8 @@
 				},
 				{
 					"san": "Qb3",
-					"why": "[Attack b7](aim). The queen also adds to the pressure on d5.",
-					"arrows": [
-						{ "from": "b3", "to": "b7", "kind": "aim" },
-						{ "from": "b3", "to": "d5", "kind": "aim" }
-					],
+					"why": "[Attack b7](aim). It has no guard now that the bishop has left c8.",
+					"arrows": [{ "from": "b3", "to": "b7", "kind": "aim" }],
 					"hint": "A black pawn on the queen’s side has lost its guard. Attack it with your queen."
 				},
 				{
@@ -701,6 +702,10 @@
 					"san": "Nxd5",
 					"why": "Win the pawn. The knight also [attacks b6](aim), and it can jump to c7 to fork the king and the rook.",
 					"arrows": [{ "from": "d5", "to": "b6", "kind": "aim" }],
+					"ask": {
+						"text": "Which loose pawn does your knight attack?",
+						"squares": ["b6"]
+					},
 					"hint": "Black’s center pawn has lost its guard. Take it."
 				}
 			]
@@ -747,13 +752,13 @@
 					"alternatives": [
 						{
 							"san": "Nbd2",
-							"text": "5.Nbd2 is the engine’s choice by a little: the knight heads for b3 to attack d4. This lesson stops the check first."
+							"text": "5.Nbd2 is just as good: the knight heads for b3 to attack d4. This lesson stops the check first."
 						}
 					]
 				},
 				{
 					"san": "Bg4",
-					"why": "Black [pins your knight](threat), the guard of e5.",
+					"why": "Black’s bishop [attacks your knight](threat), the guard of e5. If it takes the knight, e5 loses a guard.",
 					"arrows": [{ "from": "g4", "to": "f3", "kind": "threat" }],
 					"aside": {
 						"title": "What if the bishop goes to e6?",
@@ -762,8 +767,8 @@
 				},
 				{
 					"san": "Nbd2",
-					"why": "Back up the pinned knight. Next come h3, b4 and Bb2, and the pawn on d4 is surrounded.",
-					"hint": "Bring out a piece that supports the pinned knight."
+					"why": "Guard your knight with the other one. If the bishop takes on f3, a knight takes back and still guards e5. Next come h3, b4 and Bb2, and the pawn on d4 is surrounded.",
+					"hint": "Bring out a piece that guards your attacked knight."
 				}
 			]
 		},
@@ -814,6 +819,10 @@
 					"san": "Qb3",
 					"why": "Black’s bishop has left c8, so [b7](aim) has no guard. Attack it.",
 					"arrows": [{ "from": "b3", "to": "b7", "kind": "aim" }],
+					"ask": {
+						"text": "Which loose pawn does your queen attack?",
+						"squares": ["b7"]
+					},
 					"hint": "The bishop that guarded a pawn on the queen’s side has gone. Attack that pawn."
 				}
 			]
@@ -850,7 +859,7 @@
 				},
 				{
 					"san": "d5",
-					"why": "[Chase the knight](aim). It has four squares to go to, and only one of them is safe.",
+					"why": "[Chase the knight](aim). Only two of its squares are safe: back home, or to the middle of the board.",
 					"arrows": [{ "from": "d5", "to": "c6", "kind": "aim" }],
 					"hint": "Attack Black’s knight with a pawn."
 				},
