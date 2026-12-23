@@ -75,12 +75,13 @@ A line with a clean run on Hard scores 100 and is called **solid**. Each line co
 | ------------------------ | -------- | :---: | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | **Italian Game**         | White    |  11   | Quick development and a bishop aimed at f7, the weakest square near Black's king.                                                                                 |
 | **London System**        | White    |  12   | 1.d4 and Bf4, pawns on e3 and c3, and a safe king, with answers for when Black copies you, attacks b2 or sets a trap.                                             |
+| **Queen's Gambit**       | White    |  13   | 1.d4 and 2.c4: why the wing pawn is not a gift, how to chase a piece that takes back on d5, and the queen moves that win material.                                |
 | **Sicilian Defense**     | White    |  11   | Meeting 1…c5 with 2.c3 and d4, for the same big pawn center as in the Italian Game.                                                                               |
 | **Scandinavian Defense** | White    |  11   | Taking on d5 after 1…d5, then developing with attacks on Black's queen, and the traps that win her.                                                               |
 | **Open Game**            | Black    |  12   | Meeting 1.e4 with 1…e5, and what to do when White attacks early: the Scholar's Mate, Ng5 and the King's Gambit.                                                   |
 | **Closed Game**          | Black    |  13   | Meeting 1.d4 with 1…d5 and one setup for everything: the Queen's Gambit Declined with the Elephant Trap, and answers to the London System and other quiet setups. |
 
-Five to ten openings are planned for launch. Still to come: the Scotch Game and the Queen's Gambit, answers to the French and the Caro-Kann as White, and the Caro-Kann as Black. The full list is in [the plan](docs/plan.md#6-content).
+Five to ten openings are planned for launch. Still to come: the Scotch Game, answers to the French and the Caro-Kann as White, and the Caro-Kann as Black. The full list is in [the plan](docs/plan.md#6-content).
 
 ## Screenshots
 
