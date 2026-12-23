@@ -52,7 +52,7 @@
 		},
 		{
 			"san": "Nf6",
-			"why": "Black brings out a knight, and d5 has a second guard.",
+			"why": "Black brings out a knight, and d5 has another guard.",
 			"aside": {
 				"title": "A wall of pawns",
 				"text": "If Black plays 3…c6 instead, play 4.Nf3. After 4…Nf6 your bishop comes out to g5, just as in this lesson."
@@ -546,7 +546,7 @@
 				},
 				{
 					"san": "b6",
-					"why": "Black guards b7 with a pawn. It is the most common answer, and it loses: the diagonal from b5 to Black’s king is open now.",
+					"why": "Black guards b7 with a pawn. It is the most common answer, and it loses: nothing stands on the diagonal from b5 to Black’s king.",
 					"aside": {
 						"title": "What are Black’s other moves?",
 						"text": "After 6…Qb6, 7.Nxd5 wins the pawn anyway. If 7…Qxb3, take on f6 with check first, then take the queen back. The best defense is 6…Nc6, which gives up the pawn on b7."
