@@ -259,7 +259,7 @@
 					"san": "Nc3",
 					"why": "Develop your knight. It guards your pawn on e4.",
 					"ask": {
-						"text": "Which of your pawns does the knight guard?",
+						"text": "Which center pawn does the knight guard?",
 						"squares": ["e4"]
 					},
 					"hint": "Bring out a knight that guards your center pawn."
@@ -314,7 +314,7 @@
 					"san": "Nc3",
 					"why": "Develop your knight. It guards your pawn on e4.",
 					"ask": {
-						"text": "Which of your pawns does the knight guard?",
+						"text": "Which center pawn does the knight guard?",
 						"squares": ["e4"]
 					},
 					"hint": "Bring out a knight that guards your center pawn."
