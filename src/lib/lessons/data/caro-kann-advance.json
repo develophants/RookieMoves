@@ -34,8 +34,8 @@
 		},
 		{
 			"san": "e5",
-			"why": "This is the Advance Variation. Push past Black’s pawn and take space, just as in the French Defense lesson.",
-			"hint": "Your e-pawn is attacked. Move it forward instead of trading it.",
+			"why": "This is the Advance Variation. Push past Black’s pawn and take space, just as in the French Defense.",
+			"hint": "Your e-pawn is attacked. Don’t trade it: gain space with it.",
 			"alternatives": [
 				{
 					"san": "Nc3",
@@ -208,7 +208,7 @@
 			"moves": [
 				{
 					"san": "h5",
-					"why": "The best answer. The bishop keeps a home on g6 or h7. But no black pawn can ever attack [g5](aim) now.",
+					"why": "The best answer. The bishop keeps a home on g6 or h7. But Black’s h-pawn can never attack [g5](aim) again.",
 					"marks": [{ "square": "g5", "kind": "aim" }]
 				},
 				{
@@ -241,9 +241,9 @@
 				},
 				{
 					"san": "Bg5",
-					"why": "Put your bishop on [g5](aim), the square Black’s h-pawn gave up. No pawn can chase it away.",
+					"why": "Put your bishop on [g5](aim), the square Black’s h-pawn gave up. That pawn can never chase it away.",
 					"marks": [{ "square": "g5", "kind": "aim" }],
-					"hint": "Black’s h-pawn has moved past a square. Put a bishop there, where no pawn can chase it.",
+					"hint": "Black’s h-pawn has moved past a square. Put a bishop there, where that pawn can never chase it.",
 					"alternatives": [
 						{
 							"san": "Nf3",
@@ -257,8 +257,8 @@
 				},
 				{
 					"san": "Nf3",
-					"why": "Guard your bishop and develop. Castle next.",
-					"hint": "Bring out a knight that guards your bishop."
+					"why": "Develop, and guard your bishop a second time. Castle next.",
+					"hint": "Bring out a knight that gives your bishop a second guard."
 				}
 			]
 		},
@@ -270,7 +270,7 @@
 			"moves": [
 				{
 					"san": "h5",
-					"why": "The best answer. The bishop keeps a home on g6 or h7. But no black pawn can ever attack [g5](aim) now.",
+					"why": "The best answer. The bishop keeps a home on g6 or h7. But Black’s h-pawn can never attack [g5](aim) again.",
 					"marks": [{ "square": "g5", "kind": "aim" }]
 				},
 				{
@@ -303,9 +303,9 @@
 				},
 				{
 					"san": "Bg5",
-					"why": "Put your bishop on [g5](aim), the square Black’s h-pawn gave up. No pawn can chase it away.",
+					"why": "Put your bishop on [g5](aim), the square Black’s h-pawn gave up. That pawn can never chase it away.",
 					"marks": [{ "square": "g5", "kind": "aim" }],
-					"hint": "Black’s h-pawn has moved past a square. Put a bishop there, where no pawn can chase it.",
+					"hint": "Black’s h-pawn has moved past a square. Put a bishop there, where that pawn can never chase it.",
 					"alternatives": [
 						{
 							"san": "Nf3",
@@ -360,7 +360,7 @@
 				},
 				{
 					"san": "e6",
-					"why": "[Give a pawn](aim)! If Black takes it, the pawn on e6 blocks the bishop on f8, and Black’s king side stays locked.",
+					"why": "[Give a pawn](aim)! If Black takes it, Black’s e-pawn is stuck behind it, so the bishop on f8 stays shut in.",
 					"arrows": [{ "from": "e6", "to": "f7", "kind": "aim" }],
 					"hint": "Push your e-pawn into Black’s camp, even though it can be taken."
 				},
@@ -465,7 +465,7 @@
 						},
 						{
 							"san": "c3",
-							"text": "4.c3 builds the pawn chain of the French Defense lesson. Here Black’s bishop can still come out, so this lesson takes the pawn."
+							"text": "4.c3 builds the pawn chain of the French Defense. Here Black’s bishop can still come out, so this lesson takes the pawn."
 						}
 					]
 				},
@@ -538,7 +538,7 @@
 						},
 						{
 							"san": "c3",
-							"text": "4.c3 builds the pawn chain of the French Defense lesson. Here Black’s bishop can still come out, so this lesson takes the pawn."
+							"text": "4.c3 builds the pawn chain of the French Defense. Here Black’s bishop can still come out, so this lesson takes the pawn."
 						}
 					]
 				},
@@ -581,6 +581,10 @@
 					"san": "Nxe5",
 					"why": "Take anyway! The knight is pinned only to your queen. Now it [attacks the bishop](aim), and if Black takes your queen, you have a check.",
 					"arrows": [{ "from": "e5", "to": "g4", "kind": "aim" }],
+					"ask": {
+						"text": "Which black piece does your knight attack?",
+						"squares": ["g4"]
+					},
 					"hint": "Your knight is pinned to your queen, not to your king. It may still take."
 				},
 				{
@@ -626,7 +630,7 @@
 						},
 						{
 							"san": "c3",
-							"text": "4.c3 builds the pawn chain of the French Defense lesson. Here Black’s bishop can still come out, so this lesson takes the pawn."
+							"text": "4.c3 builds the pawn chain of the French Defense. Here Black’s bishop can still come out, so this lesson takes the pawn."
 						}
 					]
 				},
@@ -713,7 +717,7 @@
 						},
 						{
 							"san": "c3",
-							"text": "4.c3 builds the pawn chain of the French Defense lesson. Here Black’s bishop can still come out, so this lesson takes the pawn."
+							"text": "4.c3 builds the pawn chain of the French Defense. Here Black’s bishop can still come out, so this lesson takes the pawn."
 						}
 					]
 				},
@@ -765,7 +769,7 @@
 		{
 			"id": "french-style",
 			"title": "Black plays it like a French",
-			"summary": "After 3…e6 and 4…c5 you have the main position of the French Defense lesson, a move ahead, because Black’s c-pawn took two moves to reach c5.",
+			"summary": "After 3…e6 and 4…c5 you have the main position of the French Defense, a move ahead, because Black’s c-pawn took two moves to reach c5.",
 			"from": 5,
 			"moves": [
 				{
@@ -794,11 +798,15 @@
 				{
 					"san": "Nc6",
 					"why": "Black brings a [second attacker](threat) to d4.",
-					"arrows": [{ "from": "c6", "to": "d4", "kind": "threat" }]
+					"arrows": [{ "from": "c6", "to": "d4", "kind": "threat" }],
+					"ask": {
+						"text": "Which of your pawns now has two attackers?",
+						"squares": ["d4"]
+					}
 				},
 				{
 					"san": "a3",
-					"why": "This is the plan from the French Defense lesson: b4, then the bishop to b2. And here it is your move, not Black’s.",
+					"why": "This is the plan from the French Defense: b4, then the bishop to b2. And here it is your move, not Black’s.",
 					"hint": "Prepare a pawn push on the queen’s side that frees a square for your bishop."
 				}
 			]
@@ -806,7 +814,7 @@
 		{
 			"id": "open-king",
 			"title": "Black attacks e5 with f6",
-			"summary": "The same trick as in the French Defense lesson: f6 opens the diagonal to Black’s king, and taking on e5 loses to a queen check.",
+			"summary": "The same trick as in the French Defense: f6 opens the diagonal to Black’s king, and taking on e5 loses to a queen check.",
 			"from": 5,
 			"moves": [
 				{
