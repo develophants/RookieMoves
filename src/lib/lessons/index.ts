@@ -5,6 +5,7 @@ import openGame from './data/open-game.json' with { type: 'json' };
 import sicilianDefense from './data/sicilian-defense.json' with { type: 'json' };
 import scandinavianDefense from './data/scandinavian-defense.json' with { type: 'json' };
 import caroKannDefense from './data/caro-kann-defense.json' with { type: 'json' };
+import queensGambit from './data/queens-gambit.json' with { type: 'json' };
 import type { Arrow, IdeaKind, Line, Mark, Opening, Step } from './types.ts';
 
 export type { Arrow, CatalogEntry, IdeaKind, Line, Mark, Opening, Step } from './types.ts';
@@ -15,6 +16,7 @@ export const openings: Opening[] = [
 	openGame as Opening,
 	caroKannDefense as Opening,
 	londonSystem as Opening,
+	queensGambit as Opening,
 	sicilianDefense as Opening,
 	scandinavianDefense as Opening
 ];
