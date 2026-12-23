@@ -85,6 +85,10 @@
 			"san": "Nc6",
 			"why": "Black brings a [second attacker](threat) to d4.",
 			"arrows": [{ "from": "c6", "to": "d4", "kind": "threat" }],
+			"ask": {
+				"text": "Which pawn in your chain does the knight attack a second time?",
+				"squares": ["d4"]
+			},
 			"aside": {
 				"title": "Two other move orders",
 				"text": "4…Qb6 5.Nf3 Nc6 reaches the line “Black piles up on d4”. If Black trades first with 4…cxd4, take back with the pawn: after 5.cxd4 Nc6 6.Nf3 you are in “Black trades pawns early”."
@@ -92,10 +96,10 @@
 		},
 		{
 			"san": "Nf3",
-			"why": "Develop a knight and [guard d4](aim) a second time.",
+			"why": "Develop a knight. It [guards d4](aim) and e5.",
 			"marks": [{ "square": "d4", "kind": "aim" }],
 			"ask": {
-				"text": "Which attacked pawn does the knight guard?",
+				"text": "Which pawn, attacked twice, does the knight guard?",
 				"squares": ["d4"]
 			},
 			"hint": "Defend your d-pawn with a piece that also develops."
@@ -110,7 +114,7 @@
 			"moves": [
 				{
 					"san": "Qb6",
-					"why": "Black’s queen [attacks d4 too](threat), and eyes your pawn on b2.",
+					"why": "Black’s queen lines up behind the c5 pawn on [d4](threat), and eyes your pawn on b2.",
 					"arrows": [
 						{ "from": "b6", "to": "d4", "kind": "threat" },
 						{ "from": "b6", "to": "b2", "kind": "threat" }
@@ -186,13 +190,13 @@
 		},
 		{
 			"id": "knight-to-f5",
-			"title": "The knight goes round by h6",
+			"title": "The knight comes out on h6",
 			"summary": "The same count on d4, with one trap for you: do not take the knight on h6 while your b-pawn has no guard.",
 			"from": 9,
 			"moves": [
 				{
 					"san": "Qb6",
-					"why": "Black’s queen [attacks d4 too](threat), and eyes your pawn on b2.",
+					"why": "Black’s queen lines up behind the c5 pawn on [d4](threat), and eyes your pawn on b2.",
 					"arrows": [
 						{ "from": "b6", "to": "d4", "kind": "threat" },
 						{ "from": "b6", "to": "b2", "kind": "threat" }
@@ -225,7 +229,7 @@
 						{
 							"san": "Bxh6",
 							"title": "The pawn on b2",
-							"text": "It wrecks Black’s pawns, but your bishop has left b2 without a guard: 7…Qxb2 takes a pawn, and your rook in the corner is trapped."
+							"text": "Your bishop on c1 was the guard of b2. After 7…Qxb2 Black takes the pawn, attacks your rook, and can still take your bishop with the g-pawn."
 						}
 					]
 				},
@@ -290,7 +294,7 @@
 				},
 				{
 					"san": "b4",
-					"why": "Gain space. Now b2 is free for your bishop, and Black’s bishop can never give a check on b4.",
+					"why": "Gain space. Now b2 is free for your bishop, and Black’s bishop cannot give a check on b4.",
 					"hint": "Push the pawn you prepared last move. It frees a square for your bishop."
 				},
 				{
@@ -423,7 +427,7 @@
 					"why": "Black guards the pawn with another pawn.",
 					"aside": {
 						"title": "What if Black trades?",
-						"text": "After 5…cxb3 6.axb3 your rook gets an open file, and you have the better center."
+						"text": "After 5…cxb3 6.axb3 your rook gets the a-file, and you have the better center."
 					}
 				},
 				{
@@ -545,7 +549,7 @@
 		{
 			"id": "sicilian-switch",
 			"title": "Black switches to c5",
-			"summary": "Against 2…c5, support d4 with c3, so that a pawn can take back. After d5 and e5 you are in the main position again.",
+			"summary": "Against 2…c5, support d4 with c3, so that a pawn can take back. After d5 and e5 you have the same pawn chain as in the main line.",
 			"from": 3,
 			"moves": [
 				{
@@ -590,12 +594,12 @@
 					"arrows": [{ "from": "d5", "to": "e4", "kind": "threat" }],
 					"aside": {
 						"title": "What if the knight comes out first?",
-						"text": "4…Nc6 5.Nf3 d5 6.e5 reaches the same position."
+						"text": "4…Nc6 5.Nf3 d5 6.e5 reaches the position of “Black trades pawns early”."
 					}
 				},
 				{
 					"san": "e5",
-					"why": "Push past. This is the position of “Black trades pawns early”, but with Black to move.",
+					"why": "Push past. You have the same pawn chain as in “Black trades pawns early”, before the knights come out.",
 					"hint": "Your e-pawn is attacked. Move it forward instead of trading it."
 				}
 			]
@@ -645,7 +649,7 @@
 				},
 				{
 					"san": "d5",
-					"why": "A [third attacker](threat) on e4.",
+					"why": "The pawn [attacks e4](threat) too, though it shuts in Black’s bishop on b7.",
 					"arrows": [{ "from": "d5", "to": "e4", "kind": "threat" }],
 					"aside": {
 						"title": "What if Black just develops?",
@@ -656,7 +660,7 @@
 					"san": "e5",
 					"why": "Push past and [chase the knight](aim). You have the same pawn chain as in the main line.",
 					"arrows": [{ "from": "e5", "to": "f6", "kind": "aim" }],
-					"hint": "Your e-pawn is attacked three times. Push it forward with an attack."
+					"hint": "Black’s pieces and pawns pile up on your e-pawn. Push it forward with an attack."
 				}
 			]
 		},
@@ -800,7 +804,7 @@
 				},
 				{
 					"san": "Nb6",
-					"why": "The knight runs to the edge.",
+					"why": "The knight runs back.",
 					"aside": {
 						"title": "Two moves that are worse",
 						"text": "After 4…Nb4, play 5.Nf3, and a3 comes next: the knight is in trouble. After 4…Bb4+, block with 5.Nd2, and the knight still has to move."
@@ -828,7 +832,11 @@
 				{
 					"san": "Qh4",
 					"why": "Black’s queen comes out and [attacks e4](threat).",
-					"arrows": [{ "from": "h4", "to": "e4", "kind": "threat" }]
+					"arrows": [{ "from": "h4", "to": "e4", "kind": "threat" }],
+					"ask": {
+						"text": "Which center pawn does Black’s queen attack?",
+						"squares": ["e4"]
+					}
 				},
 				{
 					"san": "Nc3",
@@ -861,7 +869,7 @@
 				},
 				{
 					"san": "Nf6",
-					"why": "A [third attacker](threat) on e4.",
+					"why": "A [second attacker](threat) on e4. Your knight on c3 is pinned, so only your bishop really guards it.",
 					"arrows": [{ "from": "f6", "to": "e4", "kind": "threat" }],
 					"aside": {
 						"title": "What if the bishop takes your knight?",
