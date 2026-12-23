@@ -1,14 +1,14 @@
 /**
  * Stockfish in a web worker, used only to judge a move the lesson's author did
- * not anticipate. It is loaded on first use, so a learner who stays on the
- * lesson's moves never downloads it.
+ * not anticipate. It is loaded on first use: in a drill when a move leaves the
+ * lesson, and in the quiz before it starts, since the quiz cannot run without it.
  */
 
 const ENGINE_URL = '/engine/stockfish-19-lite-single.js';
 const DEPTH = 12;
 const TIMEOUT_MS = 10_000;
-/** Long enough to download the engine on a slow connection. */
-const LOAD_TIMEOUT_MS = 30_000;
+/** Long enough to download the engine's 1.8 MB on a slow phone connection. */
+const LOAD_TIMEOUT_MS = 60_000;
 const START_FEN = 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1';
 /** A move that costs this many centipawns or more is called a mistake. */
 export const MISTAKE_CP = 150;

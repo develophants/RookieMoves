@@ -75,7 +75,7 @@
 	 * passed, and again after each scenario, so leaving it or starting again
 	 * counts as a try that was not passed, even when the tab is closed. It needs
 	 * the engine: it does not start without one, and a try the engine fails
-	 * during is canceled and counts neither way.
+	 * during is canceled and counts neither way, unless it already had a miss.
 	 */
 	let { opening, prep = false }: { opening: Opening; prep?: boolean } = $props();
 
@@ -130,9 +130,20 @@
 		opening.lines.filter((l) => !progress.line(opening.id, l.id).learned)
 	);
 	/** The quiz was passed and has not come open again yet. Each pass closes it for longer. */
-	const closed = untrack(
-		() => !prep && (standing.status === 'waiting' || standing.status === 'mastered')
+	let closed = $state(
+		untrack(() => !prep && (standing.status === 'waiting' || standing.status === 'mastered'))
 	);
+	// The closed quiz opens at the minute its wait ends, even with the page up.
+	untrack(() => {
+		const wait = (standing.opensAt ?? 0) - Date.now();
+		// A browser timer waits about 24 days at most. No one keeps the page up that long.
+		if (!closed || wait > 2 ** 31 - 1) return;
+		const timer = setTimeout(() => {
+			closed = false;
+			if (!unlearned.length) checkEngine();
+		}, wait);
+		onDestroy(() => clearTimeout(timer));
+	});
 
 	/** The quiz's lines, in the order they are asked. */
 	let order = $state<string[]>([]);
@@ -165,8 +176,8 @@
 	let attempt: string | undefined;
 	/** Whether the engine is working. The quiz needs it to judge moves the lessons do not cover. */
 	let engine = $state<'loading' | 'ready' | 'down'>('loading');
-	/** A try was canceled because the engine stopped during it. */
-	let stopped = $state(false);
+	/** The engine stopped during the last try, which was canceled, or which had a miss and stays not passed. */
+	let stopped = $state<'canceled' | 'missed' | undefined>();
 
 	function checkEngine() {
 		engine = 'loading';
@@ -213,7 +224,7 @@
 
 	function start() {
 		abandon();
-		stopped = false;
+		stopped = undefined;
 		const now = Date.now();
 		const lines = saved();
 		order = pickScenarios(
@@ -277,28 +288,28 @@
 		});
 	}
 
-	/** The engine stopped during the quiz. The try is canceled: it counts neither way. */
+	/**
+	 * The engine stopped during the quiz. A try that could still be a pass is
+	 * canceled and counts neither way. One with a miss already stays not passed:
+	 * the miss came before the engine failed.
+	 */
 	function engineStopped() {
 		token++;
-		if (attempt) progress.voidQuiz(opening.id, attempt, order.length);
+		stopped = slips.length ? 'missed' : 'canceled';
+		if (slips.length) abandon();
+		else if (attempt) progress.voidQuiz(opening.id, attempt, order.length);
 		attempt = undefined;
-		stopped = true;
 		engine = 'down';
 		phase = { kind: 'intro' };
 	}
 
 	/**
 	 * Ends a quiz try left before its end, by leaving or starting again. It counts
-	 * as not passed. A scenario left after a miss counts as a Hard run of its
-	 * line, with the moves played so far.
+	 * as not passed. A scenario left partway counts for nothing, as a drill left
+	 * partway does, so leaving never costs a line more than finishing would.
 	 */
 	function abandon() {
 		if (prep || !attempt) return;
-		if (outcomes.length <= n && line) {
-			// A move just missed is not among the results until the lesson move is played.
-			const played = phase.kind === 'miss' ? [...results, { hints: 0, missed: true }] : results;
-			if (played.some((r) => r.missed)) progress.finishRun(opening.id, line.id, 'hard', played);
-		}
 		progress.quizTry(opening.id, attempt, outcomes.filter(spotless).length, order.length);
 		attempt = undefined;
 	}
@@ -966,10 +977,15 @@
 						role="status"
 						class="flex flex-col gap-1.5 rounded-2xl border border-amber bg-amber-wash px-4 py-3 text-[15px] leading-[1.45]"
 					>
-						{#if stopped}
+						{#if stopped === 'canceled'}
 							<p>
-								<b>The chess engine stopped during your try,</b> so that try doesn’t count, for or against
-								you.
+								<b>The chess engine stopped during your try,</b> so it doesn’t count as a try. The scenarios
+								you finished still count for their lines.
+							</p>
+						{:else if stopped === 'missed'}
+							<p>
+								<b>The chess engine stopped during your try.</b> The try already had a miss, so it counts
+								as a try that wasn’t a pass.
 							</p>
 						{/if}
 						{#if engine === 'down'}

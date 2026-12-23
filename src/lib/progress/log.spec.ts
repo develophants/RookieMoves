@@ -83,7 +83,7 @@ describe('fold', () => {
 		expect(fold(events).quizzes.o).toEqual(expected);
 	});
 
-	it('counts only the latest record of a quiz try, so a try left partway is not a pass', () => {
+	it('counts only the furthest record of a quiz try, so a try left partway is not a pass', () => {
 		const attempt = 'attempt-one';
 		// Saved at the first move, then after each scenario, then left after the second.
 		const left = [
@@ -97,6 +97,15 @@ describe('fold', () => {
 
 		const passed = [quiz(T, 0, 2, { attempt }), quiz(T + 5 * MINUTE, 2, 2, { attempt })];
 		expect(fold(passed).quizzes.o).toEqual(recordQuiz(undefined, 2, 2, T + 5 * MINUTE));
+	});
+
+	it('keeps a pass when the clock stepped back during the try', () => {
+		const attempt = 'attempt-one';
+		const stepped = [quiz(T, 0, 2, { attempt }), quiz(T - 5 * MINUTE, 2, 2, { attempt })];
+		expect(fold(stepped).quizzes.o).toEqual(recordQuiz(undefined, 2, 2, T - 5 * MINUTE));
+		// A void still wins, wherever the clock put it.
+		const voided = [...stepped, quiz(T - 10 * MINUTE, 0, 2, { attempt, voided: true })];
+		expect(fold(voided).quizzes.o).toBeUndefined();
 	});
 
 	it('cancels a quiz try the engine failed during, so it counts neither way', () => {

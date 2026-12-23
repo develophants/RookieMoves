@@ -116,9 +116,17 @@ export function fold(events: readonly ProgressEvent[]): Progress {
 	const out = emptyProgress();
 	const days = new Set<string>();
 	const sorted = [...events].sort(byTime);
-	/** The latest record of each quiz try, by its attempt id. */
-	const latest = new Map<string, ProgressEvent>();
-	for (const e of sorted) if (e.kind === 'quiz' && e.attempt) latest.set(e.attempt, e);
+	/**
+	 * The record that stands for each quiz try, by its attempt id: a void, or
+	 * else the one with the most scenarios clean. A try's clean count only
+	 * grows, so this is its furthest point, whatever the clock said.
+	 */
+	const latest = new Map<string, ProgressEvent & { kind: 'quiz' }>();
+	for (const e of sorted) {
+		if (e.kind !== 'quiz' || !e.attempt) continue;
+		const held = latest.get(e.attempt);
+		if (!held || (!held.voided && (e.voided || e.clean >= held.clean))) latest.set(e.attempt, e);
+	}
 	for (const e of sorted) {
 		switch (e.kind) {
 			case 'learned': {

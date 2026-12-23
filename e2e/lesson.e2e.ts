@@ -342,7 +342,7 @@ test('a quiz try counts from its first move, and leaving it or reloading is not 
 	await expect(page.getByText('No passes yet')).toBeVisible();
 });
 
-test('starting the quiz again after a miss counts the try, and the miss counts for its line', async ({
+test('starting the quiz again after a miss counts the try, and the scenario left partway counts for nothing', async ({
 	page
 }) => {
 	await seed(page, lineIds);
@@ -357,8 +357,8 @@ test('starting the quiz again after a miss counts the try, and the miss counts f
 
 	await page.getByRole('link', { name: 'Leave quiz' }).click();
 	await expect(page.getByText(/Last try: 0 of 6 clean\./)).toBeVisible();
-	// The missed scenario counts as a Hard run of its line, so that line is drilled now.
-	await expect(page.getByRole('link').getByText('Fresh', { exact: true })).toHaveCount(1);
+	// As with a drill left partway, the missed scenario is not a run, so no line has a score yet.
+	await expect(page.getByRole('link').getByText('Learned', { exact: true })).toHaveCount(count);
 });
 
 test('the quiz does not start without the chess engine, and quiz prep needs none', async ({
@@ -407,6 +407,45 @@ test('if the chess engine stops during a quiz, the try counts neither way', asyn
 	await page.goto('/openings/italian-game');
 	await expect(page.getByText('No passes yet')).toBeVisible();
 	await expect(page.getByText(/Last try:/)).toHaveCount(0);
+});
+
+test('if the chess engine stops after a miss, the try stays not passed', async ({ page }) => {
+	await seed(page, lineIds);
+	await page.goto('/openings/italian-game/quiz');
+	await page.getByRole('button', { name: 'Start the quiz' }).click();
+	await move(page, 'e2', 'e4');
+	await expect(waiting(page)).toHaveAttribute('aria-label', 'White to move after 1…e5.');
+	await move(page, 'f1', 'a6');
+	await expect(page.getByText('Miss', { exact: true })).toBeVisible({ timeout: 20_000 });
+	await move(page, 'g1', 'f3');
+	// The heading names Black's reply when it gives the line away, so the board is what to wait on.
+	await expect(waiting(page)).toHaveAttribute('aria-label', /^White to move after 2…/);
+
+	// The engine breaks, as in the test before.
+	await page.route(ENGINE_FILES, (route) => route.abort());
+	await page.evaluate(() => {
+		Worker.prototype.postMessage = () => {
+			throw new Error('The engine is broken for this test');
+		};
+	});
+	await move(page, 'a2', 'a3');
+	await expect(page.getByText(/The try already had a miss/)).toBeVisible({ timeout: 20_000 });
+	await expect(page.getByText(/so it doesn’t count as a try/)).toHaveCount(0);
+
+	await page.goto('/openings/italian-game');
+	await expect(page.getByText(/Last try: 0 of 6 clean\./)).toBeVisible();
+});
+
+test('a closed quiz opens at the minute its wait ends, with the page up', async ({ page }) => {
+	await page.clock.install();
+	await seed(page, lineIds, { quiz: { passes: 1, daysAgo: 0 }, drilled: lineIds });
+	await page.goto('/openings/italian-game/quiz');
+	await expect(heading(page, /^The quiz opens tomorrow at \d{1,2}:\d{2} [AP]M\.$/)).toBeVisible();
+
+	await page.clock.fastForward('24:00:00');
+	await expect(page.getByRole('button', { name: 'Start the quiz' })).toBeEnabled({
+		timeout: 20_000
+	});
 });
 
 test('after a second pass the quiz waits three days', async ({ page }) => {

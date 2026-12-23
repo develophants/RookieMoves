@@ -233,6 +233,8 @@ export const progress = {
 		return store.loaded;
 	},
 	connect: (account: Account, fetcher?: typeof fetch) => store.connect(account, fetcher),
+	/** Sends the account what this tab has not sent yet, as when the connection comes back. */
+	send: () => store.send(),
 	reset: () => store.reset(),
 	markLearned(opening: string, line: string) {
 		store.add({ kind: 'learned', opening, line });
