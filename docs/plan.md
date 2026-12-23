@@ -278,7 +278,7 @@ The app never calls Lichess. These scripts run on the author's machine and produ
 
 - The Italian Game, reviewed by the engine and, if one can be found, a stronger player.
 - Then the openings the first testers actually play, one for White and two for Black, before filling out the catalog's eight.
-- Decided on 2026-12-20: five to ten openings at launch, one pull request each. The owner chose these, after the Italian Game. As White: the London System (built), the Scotch Game (built) and the Queen's Gambit, and what to play after 1.e4 against the Sicilian, the Scandinavian, the French and the Caro-Kann. As Black: 1…e5 against 1.e4 (built, as the Open Game), a defense to 1.d4, and the Caro-Kann. That is eleven with the Italian Game, so the last one may be dropped.
+- Decided on 2026-12-20: five to ten openings at launch, one pull request each. The owner chose these, after the Italian Game. As White: the London System (built), the Scotch Game (built) and the Queen's Gambit (built), and what to play after 1.e4 against the Sicilian, the Scandinavian, the French and the Caro-Kann. As Black: 1…e5 against 1.e4 (built, as the Open Game), a defense to 1.d4, and the Caro-Kann. That is eleven with the Italian Game, so the last one may be dropped.
 - A contributor guide for lessons, once the format has stopped changing.
 
 ### 7. Public launch
