@@ -1,0 +1,1139 @@
+{
+	"id": "caro-kann-defense",
+	"name": "Caro-Kann Defense",
+	"side": "black",
+	"summary": "Answer 1.e4 with 1…c6 and 2…d5: a solid center, and a bishop that comes out before your pawns shut it in. Learn what to do when White pushes past, trades or develops, and the traps on both sides.",
+	"catalog": {
+		"plies": 4,
+		"idea": "A solid center, and a bishop that gets out before e6.",
+		"note": "vs 1.e4"
+	},
+	"trunk": [
+		{
+			"san": "e4",
+			"why": "White takes the center with the king’s pawn."
+		},
+		{
+			"san": "c6",
+			"why": "This is the Caro-Kann. A quiet pawn move that gets ready to back up a pawn on [d5](aim).",
+			"marks": [{ "square": "d5", "kind": "aim" }],
+			"hint": "Get ready to put a pawn in the center with a guard behind it. Start with a small pawn step on the queen’s side."
+		},
+		{
+			"san": "d4",
+			"why": "White takes the whole center.",
+			"aside": {
+				"title": "Other second moves",
+				"text": "2.Nf3 and 2.Bc4 have lines of their own. Against everything else, play 2…d5 all the same, and if pawns are traded on d5, take back with the c-pawn. After 2.Nc3 d5: 3.exd5 cxd5 4.d4 leads to “White trades pawns”, 3.Nf3 to “Two knights”, and 3.d4 to “The main line”. After 2.f4 d5 3.e5, bring the bishop out to f5 as usual."
+			}
+		},
+		{
+			"san": "d5",
+			"why": "[Hit e4](aim). If White takes, you take back with the c-pawn and keep a pawn in the center.",
+			"arrows": [{ "from": "d5", "to": "e4", "kind": "aim" }],
+			"hint": "Attack White’s center pawn with the pawn you prepared last move."
+		},
+		{
+			"san": "e5",
+			"why": "This is the Advance: White pushes past. It is the most common answer."
+		},
+		{
+			"san": "Bf5",
+			"why": "This is the point of the opening: the bishop comes out to [f5](aim) first, and only then e6. In the French Defense this bishop is often stuck behind the pawns.",
+			"marks": [{ "square": "f5", "kind": "aim" }],
+			"hint": "Bring out the bishop on c8 before your e-pawn moves and shuts it in.",
+			"aside": {
+				"title": "What White does next",
+				"text": "4.Nf3, 4.Bd3, 4.Nc3 and 4.h4 are lines of this lesson. Against 4.f4, 4.c3 or 4.c4, do what you do in most lines: e6, then c5."
+			},
+			"alternatives": [
+				{
+					"san": "c5",
+					"text": "3…c5 is the other main move: it hits the center at once, and gives up a pawn for a while. This lesson brings the bishop out first."
+				}
+			]
+		}
+	],
+	"lines": [
+		{
+			"id": "advance-knight",
+			"title": "White develops the knight",
+			"summary": "The bishop is out, so e6 shuts nothing in. When White offers a trade on d3, take it, then hit the base of the chain with c5.",
+			"from": 6,
+			"moves": [
+				{
+					"san": "Nf3",
+					"why": "White develops."
+				},
+				{
+					"san": "e6",
+					"why": "Now the pawn. Your bishop is already outside it.",
+					"hint": "Your bishop is out. Now open a door for the other bishop."
+				},
+				{
+					"san": "Bd3",
+					"why": "White offers a trade of bishops.",
+					"aside": {
+						"title": "Other fifth moves",
+						"text": "5.Nc3 is the line “White brings out both knights”: play Nd7. Against 5.Be2 or 5.c3, play c5 at once, as in “The Advance, knight first”. 5.Bg5 attacks your queen: step out with 5…Qb6, which hits b2."
+					}
+				},
+				{
+					"san": "Bxd3",
+					"why": "Take. Your bishop has done its job, and White’s best attacker goes with it.",
+					"hint": "White offers a trade of bishops. Is it good for you?",
+					"alternatives": [
+						{
+							"san": "Ne7",
+							"text": "5…Ne7 is fine too: let White do the trading."
+						}
+					]
+				},
+				{
+					"san": "Qxd3",
+					"why": "White takes back."
+				},
+				{
+					"san": "c5",
+					"why": "[Hit the base](aim) of the pawn chain. The knight comes to c6 next.",
+					"arrows": [{ "from": "c5", "to": "d4", "kind": "aim" }],
+					"hint": "Attack the base of White’s pawn chain with a pawn.",
+					"aside": {
+						"title": "Three ways White can answer",
+						"text": "7.c3 holds the chain: develop with Nc6. After 7.dxc5 Bxc5 your bishop comes out for free. 7.Qb5+ is a check that only helps you: block with Qd7 and offer a trade of queens."
+					}
+				}
+			]
+		},
+		{
+			"id": "advance-trade",
+			"title": "White offers the bishops",
+			"summary": "When White’s bishop comes to d3, take it at once. Any other move lets White take yours and spoil your pawns.",
+			"from": 6,
+			"moves": [
+				{
+					"san": "Bd3",
+					"why": "White offers a trade of bishops at once."
+				},
+				{
+					"san": "Bxd3",
+					"why": "Take it yourself.",
+					"hint": "White offers a trade of bishops. Is it good for you?",
+					"mistakes": [
+						{
+							"san": "e6",
+							"title": "Doubled pawns",
+							"text": "Now White takes: 5.Bxf5 exf5, and your pawns are doubled for the rest of the game."
+						},
+						{
+							"san": "Bg6",
+							"title": "The king side opens",
+							"text": "After 5.Bxg6 hxg6 the push 6.e6 tears your king side open."
+						}
+					]
+				},
+				{
+					"san": "Qxd3",
+					"why": "White takes back."
+				},
+				{
+					"san": "e6",
+					"why": "Open the other bishop. Your bishop from c8 is off the board, so the pawn shuts nothing in.",
+					"hint": "Open a door for the bishop on your king’s side."
+				},
+				{
+					"san": "Nf3",
+					"why": "White develops."
+				},
+				{
+					"san": "c5",
+					"why": "[Hit the chain](aim).",
+					"arrows": [{ "from": "c5", "to": "d4", "kind": "aim" }],
+					"hint": "Attack the base of White’s pawn chain with a pawn."
+				},
+				{
+					"san": "c3",
+					"why": "White holds d4."
+				},
+				{
+					"san": "Nc6",
+					"why": "A [second attacker](aim) on d4. Next the other knight goes to e7, and then to f5.",
+					"arrows": [{ "from": "c6", "to": "d4", "kind": "aim" }],
+					"ask": {
+						"text": "Which pawn in White’s chain do your knight and your c-pawn both attack?",
+						"squares": ["d4"]
+					},
+					"hint": "Bring out a knight that attacks White’s center pawn too.",
+					"alternatives": [
+						{
+							"san": "Nd7",
+							"text": "7…Nd7 is just as good."
+						}
+					]
+				}
+			]
+		},
+		{
+			"id": "advance-two-knights",
+			"title": "White brings out both knights",
+			"summary": "With a white knight on c3, a check on b5 is in the air. Put your knight on d7 first, and play c5 after that.",
+			"from": 6,
+			"moves": [
+				{
+					"san": "Nc3",
+					"why": "White develops the knight on the queen’s side first."
+				},
+				{
+					"san": "e6",
+					"why": "Now the pawn. Your bishop is already outside it.",
+					"hint": "Your bishop is out. Now open a door for the other bishop."
+				},
+				{
+					"san": "Nf3",
+					"why": "White brings out the second knight.",
+					"aside": {
+						"title": "Other fifth moves",
+						"text": "5.g4 chases the bishop: step back to g6, never to e4. After 5…Be4 6.Nxe4 dxe4 7.Bg2 the pawn on e4 falls. Against 5.Bd3, trade bishops as always."
+					}
+				},
+				{
+					"san": "Nd7",
+					"why": "Knight first, then c5. With a white knight on c3, a check on [b5](aim) would be a nuisance: now you can block it.",
+					"marks": [{ "square": "b5", "kind": "aim" }],
+					"hint": "Bring out the knight on your queen’s side, so that it can block a check later.",
+					"alternatives": [
+						{
+							"san": "Bg4",
+							"text": "5…Bg4 pins the knight, and is just as good."
+						},
+						{
+							"san": "Ne7",
+							"text": "5…Ne7 is fine too: the knight heads for f5 or g6."
+						}
+					]
+				},
+				{
+					"san": "Bd3",
+					"why": "The trade is offered again.",
+					"aside": {
+						"title": "Other sixth moves",
+						"text": "6.Bg5 attacks your queen: 6…Qb6 steps out and hits b2. Against 6.Be2, play c5."
+					}
+				},
+				{
+					"san": "Bxd3",
+					"why": "Take.",
+					"hint": "White offers a trade of bishops. Is it good for you?"
+				},
+				{
+					"san": "Qxd3",
+					"why": "White takes back."
+				},
+				{
+					"san": "c5",
+					"why": "Now the break: [hit d4](aim). The knight on d7 backs the pawn up.",
+					"arrows": [{ "from": "c5", "to": "d4", "kind": "aim" }],
+					"hint": "Attack the base of White’s pawn chain with a pawn."
+				}
+			]
+		},
+		{
+			"id": "advance-storm",
+			"title": "The pawn that hunts the bishop",
+			"summary": "When White’s h-pawn comes at your bishop, stop it with your own h-pawn before you do anything else. The bishop needs a way out.",
+			"from": 6,
+			"moves": [
+				{
+					"san": "h4",
+					"why": "White’s rook pawn starts after your bishop. The plan is g4, and then [h5](threat).",
+					"marks": [{ "square": "h5", "kind": "threat" }]
+				},
+				{
+					"san": "h5",
+					"why": "Stop the pawns. Now a pawn on [g4](aim) would just be taken.",
+					"marks": [{ "square": "g4", "kind": "aim" }],
+					"hint": "White’s pawns want to trap your bishop. Stop them with a pawn of your own.",
+					"mistakes": [
+						{
+							"san": "e6",
+							"title": "The bishop is trapped",
+							"text": "The move you play in every other line loses a piece here: 5.g4 Be4 6.f3 Bg6 7.h5, and the bishop has no square left."
+						}
+					],
+					"alternatives": [
+						{
+							"san": "h6",
+							"text": "4…h6 is also played, but after 5.g4 do not step back to h7: 6.e6 breaks open your king."
+						}
+					]
+				},
+				{
+					"san": "Bd3",
+					"why": "White offers the trade.",
+					"aside": {
+						"title": "Other fifth moves",
+						"text": "5.Bg5 stops e6 for a moment: play 5…Qb6, which hits b2 and d4. Against 5.Nf3 or 5.c4, play e6."
+					}
+				},
+				{
+					"san": "Bxd3",
+					"why": "Take.",
+					"hint": "White offers a trade of bishops. Is it good for you?"
+				},
+				{
+					"san": "Qxd3",
+					"why": "White takes back."
+				},
+				{
+					"san": "e6",
+					"why": "Now e6 is safe. White’s h-pawn has only left a hole on g4.",
+					"hint": "Your bishop is gone, so nothing gets shut in. Open a door for the other bishop.",
+					"aside": {
+						"title": "What if the bishop comes to g5?",
+						"text": "7.Bg5 attacks your queen. Step out with 7…Qb6."
+					}
+				}
+			]
+		},
+		{
+			"id": "advance-by-knight",
+			"title": "The Advance, knight first",
+			"summary": "By another road you are in the Advance. When White does not offer the bishop trade, play c5 at once and bring the knight to c6.",
+			"from": 2,
+			"moves": [
+				{
+					"san": "Nf3",
+					"why": "White develops first. This is a common move too."
+				},
+				{
+					"san": "d5",
+					"why": "The same move: [hit e4](aim).",
+					"arrows": [{ "from": "d5", "to": "e4", "kind": "aim" }],
+					"hint": "Attack White’s center pawn with the pawn you prepared last move."
+				},
+				{
+					"san": "e5",
+					"why": "White pushes past."
+				},
+				{
+					"san": "Bf5",
+					"why": "Bring the bishop out to [f5](aim) first, as in the Advance.",
+					"marks": [{ "square": "f5", "kind": "aim" }],
+					"hint": "Bring out the bishop on c8 before your e-pawn moves and shuts it in.",
+					"alternatives": [
+						{
+							"san": "Bg4",
+							"text": "3…Bg4 pins the knight instead, and is just as good."
+						}
+					]
+				},
+				{
+					"san": "d4",
+					"why": "Now it is the Advance, with a knight on f3.",
+					"aside": {
+						"title": "Where the other lines join",
+						"text": "After 4…e6, 5.Bd3 is the line “White develops the knight”, and 5.Nc3 is “White brings out both knights”."
+					}
+				},
+				{
+					"san": "e6",
+					"why": "The pawn follows the bishop.",
+					"hint": "Your bishop is out. Now open a door for the other bishop."
+				},
+				{
+					"san": "Be2",
+					"why": "White develops quietly and keeps the bishops on the board."
+				},
+				{
+					"san": "c5",
+					"why": "No trade was offered, so [hit the chain](aim) at once.",
+					"arrows": [{ "from": "c5", "to": "d4", "kind": "aim" }],
+					"hint": "Attack the base of White’s pawn chain with a pawn."
+				},
+				{
+					"san": "c3",
+					"why": "White holds d4.",
+					"aside": {
+						"title": "Other sixth moves",
+						"text": "6.O-O Nc6 7.c3 is the same position. Against 6.Be3, Qb6 hits b2. After 6.dxc5 Bxc5 your bishop comes out for free."
+					}
+				},
+				{
+					"san": "Nc6",
+					"why": "Develop and [attack d4](aim) again. Next comes Bg4, to trade off the knight that guards it.",
+					"arrows": [{ "from": "c6", "to": "d4", "kind": "aim" }],
+					"ask": {
+						"text": "Which pawn in White’s chain do your knight and your c-pawn both attack?",
+						"squares": ["d4"]
+					},
+					"hint": "Bring out a knight that attacks White’s center pawn too.",
+					"aside": {
+						"title": "The queen stays home for now",
+						"text": "In the French Defense the queen goes to b6 here. In this position it loses time: after 7.O-O Qb6 8.dxc5 Bxc5 9.b4 the pawns chase your bishop."
+					}
+				}
+			]
+		},
+		{
+			"id": "exchange",
+			"title": "White trades pawns",
+			"summary": "After a trade on d5 the setup is always the same: knight to c6, bishop to g4, then e6. When h3 asks the bishop, take the knight.",
+			"from": 4,
+			"moves": [
+				{
+					"san": "exd5",
+					"why": "White trades pawns."
+				},
+				{
+					"san": "cxd5",
+					"why": "Take back with the c-pawn. You keep a pawn on [d5](aim), and the c-file is half open for your rook.",
+					"marks": [{ "square": "d5", "kind": "aim" }],
+					"hint": "Take back with the pawn that keeps a pawn in the center."
+				},
+				{
+					"san": "Nc3",
+					"why": "White develops and [attacks d5](threat).",
+					"arrows": [{ "from": "c3", "to": "d5", "kind": "threat" }],
+					"aside": {
+						"title": "Other fourth moves",
+						"text": "Against 4.c4, the Panov Attack, play Nf6, then e6 and Be7. Against 4.Bd3, play Nc6, and after 5.c3 Nf6 6.Bf4 bring the bishop out to g4. Against 4.Bb5+, block with the bishop, Bd7. 4.Nf3 Nc6 leads to “The trade, knight first”."
+					}
+				},
+				{
+					"san": "Nc6",
+					"why": "Develop and [hit d4](aim).",
+					"arrows": [{ "from": "c6", "to": "d4", "kind": "aim" }],
+					"hint": "Bring out a knight that attacks White’s center pawn.",
+					"alternatives": [
+						{
+							"san": "Nf6",
+							"text": "4…Nf6 is just as good."
+						}
+					]
+				},
+				{
+					"san": "Nf3",
+					"why": "White guards d4.",
+					"aside": {
+						"title": "Two fifth moves to know",
+						"text": "5.Bb5 pins your knight: play 5…Nf6 or 5…a6. Do not unpin with 5…Bd7: the bishop would stand between your queen and d5, and 6.Nxd5 wins a pawn. 5.Bf4 wants Nb5 and a fork on c7: play 5…a6 or 5…Bf5 first."
+					}
+				},
+				{
+					"san": "Bg4",
+					"why": "[Pin the knight](aim) that guards d4. And your bishop is out before e6.",
+					"arrows": [{ "from": "g4", "to": "f3", "kind": "aim" }],
+					"hint": "Pin the knight that guards White’s center pawn.",
+					"alternatives": [
+						{
+							"san": "Bf5",
+							"text": "5…Bf5 is fine too."
+						}
+					]
+				},
+				{
+					"san": "h3",
+					"why": "White asks the bishop what it wants.",
+					"aside": {
+						"title": "Other sixth moves",
+						"text": "6.Be2 is the line “The trade, knight first”. Against 6.Bb5 or 6.Be3, play e6."
+					}
+				},
+				{
+					"san": "Bxf3",
+					"why": "Take the knight.",
+					"hint": "The bishop is asked to move. Think about what it can trade itself for.",
+					"mistakes": [
+						{
+							"san": "Bh5",
+							"title": "The pawns chase the bishop",
+							"text": "7.g4 Bg6 8.Ne5, and the bishop is in trouble before you have castled."
+						}
+					]
+				},
+				{
+					"san": "Qxf3",
+					"why": "The queen takes back. Queen and knight both [attack d5](threat) now.",
+					"arrows": [
+						{ "from": "f3", "to": "d5", "kind": "threat" },
+						{ "from": "c3", "to": "d5", "kind": "threat" }
+					],
+					"ask": {
+						"text": "Which pawn do White’s queen and knight both attack?",
+						"squares": ["d5"]
+					}
+				},
+				{
+					"san": "e6",
+					"why": "Guard d5. You gave a bishop for a knight, and d4 has lost a guard. Develop the other side next: Nf6, a bishop move, and castle.",
+					"hint": "Your center pawn is attacked twice. Guard it with a pawn.",
+					"alternatives": [
+						{
+							"san": "Nf6",
+							"text": "7…Nf6 guards d5 too, and is just as good."
+						}
+					]
+				}
+			]
+		},
+		{
+			"id": "exchange-knight",
+			"title": "The trade, knight first",
+			"summary": "The same setup against the trade, by the most common road: knight to c6, bishop to g4, e6. The bishop is outside the pawns before they close.",
+			"from": 2,
+			"moves": [
+				{
+					"san": "Nf3",
+					"why": "White develops first. This is a common move too."
+				},
+				{
+					"san": "d5",
+					"why": "The same move: [hit e4](aim).",
+					"arrows": [{ "from": "d5", "to": "e4", "kind": "aim" }],
+					"hint": "Attack White’s center pawn with the pawn you prepared last move."
+				},
+				{
+					"san": "exd5",
+					"why": "White trades pawns.",
+					"aside": {
+						"title": "Other third moves",
+						"text": "3.e5 is the line “The Advance, knight first”, and 3.Nc3 is “Two knights”. 3.d3 is slow: trade pawns and queens with 3…dxe4 4.dxe4 Qxd1+, and White cannot castle."
+					}
+				},
+				{
+					"san": "cxd5",
+					"why": "Take back with the c-pawn. You keep a pawn on [d5](aim), and the c-file is half open for your rook.",
+					"marks": [{ "square": "d5", "kind": "aim" }],
+					"hint": "Take back with the pawn that keeps a pawn in the center."
+				},
+				{
+					"san": "d4",
+					"why": "White takes a share of the center. This is the same position as after 2.d4 and a trade on d5.",
+					"aside": {
+						"title": "Other fourth moves",
+						"text": "Against 4.Bb5+, block with the bishop, Bd7, and after 5.Bxd7+ take back with the queen. 4.Nc3 Nc6 5.d4 is this line again. After 4.Nc3 Nc6 5.Bb5, play Bg4 or e6, never 5…Bd7: the bishop would stand between your queen and d5, and 6.Nxd5 wins a pawn."
+					}
+				},
+				{
+					"san": "Nc6",
+					"why": "Develop and [hit d4](aim).",
+					"arrows": [{ "from": "c6", "to": "d4", "kind": "aim" }],
+					"hint": "Bring out a knight that attacks White’s center pawn.",
+					"alternatives": [
+						{
+							"san": "Nf6",
+							"text": "4…Nf6 is just as good."
+						}
+					]
+				},
+				{
+					"san": "Nc3",
+					"why": "White develops and [attacks d5](threat).",
+					"arrows": [{ "from": "c3", "to": "d5", "kind": "threat" }],
+					"aside": {
+						"title": "The quiet fifth moves",
+						"text": "Against 5.c3, 5.Bd3 or 5.Be2, use the same setup: Bg4, then e6. Against 5.c4, play Nf6."
+					}
+				},
+				{
+					"san": "Bg4",
+					"why": "[Pin the knight](aim) that guards d4. And your bishop is out before e6.",
+					"arrows": [{ "from": "g4", "to": "f3", "kind": "aim" }],
+					"hint": "Pin the knight that guards White’s center pawn.",
+					"alternatives": [
+						{
+							"san": "Bf5",
+							"text": "5…Bf5 is fine too."
+						}
+					]
+				},
+				{
+					"san": "Be2",
+					"why": "White breaks the pin.",
+					"aside": {
+						"title": "Other sixth moves",
+						"text": "6.h3 is the line “White trades pawns”: take the knight. Against 6.Bb5 or 6.Be3, play e6."
+					}
+				},
+				{
+					"san": "e6",
+					"why": "Now e6. Your bishop is outside, d5 is solid, and Bd6 comes next.",
+					"hint": "Your bishop is out. Now guard your center pawn and open a door for the other bishop.",
+					"alternatives": [
+						{
+							"san": "Nf6",
+							"text": "6…Nf6 is fine too."
+						}
+					]
+				}
+			]
+		},
+		{
+			"id": "exchange-pin",
+			"title": "The pin on b5",
+			"summary": "A pin on your knight is no reason to change the setup. Bishop to g4, then e6, and keep the queen at home until the pin is broken.",
+			"from": 2,
+			"moves": [
+				{
+					"san": "Nf3",
+					"why": "White develops first. This is a common move too."
+				},
+				{
+					"san": "d5",
+					"why": "The same move: [hit e4](aim).",
+					"arrows": [{ "from": "d5", "to": "e4", "kind": "aim" }],
+					"hint": "Attack White’s center pawn with the pawn you prepared last move."
+				},
+				{
+					"san": "exd5",
+					"why": "White trades pawns.",
+					"aside": {
+						"title": "Other third moves",
+						"text": "3.e5 is the line “The Advance, knight first”, and 3.Nc3 is “Two knights”. 3.d3 is slow: trade pawns and queens with 3…dxe4 4.dxe4 Qxd1+, and White cannot castle."
+					}
+				},
+				{
+					"san": "cxd5",
+					"why": "Take back with the c-pawn. You keep a pawn on [d5](aim), and the c-file is half open for your rook.",
+					"marks": [{ "square": "d5", "kind": "aim" }],
+					"hint": "Take back with the pawn that keeps a pawn in the center."
+				},
+				{
+					"san": "d4",
+					"why": "White takes a share of the center. This is the same position as after 2.d4 and a trade on d5.",
+					"aside": {
+						"title": "Other fourth moves",
+						"text": "Against 4.Bb5+, block with the bishop, Bd7, and after 5.Bxd7+ take back with the queen. 4.Nc3 Nc6 5.d4 is this line again. After 4.Nc3 Nc6 5.Bb5, play Bg4 or e6, never 5…Bd7: the bishop would stand between your queen and d5, and 6.Nxd5 wins a pawn."
+					}
+				},
+				{
+					"san": "Nc6",
+					"why": "Develop and [hit d4](aim).",
+					"arrows": [{ "from": "c6", "to": "d4", "kind": "aim" }],
+					"hint": "Bring out a knight that attacks White’s center pawn.",
+					"alternatives": [
+						{
+							"san": "Nf6",
+							"text": "4…Nf6 is just as good."
+						}
+					]
+				},
+				{
+					"san": "Bb5",
+					"why": "White [pins your knight](threat) to your king.",
+					"arrows": [{ "from": "b5", "to": "c6", "kind": "threat" }]
+				},
+				{
+					"san": "Bg4",
+					"why": "The same move as always: [pin White’s knight](aim) in return.",
+					"arrows": [{ "from": "g4", "to": "f3", "kind": "aim" }],
+					"hint": "Your knight is pinned. Pin a white knight in return.",
+					"alternatives": [
+						{
+							"san": "e6",
+							"text": "5…e6 is solid, but the bishop stays inside the pawns."
+						}
+					]
+				},
+				{
+					"san": "O-O",
+					"why": "White castles.",
+					"aside": {
+						"title": "Other sixth moves",
+						"text": "Against 6.h3, take the knight, and after 7.Qxf3 play e6. Not 7…Qb6: the queen would leave d5 without a guard, and 8.Qxd5 wins a pawn. After 6.Bxc6+ bxc6 your center is stronger. Against 6.Qd3, take the knight. And 6.Ne5 attacks your knight and your bishop at once: step back with 6…Bd7, and never take the queen."
+					}
+				},
+				{
+					"san": "e6",
+					"why": "Guard d5 and open the bishop. Next comes Bd6, and then Ne7 to back up the pinned knight.",
+					"hint": "Your bishop is out. Now guard your center pawn and open a door for the other bishop.",
+					"mistakes": [
+						{
+							"san": "Qb6",
+							"title": "The queen walks away",
+							"text": "The queen leaves d5 and the pinned knight to look after themselves: 7.c4 opens the game while your king is still in the middle."
+						}
+					],
+					"alternatives": [
+						{
+							"san": "Nf6",
+							"text": "6…Nf6 is fine too."
+						}
+					]
+				}
+			]
+		},
+		{
+			"id": "classical",
+			"title": "The main line",
+			"summary": "Take on e4, then develop the bishop by attacking the knight. When White’s h-pawn comes, make a window for the bishop with h6.",
+			"from": 4,
+			"moves": [
+				{
+					"san": "Nc3",
+					"why": "White guards e4 with a piece and keeps the center."
+				},
+				{
+					"san": "dxe4",
+					"why": "Take. White gets a knight in the middle, and your bishop will come out by attacking it.",
+					"hint": "Trade off White’s center pawn."
+				},
+				{
+					"san": "Nxe4",
+					"why": "White takes back."
+				},
+				{
+					"san": "Bf5",
+					"why": "Develop with an [attack on the knight](aim).",
+					"arrows": [{ "from": "f5", "to": "e4", "kind": "aim" }],
+					"hint": "Bring out the bishop on c8 with an attack on White’s knight.",
+					"alternatives": [
+						{
+							"san": "Nf6",
+							"text": "4…Nf6 is also good. If White takes on f6, take back with the e-pawn."
+						}
+					]
+				},
+				{
+					"san": "Ng3",
+					"why": "The knight steps away and [attacks your bishop](threat).",
+					"arrows": [{ "from": "g3", "to": "f5", "kind": "threat" }],
+					"aside": {
+						"title": "Other fifth moves",
+						"text": "5.Bd3 is the next line. Against 5.f3, 5.Ng5 or 5.Nc3, play e6, then Nd7 and Ngf6. After 5.Qf3 play e6 too, and not 5…Qxd4: the bishop on f5 would be lost."
+					}
+				},
+				{
+					"san": "Bg6",
+					"why": "Step back to [g6](aim). The bishop is safe here, and it still looks down its long diagonal.",
+					"marks": [{ "square": "g6", "kind": "aim" }],
+					"hint": "Your bishop is attacked. Step back, but keep it outside your pawns."
+				},
+				{
+					"san": "Nf3",
+					"why": "White develops.",
+					"aside": {
+						"title": "What if the h-pawn comes at once?",
+						"text": "6.h4 is the same idea a move sooner: answer 6…h6 at once."
+					}
+				},
+				{
+					"san": "Nd7",
+					"why": "Keep White’s knight off [e5](aim): from there it would hit your bishop.",
+					"marks": [{ "square": "e5", "kind": "aim" }],
+					"hint": "Bring out a knight that keeps White’s knight out of the center.",
+					"alternatives": [
+						{
+							"san": "Nf6",
+							"text": "6…Nf6 is fine too."
+						},
+						{
+							"san": "e6",
+							"text": "6…e6 is fine too."
+						}
+					]
+				},
+				{
+					"san": "h4",
+					"why": "The pawn threatens to go to [h5](threat), and then your bishop would have nowhere to go.",
+					"marks": [{ "square": "h5", "kind": "threat" }],
+					"aside": {
+						"title": "The quieter seventh moves",
+						"text": "7.Bd3 offers a trade: play e6, and if White takes on g6, take back with the h-pawn. Against 7.Bc4, play e6."
+					}
+				},
+				{
+					"san": "h6",
+					"why": "Make a window. After 8.h5 the bishop steps into it, on [h7](aim).",
+					"marks": [{ "square": "h7", "kind": "aim" }],
+					"hint": "Make a hiding place for your bishop with a pawn.",
+					"mistakes": [
+						{
+							"san": "e6",
+							"title": "Too slow",
+							"text": "8.h5 Bf5 9.Nxf5 exf5, and your bishop is gone, your pawns are wrecked, and f5 will fall."
+						},
+						{
+							"san": "Ngf6",
+							"title": "Too slow as well",
+							"text": "8.h5 drives the bishop to e4, where it is traded off, and White’s pieces come out with gain of time."
+						}
+					]
+				}
+			]
+		},
+		{
+			"id": "classical-bishop",
+			"title": "A free pawn in the main line",
+			"summary": "When a piece steps in front of White’s queen, look at what she was guarding. Take the free pawn, bring your queen home, and trade pieces.",
+			"from": 4,
+			"moves": [
+				{
+					"san": "Nc3",
+					"why": "White guards e4 with a piece and keeps the center."
+				},
+				{
+					"san": "dxe4",
+					"why": "Take. White gets a knight in the middle, and your bishop will come out by attacking it.",
+					"hint": "Trade off White’s center pawn."
+				},
+				{
+					"san": "Nxe4",
+					"why": "White takes back."
+				},
+				{
+					"san": "Bf5",
+					"why": "Develop with an [attack on the knight](aim).",
+					"arrows": [{ "from": "f5", "to": "e4", "kind": "aim" }],
+					"hint": "Bring out the bishop on c8 with an attack on White’s knight.",
+					"alternatives": [
+						{
+							"san": "Nf6",
+							"text": "4…Nf6 is also good. If White takes on f6, take back with the e-pawn."
+						}
+					]
+				},
+				{
+					"san": "Bd3",
+					"why": "White guards the knight with the bishop. But now the bishop stands between White’s queen and the pawn on [d4](aim).",
+					"marks": [{ "square": "d4", "kind": "aim" }]
+				},
+				{
+					"san": "Qxd4",
+					"why": "Take the pawn. Nothing guards it, and your queen [attacks the knight](aim) a second time.",
+					"arrows": [{ "from": "d4", "to": "e4", "kind": "aim" }],
+					"hint": "White’s bishop has cut off the guard of a center pawn. Take it.",
+					"alternatives": [
+						{
+							"san": "Bxe4",
+							"text": "5…Bxe4 is safe and simple: after 6.Bxe4 Nf6 you gain time on the bishop. But the pawn was free."
+						}
+					]
+				},
+				{
+					"san": "Nf3",
+					"why": "White develops with an [attack on your queen](threat).",
+					"arrows": [{ "from": "f3", "to": "d4", "kind": "threat" }],
+					"aside": {
+						"title": "What if the bishop attacks her?",
+						"text": "Against 6.Be3, bring the queen home the same way, 6…Qd8. Do not take a second pawn on b2: it gives White too much time."
+					}
+				},
+				{
+					"san": "Qd8",
+					"why": "Home, and safe. The queen has her pawn.",
+					"hint": "Your queen is attacked. Find a safe square where nothing can chase her again.",
+					"mistakes": [
+						{
+							"san": "Qb4+",
+							"title": "A check that helps White",
+							"text": "The check only helps White develop: 7.Bd2 Qb6 8.Nd6+, and after 8…exd6 9.Bxf5 your king is stuck in the middle."
+						}
+					]
+				},
+				{
+					"san": "O-O",
+					"why": "White castles, and gets ready to put a rook on the e-file.",
+					"aside": {
+						"title": "Two traps",
+						"text": "7.Qe2 sets a trap: 7…Nd7 allows 8.Nd6, checkmate, because your e-pawn is pinned. Trade on e4 first. And 7.Nc5 is a mistake: 7…Qa5+ forks the king and the knight."
+					}
+				},
+				{
+					"san": "Bxe4",
+					"why": "Trade off the knight that makes all the threats. After 8.Bxe4, trade queens too, and then Nf6 gains time on the bishop. When you are a pawn up, every trade helps you.",
+					"hint": "Trade off the white knight that makes all the threats.",
+					"mistakes": [
+						{
+							"san": "Nf6",
+							"title": "A piece lost",
+							"text": "8.Nxf6+ comes with check, and then the bishop on d3 takes your bishop on f5."
+						},
+						{
+							"san": "Nd7",
+							"title": "The knight jumps in",
+							"text": "It walks into 8.Nd6+: you have to take, and after 9.Bxf5 a rook comes to e1 with your king still in the middle."
+						}
+					],
+					"alternatives": [
+						{
+							"san": "e6",
+							"text": "7…e6 is solid too."
+						}
+					]
+				}
+			]
+		},
+		{
+			"id": "bishop-b3",
+			"title": "The early bishop steps back",
+			"summary": "A bishop on c4 runs straight into your d-pawn. You win time for nothing: use it to build the center and develop.",
+			"from": 2,
+			"moves": [
+				{
+					"san": "Bc4",
+					"why": "White aims at f7, as against 1…e5. Against the Caro-Kann it loses time."
+				},
+				{
+					"san": "d5",
+					"why": "[Hit the bishop](aim). This is what c6 was for. Your pawn attacks e4 too.",
+					"arrows": [
+						{ "from": "d5", "to": "c4", "kind": "aim" },
+						{ "from": "d5", "to": "e4", "kind": "aim" }
+					],
+					"hint": "Attack White’s bishop with the pawn you prepared last move."
+				},
+				{
+					"san": "exd5",
+					"why": "White trades.",
+					"aside": {
+						"title": "What if the bishop runs first?",
+						"text": "After 3.Bb3, take the pawn, 3…dxe4. If the queen then comes to h5 and aims at f7 with the bishop, block with e6. After 3.Bd3, take on e4 too. And 3.e5 just loses the bishop to 3…dxc4."
+					}
+				},
+				{
+					"san": "cxd5",
+					"why": "Take back with the c-pawn, and the pawn [hits the bishop again](aim).",
+					"arrows": [{ "from": "d5", "to": "c4", "kind": "aim" }],
+					"hint": "Take back with the pawn that attacks the bishop again."
+				},
+				{
+					"san": "Bb3",
+					"why": "The bishop has moved twice, and you have a pawn in the center for it."
+				},
+				{
+					"san": "Nc6",
+					"why": "Develop a knight.",
+					"hint": "Bring out a knight on the queen’s side.",
+					"alternatives": [
+						{
+							"san": "Nf6",
+							"text": "4…Nf6 is just as good."
+						}
+					]
+				},
+				{
+					"san": "Nf3",
+					"why": "White develops.",
+					"aside": {
+						"title": "The queen moves",
+						"text": "5.Qf3 attacks d5 twice. Guard it with a developing move, 5…Nf6. Not 5…e5: 6.Bxd5 wins the pawn. Against 5.Qh5, Nf6 chases her away. Against 5.d4, play Nf6, then Bg4 or Bf5."
+					}
+				},
+				{
+					"san": "Bg4",
+					"why": "The usual [pin](aim).",
+					"arrows": [{ "from": "g4", "to": "f3", "kind": "aim" }],
+					"hint": "Pin White’s knight with the bishop on c8.",
+					"alternatives": [
+						{
+							"san": "Nf6",
+							"text": "5…Nf6 is fine too."
+						}
+					]
+				},
+				{
+					"san": "O-O",
+					"why": "White castles.",
+					"aside": {
+						"title": "What if h3 asks the bishop?",
+						"text": "Here both answers are good: take the knight, or step back to h5."
+					}
+				},
+				{
+					"san": "e6",
+					"why": "Guard d5 and open the other bishop. Your light bishop is outside the pawns, and you are a little better.",
+					"hint": "Your bishop is out. Now guard your center pawn and open a door for the other bishop.",
+					"alternatives": [
+						{
+							"san": "Nf6",
+							"text": "6…Nf6 is just as good."
+						}
+					]
+				}
+			]
+		},
+		{
+			"id": "bishop-check",
+			"title": "The early bishop gives check",
+			"summary": "Block a bishop check with your own bishop. The trade costs White a piece that has moved three times, and your queen takes back to a good square.",
+			"from": 2,
+			"moves": [
+				{
+					"san": "Bc4",
+					"why": "White aims at f7, as against 1…e5. Against the Caro-Kann it loses time."
+				},
+				{
+					"san": "d5",
+					"why": "[Hit the bishop](aim). This is what c6 was for. Your pawn attacks e4 too.",
+					"arrows": [
+						{ "from": "d5", "to": "c4", "kind": "aim" },
+						{ "from": "d5", "to": "e4", "kind": "aim" }
+					],
+					"hint": "Attack White’s bishop with the pawn you prepared last move."
+				},
+				{
+					"san": "exd5",
+					"why": "White trades.",
+					"aside": {
+						"title": "What if the bishop runs first?",
+						"text": "After 3.Bb3, take the pawn, 3…dxe4. If the queen then comes to h5 and aims at f7 with the bishop, block with e6. After 3.Bd3, take on e4 too. And 3.e5 just loses the bishop to 3…dxc4."
+					}
+				},
+				{
+					"san": "cxd5",
+					"why": "Take back with the c-pawn, and the pawn [hits the bishop again](aim).",
+					"arrows": [{ "from": "d5", "to": "c4", "kind": "aim" }],
+					"hint": "Take back with the pawn that attacks the bishop again."
+				},
+				{
+					"san": "Bb5+",
+					"why": "A check, so that the bishop does not have to run."
+				},
+				{
+					"san": "Bd7",
+					"why": "Block with the bishop, and [offer a trade](aim).",
+					"arrows": [{ "from": "d7", "to": "b5", "kind": "aim" }],
+					"hint": "Block the check with a piece that offers a trade.",
+					"alternatives": [
+						{
+							"san": "Nc6",
+							"text": "4…Nc6 is just as good."
+						}
+					]
+				},
+				{
+					"san": "Bxd7+",
+					"why": "White trades.",
+					"aside": {
+						"title": "If White does not trade",
+						"text": "Against 5.Qe2 or 5.Nc3, play e6. After 5.Bd3 you have won even more time, so take the center with e5."
+					}
+				},
+				{
+					"san": "Qxd7",
+					"why": "Take back with the queen. Your knight keeps c6 for itself.",
+					"hint": "Take back so that your knight can still come to its best square.",
+					"alternatives": [
+						{
+							"san": "Nxd7",
+							"text": "5…Nxd7 is just as good."
+						}
+					]
+				},
+				{
+					"san": "Nf3",
+					"why": "White develops.",
+					"aside": {
+						"title": "The pawn move",
+						"text": "Against 6.d4, play e6 and Nc6 the same way."
+					}
+				},
+				{
+					"san": "Nc6",
+					"why": "Develop a knight.",
+					"hint": "Bring out a knight on the queen’s side.",
+					"alternatives": [
+						{
+							"san": "e6",
+							"text": "6…e6 is just as good."
+						}
+					]
+				},
+				{
+					"san": "O-O",
+					"why": "White castles."
+				},
+				{
+					"san": "e6",
+					"why": "Open the other bishop. Your bishop from c8 is off the board, so e6 shuts nothing in.",
+					"hint": "Open a door for the bishop on your king’s side.",
+					"mistakes": [
+						{
+							"san": "e5",
+							"title": "It looks strong",
+							"text": "8.Nxe5 Nxe5 9.Re1 pins the knight to your king, and White wins it back with a pawn extra."
+						}
+					]
+				}
+			]
+		},
+		{
+			"id": "two-knights",
+			"title": "Two knights",
+			"summary": "When both knights come out and the d-pawn stays home, pin the knight on f3 at once. If h3 asks the bishop, take the knight.",
+			"from": 2,
+			"moves": [
+				{
+					"san": "Nf3",
+					"why": "White develops first. This is a common move too."
+				},
+				{
+					"san": "d5",
+					"why": "The same move: [hit e4](aim).",
+					"arrows": [{ "from": "d5", "to": "e4", "kind": "aim" }],
+					"hint": "Attack White’s center pawn with the pawn you prepared last move."
+				},
+				{
+					"san": "Nc3",
+					"why": "White brings out the second knight and keeps the d-pawn at home."
+				},
+				{
+					"san": "Bg4",
+					"why": "Bring the bishop out with a [pin](aim).",
+					"arrows": [{ "from": "g4", "to": "f3", "kind": "aim" }],
+					"hint": "Bring out the bishop on c8 and pin a knight.",
+					"mistakes": [
+						{
+							"san": "d4",
+							"title": "A pawn alone",
+							"text": "The pawn runs ahead with no help: after 4.Ne2 it is attacked, and c3 will break it up."
+						}
+					],
+					"alternatives": [
+						{
+							"san": "dxe4",
+							"text": "3…dxe4 is simple and solid: after 4.Nxe4 play Nf6."
+						}
+					]
+				},
+				{
+					"san": "h3",
+					"why": "White asks the bishop what it wants.",
+					"aside": {
+						"title": "Other fourth moves",
+						"text": "After 4.exd5, take back with the c-pawn. Against 4.Be2 or 4.d4, play e6 and keep the setup."
+					}
+				},
+				{
+					"san": "Bxf3",
+					"why": "Take the knight.",
+					"hint": "The bishop is asked to move. Think about what it can trade itself for.",
+					"aside": {
+						"title": "Why not step back?",
+						"text": "After 4…Bh5 White trades on d5, checks on b5 and chases the bishop with g4 and Ne5. White gets a strong attack for nothing."
+					}
+				},
+				{
+					"san": "Qxf3",
+					"why": "The queen takes back."
+				},
+				{
+					"san": "e6",
+					"why": "The triangle of pawns: c6, d5, e6. Your bishop from c8 is gone, so nothing is shut in. Develop with Nf6 and Nd7.",
+					"hint": "Guard your center pawn with a pawn. No bishop of yours gets shut in now.",
+					"aside": {
+						"title": "What White does next",
+						"text": "After 6.exd5, take back with the c-pawn. Against 6.d4, play Nf6. After 6.e5 the center is closed, so play c5 at once."
+					},
+					"alternatives": [
+						{
+							"san": "Nf6",
+							"text": "5…Nf6 is just as good."
+						}
+					]
+				}
+			]
+		}
+	]
+}

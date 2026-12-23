@@ -79,8 +79,9 @@ A line with a clean run on Hard scores 100 and is called **solid**. Each line co
 | **Sicilian Defense**     | White    |  11   | Meeting 1…c5 with 2.c3 and d4, for the same big pawn center as in the Italian Game.                                                |
 | **Scandinavian Defense** | White    |  11   | Taking on d5 after 1…d5, then developing with attacks on Black's queen, and the traps that win her.                                |
 | **Open Game**            | Black    |  12   | Meeting 1.e4 with 1…e5, and what to do when White attacks early: the Scholar's Mate, Ng5 and the King's Gambit.                    |
+| **Caro-Kann Defense**    | Black    |  13   | Meeting 1.e4 with 1…c6 and 2…d5: the bishop comes out before e6, one setup after a trade on d5, and the traps on both sides.       |
 
-Five to ten openings are planned for launch. Still to come: the Scotch Game, answers to the French and the Caro-Kann as White, and as Black, a defense to 1.d4 and the Caro-Kann. The full list is in [the plan](docs/plan.md#6-content).
+Five to ten openings are planned for launch. Still to come: the Scotch Game, answers to the French and the Caro-Kann as White, and a defense to 1.d4 as Black. The full list is in [the plan](docs/plan.md#6-content).
 
 ## Screenshots
 
