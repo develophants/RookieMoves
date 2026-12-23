@@ -74,7 +74,7 @@
 					"san": "Nbd7",
 					"why": "Bring out the other knight to back up the pinned one. This is the rule of this lesson: when a bishop pins from g5, the other knight comes to d7. It looks as if d5 is now hanging. It is not: that is the Elephant Trap.",
 					"ask": {
-						"text": "Which of your pieces does the new knight back up?",
+						"text": "Which pinned piece does the new knight back up?",
 						"squares": ["f6"]
 					},
 					"hint": "Your knight is pinned. Bring out your other knight to stand behind it.",
@@ -149,7 +149,7 @@
 					"san": "Nbd7",
 					"why": "Bring out the other knight to back up the pinned one. This is the rule of this lesson: when a bishop pins from g5, the other knight comes to d7. It looks as if d5 is now hanging. It is not: that is the Elephant Trap.",
 					"ask": {
-						"text": "Which of your pieces does the new knight back up?",
+						"text": "Which pinned piece does the new knight back up?",
 						"squares": ["f6"]
 					},
 					"hint": "Your knight is pinned. Bring out your other knight to stand behind it.",
@@ -246,7 +246,7 @@
 					"san": "Nbd7",
 					"why": "The rule again: a pin from g5, so the other knight comes to d7. The trap is set too: 6.Nxd5 Nxd5 7.Bxd8 Bb4+ wins a piece.",
 					"ask": {
-						"text": "Which of your pieces does the new knight back up?",
+						"text": "Which pinned piece does the new knight back up?",
 						"squares": ["f6"]
 					},
 					"hint": "Your knight is pinned. Bring out your other knight to stand behind it.",
