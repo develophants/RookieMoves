@@ -14,12 +14,14 @@ Status: approved by the project owner on 2026-12-19, with one change (nothing is
 - A third opening is in: the London System, played as White with 1.d4 and Bf4. It has twelve lines, from Black copying the bishop to the Englund Gambit trap. The first moves of each line were chosen with Lichess data, the deeper moves from knowledge, because the network blocked Lichess partway through. All of it is checked with the engine. The testers have not seen it.
 - The Sicilian Defense is in, from White's side: after 1.e4 c5 the learner plays 2.c3, the Alapin, and builds the same c3-and-d4 center as in the Italian Game. It has eleven lines. Black's early replies were chosen with Lichess data, the deeper ones by the engine, because the network blocked Lichess partway through. All of it is checked with the engine. The testers have not seen it.
 - The Scandinavian Defense is in, from White's side: after 1.e4 d5 the learner takes on d5 and develops with attacks on Black's queen. It has eleven lines, including the traps that win the queen. About half of Black's moves were chosen from knowledge rather than Lichess data, because the network blocked Lichess. All of it is checked with the engine. The testers have not seen it.
+- The Queen's Gambit is in, from White's side: 1.d4 d5 2.c4. It has thirteen lines: two when Black takes the pawn, three when a piece guards d5, two in the Declined (one of them the Elephant Trap), three in the Slav, and one each against 2…e5, 2…Bf5 and 2…Nc6. Every line was chosen with Lichess data from players rated 1000 to 1600 and checked with the engine. The testers have not seen it.
 - The French Defense is in, from White's side: after 1.e4 e6 2.d4 d5 the learner plays the Advance Variation, 3.e5, and builds the pawn chain c3, d4, e5. It has thirteen lines: seven in the Advance, including the bishop sacrifice on h7, and six for Black's other second moves, which are almost half of the games at this level. Every line was chosen with Lichess data from players rated 1000 to 1600 and checked with the engine. Two lesson moves are named exceptions: 8.b4, which keeps one plan for the whole lesson, and 3.c3 against 2…c5, which joins the Sicilian Defense lesson. The testers have not seen it.
 - Two steps of the lesson authoring scripts are built. Gather is `node scripts/lichess-explorer.mjs`, which needs a Lichess token in `.env`. Check is `node scripts/check-lessons.mjs`. Both openings pass the check. It found one problem in the Italian Game, which is fixed: the wasted-move line used to end with 7. Nc3, about a pawn and a half behind 7. e5, and now ends with 7. e5.
 - The checks run on GitHub for every pull request: type check, lint, unit tests, a production build, the browser tests, a secret scan and a scan of the workflow files.
 - The prototype is live at [rookiemoves.app](https://rookiemoves.app). It is hosted on Vercel and built from `main`, and the browser tests pass against it. The `www` address and [rookie-moves.vercel.app](https://rookie-moves.vercel.app) reach the same site.
 - Built ahead of milestone 3, at the project owner's request: sign-in and saved progress, from milestone 4.
 - Milestone 3 has started with the shell and the catalog: the wordmark and favicon, the top navigation, the account menu, and the opening catalog. Home in its states and the landing page came next.
+- Proposed on 2026-12-22 and not built: points and levels earned by passing quizzes, and a leaderboard. See "Points, levels and the leaderboard".
 - Not built: review sessions, the draft step of the lesson authoring scripts, and every screen other than home, opening overview, lesson and quiz.
 
 ## What the prototype taught us
@@ -102,6 +104,67 @@ Sources: [Rohrer and colleagues (2005), overlearning](https://digitalcommons.usf
 Keep the prototype's rules in [src/lib/progress/scoring.ts](../src/lib/progress/scoring.ts): a run's score is its accuracy times the level's cap (40, 70, 100), a line's score is its best level result, and a line comes due after 1, 3, 7, 14, 30, 60 then 90 days of clean runs. The last two steps were added with the quiz's growing waits, so the two schedules agree. These make "100% means every line clean on Hard" true. The design mockups show numbers that break the rule (92% on Medium with a hint) and need correcting.
 
 The opening's ring is the average of its lines, so it can reach 100% before the quiz has been passed three times. Round four keeps the two apart by name. The ring is the "line score", and a line at 100 is "Solid". "Mastered" is said only of an opening, after three quiz passes, and is shown with the pass pips and the rook, never with the ring.
+
+### Points, levels and the leaderboard (proposed)
+
+Status: the direction is the project owner's, from 2026-12-22. The numbers are a first proposal, and nothing is built. Until the owner approves them, the quiz rules above stand. The designer's brief is [the round-six note](design/round-6-note.md).
+
+**Decided by the owner:**
+
+- Passing quizzes earns points, points set a level, and points fade over time, so a place has to be kept up.
+- There is one leaderboard, for everyone.
+- A try that is not passed costs points. This is the first price in decision 9.
+- Levels replace "Mastered" or sit beside it. The designer is asked which.
+- The app encourages a username that is not a real name. More rules for usernames are on the roadmap below.
+
+**Proposed rules.** The waits stay, but as what a pass is worth, not as a lock. A lock stops cramming by closing the door. These rules leave the door open and pay nothing extra for cramming.
+
+1. **The quiz is always open** once every line is learned. It no longer closes after a pass.
+2. **Each opening builds up 100 points a day,** counted in hours from the last pass. A pass collects what has built up. Ten passes in a day collect the same 100 as one pass, so taking the quiz often is allowed and earns nothing extra.
+3. **The build-up stops at a limit, and a pass at the limit raises it.** The limits are the waits times 100: 100 points (24 hours), then 300 (3 days), 700 (7 days) and 1,400 (14 days), where it stays. The owner set the top limit at 14 days on 2026-12-22, so keeping a place takes a quiz every two weeks for each opening, and the 30-day, 60-day and 90-day waits drop out. A pass that collects a full limit moves the opening to the next one. A learner who comes back every two weeks earns as much as one who comes back daily, with far fewer quizzes. An opening left past its limit earns nothing for the extra days. The first pass of an opening collects 100.
+4. **A try that is not passed costs 100 points** and moves the opening down one limit. Leaving a try after its first move counts, as now. A try canceled because the engine stopped costs nothing.
+5. **Points fade by 2% a day,** all the time. Someone who stops has half their points after five weeks.
+6. **The total over all openings sets the level** and the place on the board.
+7. **Signed out, there are no points.** Nothing is saved, so there is nothing to rank.
+
+What these numbers do, for one opening, simulated day by day:
+
+| The learner                                | Day 30 | Settled: average | Settled: low to high | Quizzes in a year |
+| ------------------------------------------ | ------ | ---------------- | -------------------- | ----------------- |
+| Passes every day                           | 2,273  | 5,000            | 5,000                | 365               |
+| Passes on weekends only                    | 1,505  | 5,000            | 4,700 to 5,300       | 52                |
+| Passes whenever the limit is reached       | 1,975  | 5,000            | 4,400 to 5,700       | 26                |
+| Tries at the limit, and misses one in four | 1,265  | 3,900            | 3,200 to 4,800       | 35                |
+| Tries every day, and misses one in four    | 1,204  | 2,500            | 2,400 to 2,600       | 365               |
+
+So an opening kept up averages 5,000 points however often its quiz is taken, a new learner gets most of the way there in three months, and a learner who knows more openings is ahead of one who takes the same quiz more often. Misses cost the daily player more, because each try risks 100 points to collect 100. A learner who stops on day 60 with 3,200 points has 1,750 on day 90 and almost none after a year.
+
+**The swing.** The averages are equal, but the points are not steady. A learner who collects 1,400 points every two weeks is at 5,700 just after the pass and has faded to 4,400 just before the next one, while the daily player sits at 5,000. On the board the two trade places every two weeks. This is why the top limit is 14 days and not 30: at 30 days the swing was 3,700 to 6,600.
+
+**Levels,** as a first guess, named for the pieces. Points fade, so a level can be lost.
+
+| Level  | Points | Roughly                                   |
+| ------ | ------ | ----------------------------------------- |
+| Pawn   | 0      | Signed in                                 |
+| Knight | 1,000  | Two weeks of passes on one opening        |
+| Bishop | 3,000  | Two months on one opening, or two started |
+| Rook   | 7,500  | Two openings kept up                      |
+| Queen  | 12,000 | Three openings kept up                    |
+| King   | 20,000 | Five openings kept up                     |
+
+**Numbers the owner has not confirmed:** the cost of a try that is not passed, the 2% a day, and the levels.
+
+**What changes if this is approved:** the quiz stops closing after a pass, "Passed 1 of 3" and the wait wording give way to the points an opening holds and what a pass would collect now, and a miss stops being free. Passes already on record earn points by the same rules, worked out from the log.
+
+**Roadmap, in order.** Nothing here has a date.
+
+1. The designer's round six.
+2. The points rules in the scoring code, worked out from the progress log like every other score, with tests.
+3. Points and levels in the app: Home, the opening overview, and the quiz's intro and results.
+4. **Tries the server can check.** Today the browser reports its own results, so anyone could send a pass they did not earn. That is harmless while progress is private, and it is not on a public board. Before the board opens, the server picks a try's scenarios, the browser sends the moves played, and the server checks them against the lessons and works out the points itself. This stops made-up results. It does not stop someone looking the moves up, because the lessons are public.
+5. **Usernames.** Only a learner who has chosen a username is on the board, and the Google name is never shown there. The username field says not to use a real name. Rules still to write: what a username may contain, a block on offensive ones, and how one is reported and changed. A switch on the account page takes a learner off the board.
+6. The leaderboard page.
+7. The privacy page says what the board shows. The owner reviews it, with the younger testers in mind.
 
 ## Milestones
 
@@ -215,7 +278,7 @@ The app never calls Lichess. These scripts run on the author's machine and produ
 
 - The Italian Game, reviewed by the engine and, if one can be found, a stronger player.
 - Then the openings the first testers actually play, one for White and two for Black, before filling out the catalog's eight.
-- Decided on 2026-12-20: five to ten openings at launch, one pull request each. The owner chose these, after the Italian Game. As White: the London System (built), the Scotch Game and the Queen's Gambit, and what to play after 1.e4 against the Sicilian, the Scandinavian, the French (built) and the Caro-Kann. As Black: 1…e5 against 1.e4 (built, as the Open Game), a defense to 1.d4, and the Caro-Kann. That is eleven with the Italian Game, so the last one may be dropped.
+- Decided on 2026-12-20: five to ten openings at launch, one pull request each. The owner chose these, after the Italian Game. As White: the London System (built), the Scotch Game and the Queen's Gambit (built), and what to play after 1.e4 against the Sicilian, the Scandinavian, the French (built) and the Caro-Kann. As Black: 1…e5 against 1.e4 (built, as the Open Game), a defense to 1.d4, and the Caro-Kann. That is eleven with the Italian Game, so the last one may be dropped.
 - A contributor guide for lessons, once the format has stopped changing.
 
 ### 7. Public launch
@@ -225,25 +288,28 @@ The app never calls Lichess. These scripts run on the author's machine and produ
 
 ## Decisions
 
-Decisions 1 to 5 were confirmed by the project owner on 2026-12-19. Decisions 6 to 8 came out of the retest the same day: the owner set the direction, and the numbers (three passes, and the lengths of the waits) are the prototype's proposal until the testers have tried them. Decision 9 is the owner's direction from 2026-12-20. One of its rules was decided on 2026-12-22, that leaving a try partway counts as not passing it, and the rest have not been worked out. Decisions 10 and 11 are the owner's, from 2026-12-22.
+Decisions 1 to 5 were confirmed by the project owner on 2026-12-19. Decisions 6 to 8 came out of the retest the same day: the owner set the direction, and the numbers (three passes, and the lengths of the waits) are the prototype's proposal until the testers have tried them. Decision 9 is the owner's direction from 2026-12-20. One of its rules was decided on 2026-12-22, that leaving a try partway counts as not passing it, and the rest have not been worked out. Decisions 10 and 11 are the owner's, from 2026-12-22. So is the direction in decision 12, whose numbers are still a proposal.
 
-| #   | Decision                             | Answer                                                                                                                                                                                                                                                                                                                                                                |
-| --- | ------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 1   | Learn and Easy stop showing the move | Yes, as described in the learning loop, and tested in milestone 1 before anything else is built on it                                                                                                                                                                                                                                                                 |
-| 2   | Shape of the opening quiz            | Unlocks after every line is learned; random lines, no hints, names hidden; counts as Hard runs                                                                                                                                                                                                                                                                        |
-| 3   | Progress when signed out             | Not saved. It lasts for the visit only; signing in is the only way to keep it                                                                                                                                                                                                                                                                                         |
-| 4   | Scoring caps                         | Keep Easy 40, Medium 70, Hard 100                                                                                                                                                                                                                                                                                                                                     |
-| 5   | Settings the designer added          | Leave "Board and pieces" and "Sound" out of the first version                                                                                                                                                                                                                                                                                                         |
-| 6   | The three levels                     | Keep Easy, Medium and Hard, all open from the start. A line can be finished in one sitting, and a returning learner can go straight to Hard                                                                                                                                                                                                                           |
-| 7   | Mastering the quiz                   | One pass is not the end, and this is the only place that asks for several days. Three passes master the opening. Each pass closes the quiz for longer (24 hours, then 3, 7, 14, 30, 60 and 90 days, counted from the pass), and mastery has to be renewed each time it opens again, never for good                                                                    |
-| 8   | Quiz prep                            | A study session like the quiz, with hints and with nothing scored. Open from the first drill, on the lines drilled so far (2026-12-20)                                                                                                                                                                                                                                |
-| 9   | Not passing the quiz                 | Free for now: a try with a miss costs nothing and can be repeated at once. Later it will cost something. The quiz is meant to be closed-book, with no help, where passing or not passing both count toward progress, and with no retries. Decided so far: leaving a try after its first move counts as not passing it (2026-12-22). The other rules are to be planned |
-| 10  | The quiz is serious                  | Everything else is study and forgiving. A try counts from its first move, and leaving it, starting again or closing the tab counts as not passing it                                                                                                                                                                                                                  |
-| 11  | The quiz and the engine              | No quiz without the engine. A try the engine stops during counts neither way, unless it already had a miss. A move the working engine cannot judge is taken back without a miss                                                                                                                                                                                       |
+| #   | Decision                             | Answer                                                                                                                                                                                                                                                                                                                                                                            |
+| --- | ------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1   | Learn and Easy stop showing the move | Yes, as described in the learning loop, and tested in milestone 1 before anything else is built on it                                                                                                                                                                                                                                                                             |
+| 2   | Shape of the opening quiz            | Unlocks after every line is learned; random lines, no hints, names hidden; counts as Hard runs                                                                                                                                                                                                                                                                                    |
+| 3   | Progress when signed out             | Not saved. It lasts for the visit only; signing in is the only way to keep it                                                                                                                                                                                                                                                                                                     |
+| 4   | Scoring caps                         | Keep Easy 40, Medium 70, Hard 100                                                                                                                                                                                                                                                                                                                                                 |
+| 5   | Settings the designer added          | Leave "Board and pieces" and "Sound" out of the first version                                                                                                                                                                                                                                                                                                                     |
+| 6   | The three levels                     | Keep Easy, Medium and Hard, all open from the start. A line can be finished in one sitting, and a returning learner can go straight to Hard                                                                                                                                                                                                                                       |
+| 7   | Mastering the quiz                   | One pass is not the end, and this is the only place that asks for several days. Three passes master the opening. Each pass closes the quiz for longer (24 hours, then 3, 7, 14, 30, 60 and 90 days, counted from the pass), and mastery has to be renewed each time it opens again, never for good                                                                                |
+| 8   | Quiz prep                            | A study session like the quiz, with hints and with nothing scored. Open from the first drill, on the lines drilled so far (2026-12-20)                                                                                                                                                                                                                                            |
+| 9   | Not passing the quiz                 | Free for now: a try with a miss costs nothing and can be repeated at once. Later it will cost something. The quiz is meant to be closed-book, with no help, where passing or not passing both count toward progress, and with no retries. Decided so far: leaving a try after its first move counts as not passing it (2026-12-22). The other rules are to be planned             |
+| 10  | The quiz is serious                  | Everything else is study and forgiving. A try counts from its first move, and leaving it, starting again or closing the tab counts as not passing it                                                                                                                                                                                                                              |
+| 11  | The quiz and the engine              | No quiz without the engine. A try the engine stops during counts neither way, unless it already had a miss. A move the working engine cannot judge is taken back without a miss                                                                                                                                                                                                   |
+| 12  | Points, levels and a leaderboard     | Quiz passes earn points that fade, points set a level, and one leaderboard ranks everyone. A try that is not passed costs points. Levels replace "Mastered" or sit beside it, which the designer is asked. Usernames should not be real names. The rules and numbers are proposed under "Points, levels and the leaderboard", and until they are approved decisions 7 and 9 stand |
 
 ## Not in the first version
 
-Leaderboards, playing full games, paid tiers, native apps, languages other than English, board themes and sound, and any call to Lichess while the app is running.
+Playing full games, paid tiers, native apps, languages other than English, board themes and sound, and any call to Lichess while the app is running.
+
+Leaderboards were on this list until 2026-12-22. See decision 12.
 
 ## Risks
 
@@ -251,7 +317,9 @@ Leaderboards, playing full games, paid tiers, native apps, languages other than 
 - **The loop change may not land.** It is based on watching one young player. Milestone 1 exists to find out before more is built.
 - **The waits are guesses.** Mastering an opening takes at least four days, and after that the quiz is closed for weeks at a time, with quiz prep and the single lines to do in between. The numbers are the usual spaced-practice ladder, not something tested here. The next retest has to show how they feel.
 - **A pass is too easy to get.** A quiz with a miss shows the right move and can be retaken at once, with the answers fresh. Decision 9 is the answer, once its rules are planned: what not passing costs, how long before the next try, and whether the lesson move is still shown after a miss.
-- **Young users.** The first testers include a child. Before a public launch, check what applies to collecting a child's Google account details, and store as little as possible.
+- **Young users.** The first testers include a child. Before a public launch, check what applies to collecting a child's Google account details, and store as little as possible. A public leaderboard adds to this: it shows a child's username and activity to strangers, so it needs the username rules and the switch that takes a learner off the board.
+- **Points can pull against learning.** A board rewards whatever earns points. The proposed rules pay nothing extra for taking a quiz often, so that spaced practice stays the best way up, and the retest has to show whether it feels that way to a child.
+- **A public board invites cheating.** The lessons are public, so the moves can be looked up during a quiz, and no check on the server can stop that. The board is for fun among beginners, and the app should not promise more.
 - **A signed-out learner cannot master an opening.** Signed-out progress is gone when the tab closes, and the second pass is a day away at the earliest. That is a fair reason to sign in, but the quiz has to say so at the first pass, or it promises a tomorrow that will not come. It is in the round-four note.
 - **Color alone.** The design's green and blue had nearly the same lightness, and the arrows were faint on dark squares. Round three of the design answers both, with solid, double and dashed lines and a white edge on arrows and rings. The build has to carry that over.
 - **Dashed arrows.** It is not confirmed that the board library can draw them. They may need a custom overlay.
