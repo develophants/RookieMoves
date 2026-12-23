@@ -1,0 +1,865 @@
+{
+	"id": "scotch-game",
+	"name": "Scotch Game",
+	"side": "white",
+	"summary": "Open the center on move three with 3.d4. Learn where your queen belongs after the trade on d4, how to use a lead in development, and the traps Black falls into with a loose bishop on c5.",
+	"catalog": {
+		"plies": 5,
+		"idea": "Open the center on move three and develop fast.",
+		"note": "open, simple plans"
+	},
+	"trunk": [
+		{
+			"san": "e4",
+			"why": "Put a pawn in the center. It opens paths for your queen and a bishop.",
+			"hint": "Start by putting a pawn in the middle of the board, on the king’s half."
+		},
+		{
+			"san": "e5",
+			"why": "Black does the same."
+		},
+		{
+			"san": "Nf3",
+			"why": "Develop a knight and [attack e5](aim).",
+			"arrows": [{ "from": "f3", "to": "e5", "kind": "aim" }],
+			"hint": "Bring out a knight that attacks Black’s center pawn."
+		},
+		{
+			"san": "Nc6",
+			"why": "Black guards the pawn with a knight."
+		},
+		{
+			"san": "d4",
+			"why": "This is the Scotch Game. [Attack e5](aim) a second time, with a pawn. The center opens at once, and your pieces get open lines.",
+			"arrows": [{ "from": "d4", "to": "e5", "kind": "aim" }],
+			"hint": "Attack Black’s center pawn a second time, this time with a pawn.",
+			"alternatives": [
+				{
+					"san": "Bc4",
+					"text": "3.Bc4 is the Italian Game, which has a lesson of its own."
+				},
+				{
+					"san": "Bb5",
+					"text": "3.Bb5 is the Ruy Lopez, another famous opening. This lesson opens the center."
+				}
+			]
+		},
+		{
+			"san": "exd4",
+			"why": "Black takes. This is the most common reply.",
+			"aside": {
+				"title": "What if the knight takes?",
+				"text": "3…Nxd4 4.Nxd4 exd4 5.Qxd4 reaches the main position of this lesson by another order: take the knight with your knight. If 3…Bd6 guards the pawn, take: 4.dxe5 Nxe5 5.Nxe5 Bxe5 6.f4 chases the bishop and builds a big center."
+			}
+		},
+		{
+			"san": "Nxd4",
+			"why": "Take back with the knight. It sits in the center, and no black pawn can chase it quickly.",
+			"hint": "Win your pawn back with the knight.",
+			"aside": {
+				"title": "What if the queen comes to h4?",
+				"text": "4…Qh4 attacks e4. Guard it with 5.Nc3. After 5…Bb4 6.Be2 Qxe4 7.Nb5 you are a pawn down, but Black’s king and queen are in trouble. Against 4…Nge7, play 5.Nc3."
+			},
+			"alternatives": [
+				{
+					"san": "Bc4",
+					"text": "4.Bc4 is the Scotch Gambit: you give the pawn for fast development. It is sound, but this lesson takes the pawn back."
+				}
+			]
+		},
+		{
+			"san": "Nxd4",
+			"why": "Black trades knights. This is the most common move, and it brings your queen to the center.",
+			"aside": {
+				"title": "Two quieter fourth moves",
+				"text": "After 4…d6, play 5.Nc3 and set up as in “Black plays it safe”. 4…Ne5 moves the knight a second time: 5.f4 chases it again, and you own the center."
+			}
+		},
+		{
+			"san": "Qxd4",
+			"why": "Take back with the queen. A queen in the center is usually chased away, but the knight that could chase her has just been traded. She aims at [g7 and a7](aim).",
+			"arrows": [
+				{ "from": "d4", "to": "g7", "kind": "aim" },
+				{ "from": "d4", "to": "a7", "kind": "aim" }
+			],
+			"ask": {
+				"text": "Your queen aims at two pawns along her diagonals. Tap one.",
+				"squares": ["g7", "a7"]
+			},
+			"hint": "Take back with the piece that lands in the center and aims at two black pawns.",
+			"aside": {
+				"title": "If Black offers a trade of queens",
+				"text": "Against 5…Qf6, do not trade: push 6.e5. Your queen guards the pawn, and it attacks Black’s queen. After 6…Qb6, trade after all: 7.Qxb6 axb6 8.Nc3, and Black has doubled pawns. After 6…Qg6, develop with 7.Nc3, and do not fear 7…Qxc2 8.Bd3, which chases her again."
+			}
+		}
+	],
+	"lines": [
+		{
+			"id": "safe-setup",
+			"title": "Black plays it safe",
+			"summary": "Against a quiet setup, develop fast and castle on the queen’s side, so that your rook lands on the open d-file.",
+			"from": 9,
+			"moves": [
+				{
+					"san": "d6",
+					"why": "Black opens the bishop’s diagonal and keeps things solid."
+				},
+				{
+					"san": "Nc3",
+					"why": "Develop the second knight.",
+					"hint": "Bring out your other knight.",
+					"mistakes": [
+						{
+							"san": "Bg5",
+							"title": "A free bishop",
+							"text": "The bishop has no guard on g5, and nothing blocks Black’s queen: 6…Qxg5 wins it."
+						}
+					]
+				},
+				{
+					"san": "Nf6",
+					"why": "Black develops.",
+					"aside": {
+						"title": "What if the bishop comes out first?",
+						"text": "After 6…Be7 the pawn on g7 has lost its guard: 7.Qxg7 wins a pawn."
+					}
+				},
+				{
+					"san": "Bf4",
+					"why": "Bring out your bishop, [aiming at d6](aim). Now the way is clear to castle on the queen’s side.",
+					"arrows": [{ "from": "f4", "to": "d6", "kind": "aim" }],
+					"hint": "Bring out the bishop on your queen’s side, aimed at Black’s d-pawn.",
+					"alternatives": [
+						{
+							"san": "Bg5",
+							"text": "7.Bg5 is safe now, because the knight on f6 blocks Black’s queen. It pins the knight."
+						},
+						{
+							"san": "Be2",
+							"text": "7.Be2 is fine too: develop, and castle on either side."
+						}
+					]
+				},
+				{
+					"san": "Be7",
+					"why": "Black gets ready to castle."
+				},
+				{
+					"san": "O-O-O",
+					"why": "Castle on the queen’s side. Your king is safe, and your rook already stands on the open d-file, [behind your queen](aim).",
+					"arrows": [{ "from": "d1", "to": "d6", "kind": "aim" }],
+					"hint": "Castle on the side where your rook lands on the open file."
+				}
+			]
+		},
+		{
+			"id": "pawn-push",
+			"title": "The knight attacks your pawn",
+			"summary": "When a knight attacks e4 and you can push past it with an attack, push. Then break the pin the right way.",
+			"from": 9,
+			"moves": [
+				{
+					"san": "Nf6",
+					"why": "Black develops and [attacks e4](threat).",
+					"arrows": [{ "from": "f6", "to": "e4", "kind": "threat" }]
+				},
+				{
+					"san": "e5",
+					"why": "Push past, and [attack the knight](aim). It has no good square.",
+					"arrows": [{ "from": "e5", "to": "f6", "kind": "aim" }],
+					"hint": "Push the attacked pawn forward, with an attack on the knight."
+				},
+				{
+					"san": "Qe7",
+					"why": "Black [pins your pawn](threat): it cannot take the knight, because Black’s queen would then check your king.",
+					"arrows": [{ "from": "e7", "to": "e5", "kind": "threat" }],
+					"aside": {
+						"title": "What if the knight moves instead?",
+						"text": "6…Nh5 is the next line. After 6…Ng8 you are far ahead: develop with 7.Nc3 and 8.Bf4. 6…c5 hits your queen first: step aside with 7.Qe3, which keeps the knight attacked. 6…Ng4 and 6…Nd5 are simply taken by your queen."
+					}
+				},
+				{
+					"san": "Be3",
+					"why": "Block the e-file with a piece. Now the pin is gone, and your pawn really does threaten the knight.",
+					"hint": "Your pawn is pinned to your king. Put a piece in between.",
+					"mistakes": [
+						{
+							"san": "Qe3",
+							"title": "The queen gets chased",
+							"text": "It blocks the file too, but 7…Ng4 attacks your queen and then wins the pawn on e5."
+						}
+					]
+				},
+				{
+					"san": "Ng8",
+					"why": "The knight has to go all the way home. Every other square loses it."
+				},
+				{
+					"san": "Nc3",
+					"why": "Keep developing. Castle on the queen’s side next: Black has only moved the queen.",
+					"hint": "Bring out your other knight."
+				}
+			]
+		},
+		{
+			"id": "knight-rim",
+			"title": "The knight runs to the rim",
+			"summary": "A knight on the edge has few squares, so a pawn can trap it. But look at what Black attacks before you take.",
+			"from": 9,
+			"moves": [
+				{
+					"san": "Nf6",
+					"why": "Black develops and [attacks e4](threat).",
+					"arrows": [{ "from": "f6", "to": "e4", "kind": "threat" }]
+				},
+				{
+					"san": "e5",
+					"why": "Push past, and [attack the knight](aim). It has no good square.",
+					"arrows": [{ "from": "e5", "to": "f6", "kind": "aim" }],
+					"hint": "Push the attacked pawn forward, with an attack on the knight."
+				},
+				{
+					"san": "Nh5",
+					"why": "The knight runs to the edge. From h5 it has three squares, f4, f6 and g3, and you cover all three."
+				},
+				{
+					"san": "g4",
+					"why": "[Attack it](aim) with a pawn. The knight is trapped: your bishop covers [f4](aim), and your pawn covers f6.",
+					"arrows": [{ "from": "g4", "to": "h5", "kind": "aim" }],
+					"marks": [
+						{ "square": "f4", "kind": "aim" },
+						{ "square": "f6", "kind": "aim" }
+					],
+					"hint": "The knight on the edge has no safe square. Attack it with a pawn."
+				},
+				{
+					"san": "c5",
+					"why": "Black [attacks your queen](threat) first, hoping to win time for the knight.",
+					"arrows": [{ "from": "c5", "to": "d4", "kind": "threat" }],
+					"aside": {
+						"title": "The trick to know: 7…Qh4",
+						"text": "Black’s queen comes to h4 and looks along the fourth row, through your g-pawn, at your queen. If you take the knight with 8.gxh5, the pawn is out of the way, and 8…Qxd4 wins your queen. Guard the queen first with 8.Be3: the knight is still trapped, and you take it next move."
+					}
+				},
+				{
+					"san": "Qd5",
+					"why": "Move the queen out of the attack, to a square where no pawn can chase her. The knight is still trapped, and you take it next move.",
+					"hint": "Your queen is attacked. Move her first: the knight is not going anywhere.",
+					"mistakes": [
+						{
+							"san": "gxh5",
+							"title": "Your queen first",
+							"text": "Your queen was attacked: 8…cxd4 wins her."
+						}
+					],
+					"alternatives": [
+						{
+							"san": "Qe4",
+							"text": "8.Qe4 also wins the knight."
+						}
+					]
+				}
+			]
+		},
+		{
+			"id": "pawn-kick",
+			"title": "A pawn kicks your queen",
+			"summary": "A pawn that chases your queen can leave a hole behind it. Stay on the d-file, and attack the pawn that no other pawn can guard.",
+			"from": 9,
+			"moves": [
+				{
+					"san": "c5",
+					"why": "Black [attacks your queen](threat) with a pawn. But that pawn can never guard [d5](aim) again.",
+					"arrows": [{ "from": "c5", "to": "d4", "kind": "threat" }],
+					"marks": [{ "square": "d5", "kind": "aim" }]
+				},
+				{
+					"san": "Qd3",
+					"why": "Step back one square, and stay on the d-file. Black’s d-pawn is stuck on it.",
+					"hint": "Your queen is attacked. Step back, but stay on the same file.",
+					"alternatives": [
+						{
+							"san": "Qe3",
+							"text": "6.Qe3 is the engine’s choice by a little. It blocks your own bishop, so this lesson keeps the queen on the d-file."
+						}
+					]
+				},
+				{
+					"san": "d6",
+					"why": "Black has to move the d-pawn to get the bishop out. Now it is a target.",
+					"aside": {
+						"title": "What if the knight comes out first?",
+						"text": "6…Nf6 7.Nc3 d6 reaches the same position."
+					}
+				},
+				{
+					"san": "Nc3",
+					"why": "Develop. The knight eyes the hole on [d5](aim).",
+					"marks": [{ "square": "d5", "kind": "aim" }],
+					"hint": "Bring out your other knight."
+				},
+				{
+					"san": "Nf6",
+					"why": "Black develops."
+				},
+				{
+					"san": "Bf4",
+					"why": "A [second attacker](aim) on d6.",
+					"arrows": [
+						{ "from": "f4", "to": "d6", "kind": "aim" },
+						{ "from": "d3", "to": "d6", "kind": "aim" }
+					],
+					"hint": "Bring out a bishop that attacks Black’s d-pawn too."
+				},
+				{
+					"san": "Be7",
+					"why": "Black guards the pawn."
+				},
+				{
+					"san": "O-O-O",
+					"why": "Castle, and bring a [third attacker](aim): the rook. Black cannot guard d6 enough times.",
+					"arrows": [
+						{ "from": "d1", "to": "d6", "kind": "aim" },
+						{ "from": "d3", "to": "d6", "kind": "aim" },
+						{ "from": "f4", "to": "d6", "kind": "aim" }
+					],
+					"hint": "Castle on the side where your rook joins the attack on the d-file."
+				}
+			]
+		},
+		{
+			"id": "wing-bishop",
+			"title": "The pawn you were aiming at",
+			"summary": "Remember what your queen attacks. When the piece that guards it moves away, take.",
+			"from": 9,
+			"moves": [
+				{
+					"san": "b6",
+					"why": "Black wants to put the bishop on b7, aiming at e4 and g2."
+				},
+				{
+					"san": "Nc3",
+					"why": "Develop, and guard e4 before the bishop gets there.",
+					"ask": {
+						"text": "Which center pawn does the knight guard?",
+						"squares": ["e4"]
+					},
+					"hint": "Bring out a knight that guards your center pawn."
+				},
+				{
+					"san": "Bc5",
+					"why": "Black’s bishop [attacks your queen](threat). But that bishop was the only guard of the pawn on g7.",
+					"arrows": [{ "from": "c5", "to": "d4", "kind": "threat" }],
+					"aside": {
+						"title": "What if the bishop goes to b7 first?",
+						"text": "After 6…Bb7, play 7.Bf4 and castle on the queen’s side, as in “Black plays it safe”. The mistake is still there a move later: 7…Bc5 8.Qxg7. And after 6…Nf6, push 7.e5, as in “The knight attacks your pawn”."
+					}
+				},
+				{
+					"san": "Qxg7",
+					"why": "Take the pawn your queen has been aiming at since move five. She [attacks the rook](aim) in the corner, and Black’s king side is wrecked.",
+					"arrows": [{ "from": "g7", "to": "h8", "kind": "aim" }],
+					"hint": "Your queen is attacked. Move her to take the pawn whose guard just left."
+				},
+				{
+					"san": "Qf6",
+					"why": "Black offers a [trade of queens](threat) to save the rook.",
+					"arrows": [{ "from": "f6", "to": "g7", "kind": "threat" }],
+					"ask": {
+						"text": "Which of your pieces does Black’s queen offer to trade?",
+						"squares": ["g7"]
+					}
+				},
+				{
+					"san": "Qxf6",
+					"why": "Trade queens. You are a pawn up, and Black’s pawns on the king side are split.",
+					"hint": "Trade queens, and keep your extra pawn.",
+					"mistakes": [
+						{
+							"san": "Qg5",
+							"title": "Look at f2",
+							"text": "Your queen leaves Black’s queen and bishop both aimed at f2: 8…Bxf2+ wins a pawn back with check, and most of your advantage is gone."
+						}
+					]
+				}
+			]
+		},
+		{
+			"id": "bishop-pressure",
+			"title": "The bishop attacks your knight",
+			"summary": "Guard the knight with a piece that sets up a threat, then with a pawn. This is the main line of the Scotch.",
+			"from": 7,
+			"moves": [
+				{
+					"san": "Bc5",
+					"why": "Black develops with an attack: your knight on d4 is [hit twice](threat).",
+					"arrows": [
+						{ "from": "c5", "to": "d4", "kind": "threat" },
+						{ "from": "c6", "to": "d4", "kind": "threat" }
+					]
+				},
+				{
+					"san": "Be3",
+					"why": "Guard the knight with a piece. It also sets up a threat: Nxc6, and then your bishop takes on c5.",
+					"ask": {
+						"text": "Which of your knights does the bishop guard?",
+						"squares": ["d4"]
+					},
+					"hint": "Your knight is attacked twice. Guard it with a piece that also aims at Black’s bishop.",
+					"aside": {
+						"title": "The trap behind this move",
+						"text": "If Black now just develops, nothing guards the bishop on c5: that is the line “The loose bishop”. 5…d6 does guard it, but 6.Nxc6 bxc6 7.Bxc5 dxc5 8.Qxd8+ leaves Black with three broken pawns on the c-file."
+					},
+					"alternatives": [
+						{
+							"san": "Nb3",
+							"text": "5.Nb3 is simple: the knight steps away and attacks the bishop."
+						},
+						{
+							"san": "Nxc6",
+							"text": "5.Nxc6 is the most common move here. After 5…Qf6 Black threatens mate on f2, so you have to know 6.Qf3 or 6.Qd2. This lesson guards the knight."
+						}
+					]
+				},
+				{
+					"san": "Qf6",
+					"why": "The best move: a [third attacker](threat) on d4.",
+					"arrows": [{ "from": "f6", "to": "d4", "kind": "threat" }],
+					"aside": {
+						"title": "What if Black trades everything?",
+						"text": "5…Nxd4 6.Bxd4 Bxd4 7.Qxd4 puts your queen in the center again, aiming at g7. Then 7…Qf6 8.e5 chases the queen, 7…Nf6 8.e5 chases the knight, and 7…Ne7 leaves g7 hanging. If Black does not take the second time, 7.Bxg7 wins the rook in the corner."
+					}
+				},
+				{
+					"san": "c3",
+					"why": "Guard the knight with a pawn. Now d4 is safe.",
+					"hint": "Your knight is attacked three times. Give it a third guard: a pawn.",
+					"mistakes": [
+						{
+							"san": "Nxc6",
+							"title": "Now it fails",
+							"text": "Black takes on e3 first, and after 7.fxe3 your pawns are wrecked."
+						}
+					]
+				},
+				{
+					"san": "Nge7",
+					"why": "Black develops and gets ready to castle."
+				},
+				{
+					"san": "Bc4",
+					"why": "Put your bishop on its best diagonal, [aiming at f7](aim).",
+					"arrows": [{ "from": "c4", "to": "f7", "kind": "aim" }],
+					"hint": "Bring out your last bishop to its best diagonal, aimed at Black’s king side."
+				},
+				{
+					"san": "O-O",
+					"why": "Black castles."
+				},
+				{
+					"san": "O-O",
+					"why": "Castle too. Your center is solid, and every piece has a good square.",
+					"hint": "Put your king in a safe place."
+				}
+			]
+		},
+		{
+			"id": "loose-bishop",
+			"title": "The loose bishop",
+			"summary": "A piece with no guard is a target. Move the piece that stands in the way with a capture, then take it.",
+			"from": 7,
+			"moves": [
+				{
+					"san": "Bc5",
+					"why": "Black develops with an attack: your knight on d4 is [hit twice](threat).",
+					"arrows": [
+						{ "from": "c5", "to": "d4", "kind": "threat" },
+						{ "from": "c6", "to": "d4", "kind": "threat" }
+					]
+				},
+				{
+					"san": "Be3",
+					"why": "Guard the knight with a piece. It also sets up a threat: Nxc6, and then your bishop takes on c5.",
+					"ask": {
+						"text": "Which of your knights does the bishop guard?",
+						"squares": ["d4"]
+					},
+					"hint": "Your knight is attacked twice. Guard it with a piece that also aims at Black’s bishop.",
+					"aside": {
+						"title": "The trap behind this move",
+						"text": "If Black now just develops, nothing guards the bishop on c5: that is the line “The loose bishop”. 5…d6 does guard it, but 6.Nxc6 bxc6 7.Bxc5 dxc5 8.Qxd8+ leaves Black with three broken pawns on the c-file."
+					},
+					"alternatives": [
+						{
+							"san": "Nb3",
+							"text": "5.Nb3 is simple: the knight steps away and attacks the bishop."
+						},
+						{
+							"san": "Nxc6",
+							"text": "5.Nxc6 is the most common move here. After 5…Qf6 Black threatens mate on f2, so you have to know 6.Qf3 or 6.Qd2. This lesson guards the knight."
+						}
+					]
+				},
+				{
+					"san": "Nf6",
+					"why": "Black just develops. A natural move, and a mistake: only your own knight stands between your bishop and the [bishop on c5](aim), and nothing guards that bishop.",
+					"marks": [{ "square": "c5", "kind": "aim" }]
+				},
+				{
+					"san": "Nxc6",
+					"why": "Move the knight out of the way, with a capture. Now your bishop [attacks the bishop on c5](aim), and Black has to take back first.",
+					"arrows": [{ "from": "e3", "to": "c5", "kind": "aim" }],
+					"hint": "Your knight stands between your bishop and Black’s loose bishop. Move it away with a capture."
+				},
+				{
+					"san": "bxc6",
+					"why": "Black takes back. The bishop is still hanging.",
+					"aside": {
+						"title": "What if Black takes your bishop first?",
+						"text": "6…Bxe3 looks clever, but your knight attacks Black’s queen. Take the queen, not the bishop: 7.Nxd8."
+					}
+				},
+				{
+					"san": "Bxc5",
+					"why": "Take the bishop. You are a piece ahead, and Black cannot castle: your bishop covers f8.",
+					"hint": "Take the loose bishop."
+				}
+			]
+		},
+		{
+			"id": "four-knights-trade",
+			"title": "Four knights, then a trade",
+			"summary": "After a trade on d4 with knights still on f6 and c3, use the same setup: bishop to f4, and castle on the queen’s side.",
+			"from": 7,
+			"moves": [
+				{
+					"san": "Nf6",
+					"why": "Black [attacks e4](threat).",
+					"arrows": [{ "from": "f6", "to": "e4", "kind": "threat" }]
+				},
+				{
+					"san": "Nc3",
+					"why": "Guard the pawn by developing.",
+					"ask": {
+						"text": "Which center pawn does the knight guard?",
+						"squares": ["e4"]
+					},
+					"hint": "Guard your center pawn with a piece that is not out yet.",
+					"aside": {
+						"title": "What if the bishop comes to c5?",
+						"text": "5…Bc5 6.Be3 is the trick from “The loose bishop” again: 6…O-O loses a piece to 7.Nxc6 and 8.Bxc5. After 6…Bb6, play 7.Qd2 and castle on the queen’s side. 5…Bb4 pins your knight: trade first with 6.Nxc6 bxc6, then guard e4 with 7.Bd3."
+					},
+					"alternatives": [
+						{
+							"san": "Nxc6",
+							"text": "5.Nxc6 is the most common move. After 5…bxc6 6.e5 the play gets sharp, so this lesson develops instead."
+						}
+					]
+				},
+				{
+					"san": "Nxd4",
+					"why": "Black trades knights after all."
+				},
+				{
+					"san": "Qxd4",
+					"why": "Take back with the queen. No knight can chase her now.",
+					"hint": "Take back with the piece that lands in the center."
+				},
+				{
+					"san": "d6",
+					"why": "Black opens the bishop.",
+					"aside": {
+						"title": "Two moves that lose quickly",
+						"text": "6…Bc5 just leaves the bishop to 7.Qxc5. After 6…Be7, push 7.e5: the knight has to go back to g8, and Black is tied up."
+					}
+				},
+				{
+					"san": "Bf4",
+					"why": "The same setup as in “Black plays it safe”: bring out the bishop, [aiming at d6](aim), then castle long.",
+					"arrows": [{ "from": "f4", "to": "d6", "kind": "aim" }],
+					"hint": "Bring out the bishop on your queen’s side, aimed at Black’s d-pawn."
+				},
+				{
+					"san": "Be7",
+					"why": "Black gets ready to castle."
+				},
+				{
+					"san": "O-O-O",
+					"why": "Castle on the queen’s side, with your [rook on the open d-file](aim).",
+					"arrows": [{ "from": "d1", "to": "d6", "kind": "aim" }],
+					"hint": "Castle on the side where your rook lands on the open file."
+				}
+			]
+		},
+		{
+			"id": "early-queen",
+			"title": "The queen comes to f6",
+			"summary": "A knight jump to b5 threatens a fork on c7. When Black blocks with the bishop, take it: the pawns that are left are wrecked.",
+			"from": 7,
+			"moves": [
+				{
+					"san": "Qf6",
+					"why": "Black attacks your knight a [second time](threat), and looks at f2.",
+					"arrows": [
+						{ "from": "f6", "to": "d4", "kind": "threat" },
+						{ "from": "f6", "to": "f2", "kind": "threat" }
+					]
+				},
+				{
+					"san": "Nb5",
+					"why": "Jump away with a threat: the knight [eyes c7](aim), where it would fork the king and the rook.",
+					"arrows": [{ "from": "b5", "to": "c7", "kind": "aim" }],
+					"ask": {
+						"text": "Tap the square where your knight would fork the king and the rook.",
+						"squares": ["c7"]
+					},
+					"hint": "Move the attacked knight to a square where it threatens a fork.",
+					"alternatives": [
+						{
+							"san": "Be3",
+							"text": "5.Be3 is also good. After 5…Bc5 6.c3 you are in “The bishop attacks your knight”."
+						},
+						{
+							"san": "c3",
+							"text": "5.c3 is solid: guard the knight with a pawn."
+						}
+					]
+				},
+				{
+					"san": "Bd6",
+					"why": "Black guards c7 with the bishop. But it stands in front of the d-pawn, so the other bishop is shut in.",
+					"aside": {
+						"title": "What if Black threatens mate instead?",
+						"text": "5…Bc5 aims at f2 with queen and bishop. Guard f2 first with 6.Qe2. Do not take on c7 yet: 6.Nxc7+ Kd8 7.Nxa8 Qxf2 is checkmate. After 6.Qe2 the fork is a real threat."
+					}
+				},
+				{
+					"san": "Nxd6+",
+					"why": "Take the bishop with check. Black takes back with the pawn or the queen, and if the queen takes, trade queens: either way Black ends up with two pawns on the d-file.",
+					"hint": "Take the bishop that blocks Black’s d-pawn."
+				},
+				{
+					"san": "cxd6",
+					"why": "Now Black has two pawns on the d-file, and no bishop for the dark squares."
+				},
+				{
+					"san": "Nc3",
+					"why": "Develop. You have both bishops, and the pawn on [d6](aim) is a target for Bf4 and a rook on the d-file.",
+					"marks": [{ "square": "d6", "kind": "aim" }],
+					"hint": "Bring out your other knight."
+				}
+			]
+		},
+		{
+			"id": "pawn-guard",
+			"title": "Black guards with the d-pawn",
+			"summary": "When Black keeps the pawn on e5 with d6, trade pawns and queens: Black’s king is stuck in the middle, and f7 is weak.",
+			"from": 5,
+			"moves": [
+				{
+					"san": "d6",
+					"why": "Black guards e5 with a pawn, and does not take."
+				},
+				{
+					"san": "dxe5",
+					"why": "Take. If Black takes back, the queens can come off, and when the king has to take her, it can never castle.",
+					"hint": "Trade pawns in the center.",
+					"alternatives": [
+						{
+							"san": "d5",
+							"text": "4.d5 is the engine’s choice: gain space and chase the knight. It leads to a slower game."
+						},
+						{
+							"san": "Bb5",
+							"text": "4.Bb5 pins the knight that guards e5, and is good too."
+						}
+					]
+				},
+				{
+					"san": "dxe5",
+					"why": "Black takes back with the pawn.",
+					"aside": {
+						"title": "What if the knight takes back?",
+						"text": "4…Nxe5 5.Nxe5 dxe5 6.Qxd8+ Kxd8 7.Bc4 is the same idea, with a pair of knights gone. And 4…Bg4 pins your knight but leaves the pawn: 5.exd6 Bxd6 6.h3, and you are a pawn up."
+					}
+				},
+				{
+					"san": "Qxd8+",
+					"why": "Trade queens, with check.",
+					"hint": "The queens face each other on an open file. Trade them, with check."
+				},
+				{
+					"san": "Kxd8",
+					"why": "The king has to take, and now it can never castle."
+				},
+				{
+					"san": "Bc4",
+					"why": "[Aim at f7](aim). It is harder to guard than it looks.",
+					"arrows": [{ "from": "c4", "to": "f7", "kind": "aim" }],
+					"hint": "Bring out a bishop aimed at the weak pawn next to Black’s king."
+				}
+			]
+		},
+		{
+			"id": "pawn-guard-knight",
+			"title": "The wrong piece takes back",
+			"summary": "After a trade, look at what the piece that took back used to guard.",
+			"from": 5,
+			"moves": [
+				{
+					"san": "d6",
+					"why": "Black guards e5 with a pawn, and does not take."
+				},
+				{
+					"san": "dxe5",
+					"why": "Take. If Black takes back, the queens can come off, and when the king has to take her, it can never castle.",
+					"hint": "Trade pawns in the center.",
+					"alternatives": [
+						{
+							"san": "d5",
+							"text": "4.d5 is the engine’s choice: gain space and chase the knight. It leads to a slower game."
+						},
+						{
+							"san": "Bb5",
+							"text": "4.Bb5 pins the knight that guards e5, and is good too."
+						}
+					]
+				},
+				{
+					"san": "dxe5",
+					"why": "Black takes back with the pawn.",
+					"aside": {
+						"title": "What if the knight takes back?",
+						"text": "4…Nxe5 5.Nxe5 dxe5 6.Qxd8+ Kxd8 7.Bc4 is the same idea, with a pair of knights gone. And 4…Bg4 pins your knight but leaves the pawn: 5.exd6 Bxd6 6.h3, and you are a pawn up."
+					}
+				},
+				{
+					"san": "Qxd8+",
+					"why": "Trade queens, with check.",
+					"hint": "The queens face each other on an open file. Trade them, with check."
+				},
+				{
+					"san": "Nxd8",
+					"why": "Black keeps the right to castle. But this knight was the only guard of the pawn on [e5](aim).",
+					"marks": [{ "square": "e5", "kind": "aim" }]
+				},
+				{
+					"san": "Nxe5",
+					"why": "Take the pawn. It is free.",
+					"hint": "Look at what the knight on d8 used to guard. Take it."
+				}
+			]
+		},
+		{
+			"id": "knight-trap",
+			"title": "The knight jumps into the center",
+			"summary": "Before you trade, look for something better. Here the free pawn comes first, and then the knight in the center has no safe way home.",
+			"from": 5,
+			"moves": [
+				{
+					"san": "Nf6",
+					"why": "Black leaves e5 hanging and [attacks e4](threat) instead.",
+					"arrows": [{ "from": "f6", "to": "e4", "kind": "threat" }]
+				},
+				{
+					"san": "d5",
+					"why": "[Chase the knight](aim) that guards e5.",
+					"arrows": [{ "from": "d5", "to": "c6", "kind": "aim" }],
+					"hint": "Chase away the knight that guards Black’s center pawn.",
+					"alternatives": [
+						{
+							"san": "dxe5",
+							"text": "4.dxe5 is also good: after 4…Nxe4 5.Qd5 you attack the knight and f7."
+						}
+					]
+				},
+				{
+					"san": "Nd4",
+					"why": "The knight jumps forward instead of back, and offers a trade."
+				},
+				{
+					"san": "Nxe5",
+					"why": "Do not trade. Take the pawn the knight was guarding. Now your [queen attacks the knight on d4](aim), and every square it can go to is covered.",
+					"arrows": [{ "from": "d1", "to": "d4", "kind": "aim" }],
+					"hint": "Do not trade knights. Take the pawn that has lost its guard.",
+					"mistakes": [
+						{
+							"san": "Nxd4",
+							"title": "Too small",
+							"text": "This wins a pawn after 5…exd4 6.Qxd4, but there was much more: taking on e5 wins a knight."
+						}
+					]
+				},
+				{
+					"san": "Nxe4",
+					"why": "Black takes a pawn back, and hopes you will take the wrong knight.",
+					"aside": {
+						"title": "Three other tries",
+						"text": "5…Bc5 guards the knight: attack it with a pawn, 6.c3, and it has nowhere to go. 5…d6 attacks your knight: step back with 6.Nc4, which keeps the knight on d4 attacked and trapped. After 5…Qe7, just take: 6.Qxd4."
+					}
+				},
+				{
+					"san": "Qxd4",
+					"why": "Take the knight on d4. Your queen now guards your knight on e5, and [attacks the knight on e4](aim).",
+					"arrows": [{ "from": "d4", "to": "e4", "kind": "aim" }],
+					"ask": {
+						"text": "Which black knight does your queen attack?",
+						"squares": ["e4"]
+					},
+					"hint": "Take the knight that has no way home."
+				}
+			]
+		},
+		{
+			"id": "pawn-prop",
+			"title": "Black props the pawn with f6",
+			"summary": "The move f6 opens the diagonals to Black’s king. Trade on e5, then aim your bishop and knight at f7.",
+			"from": 5,
+			"moves": [
+				{
+					"san": "f6",
+					"why": "Black guards e5 with the f-pawn. It takes the best square of Black’s own knight, and opens lines to Black’s king."
+				},
+				{
+					"san": "dxe5",
+					"why": "Take.",
+					"hint": "Trade pawns in the center.",
+					"alternatives": [
+						{
+							"san": "Bc4",
+							"text": "4.Bc4 is just as strong: the bishop takes the open diagonal at once."
+						}
+					]
+				},
+				{
+					"san": "fxe5",
+					"why": "Black takes back with the pawn.",
+					"aside": {
+						"title": "What if the knight takes back?",
+						"text": "4…Nxe5 5.Nxe5 fxe5 6.Qh5+ wins: the same queen check that the Italian Game lesson shows against 2…f6."
+					}
+				},
+				{
+					"san": "Bc4",
+					"why": "The [diagonal to g8](aim) is open, so Black cannot castle on the king’s side.",
+					"arrows": [{ "from": "c4", "to": "g8", "kind": "aim" }],
+					"hint": "Bring out a bishop onto the diagonal that Black’s f-pawn has opened."
+				},
+				{
+					"san": "Nf6",
+					"why": "Black develops.",
+					"aside": {
+						"title": "What if the bishop comes out?",
+						"text": "5…Bc5 loses a piece: 6.Bxg8 Rxg8 7.Qd5 forks the rook and the bishop. 5…Be7 loses to 6.Qd5."
+					}
+				},
+				{
+					"san": "Ng5",
+					"why": "Bishop and knight both aim at [f7](aim), and a knight on f7 would fork the queen and the rook. It is the same attack as in the Fried Liver lines of the Italian Game lesson.",
+					"marks": [{ "square": "f7", "kind": "aim" }],
+					"hint": "Bring a second piece to aim at the square next to Black’s king."
+				}
+			]
+		}
+	]
+}

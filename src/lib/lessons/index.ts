@@ -4,6 +4,7 @@ import londonSystem from './data/london-system.json' with { type: 'json' };
 import openGame from './data/open-game.json' with { type: 'json' };
 import sicilianDefense from './data/sicilian-defense.json' with { type: 'json' };
 import scandinavianDefense from './data/scandinavian-defense.json' with { type: 'json' };
+import scotchGame from './data/scotch-game.json' with { type: 'json' };
 import queensGambit from './data/queens-gambit.json' with { type: 'json' };
 import type { Arrow, IdeaKind, Line, Mark, Opening, Step } from './types.ts';
 
@@ -12,6 +13,7 @@ export type { Arrow, CatalogEntry, IdeaKind, Line, Mark, Opening, Step } from '.
 /** Every opening the app ships. Add a new JSON file in `data/` and list it here. */
 export const openings: Opening[] = [
 	italianGame as Opening,
+	scotchGame as Opening,
 	openGame as Opening,
 	londonSystem as Opening,
 	queensGambit as Opening,
