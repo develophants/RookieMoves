@@ -3,6 +3,8 @@ import { harness, heading } from './harness.ts';
 
 const { lineIds, count, scenarios, tap, move, seed, waiting, playScenario, startOf } =
 	harness('italian-game');
+/** The engine's own files. Not the module that loads them, which the dev server serves too. */
+const ENGINE_FILES = '**/engine/stockfish-19-lite-single.*';
 
 test('Learn asks for each move before explaining it, and every level is open', async ({ page }) => {
 	// Learn and two drill runs. The first page load of a run also waits for the dev server to compile.
@@ -193,7 +195,8 @@ test('the quiz mixes the lines, scores each as a Hard run, and closes after a pa
 	await expect(
 		page.getByText(/Three passes, on different days, master the opening\./)
 	).toBeVisible();
-	await expect(page.getByText(/tomorrow, after a first pass\./)).toBeVisible();
+	await expect(page.getByText(/24 hours, after a first pass\./)).toBeVisible();
+	await expect(page.getByText(/Your first move starts the try\./)).toBeVisible();
 	await page.getByRole('button', { name: 'Start the quiz' }).click();
 
 	for (let s = 0; s < scenarios; s++) {
@@ -205,10 +208,12 @@ test('the quiz mixes the lines, scores each as a Hard run, and closes after a pa
 		}
 	}
 
-	// A pass is one of the three it takes, and the quiz closes until tomorrow.
+	// A pass is one of the three it takes, and the quiz closes for 24 hours.
 	await expect(heading(page, 'Passed. Two more master it.')).toBeVisible();
 	await expect(page.getByText('Italian Game quiz · pass 1 of 3')).toBeVisible();
-	await expect(page.getByText(/closed for 1 day and opens again tomorrow\./)).toBeVisible();
+	await expect(
+		page.getByText(/closed for 24 hours and opens again tomorrow at \d{1,2}:\d{2} [AP]M\./)
+	).toBeVisible();
 	await expect(page.getByText('Clean', { exact: true })).toHaveCount(scenarios);
 	await expect(
 		page.getByText(
@@ -224,7 +229,9 @@ test('the quiz mixes the lines, scores each as a Hard run, and closes after a pa
 
 	// Each scenario was a clean Hard run, so those lines are solid. Only the opening can be mastered.
 	await page.getByRole('link', { name: 'Back to Italian Game' }).click();
-	await expect(page.getByText('Passed 1 of 3 · opens tomorrow', { exact: true })).toBeVisible();
+	await expect(
+		page.getByText(/^Passed 1 of 3 · opens tomorrow at \d{1,2}:\d{2} [AP]M$/)
+	).toBeVisible();
 	await expect(page.getByText('Passed today')).toBeVisible();
 	await expect(page.getByText('Solid', { exact: true })).toHaveCount(scenarios);
 	await expect(page.getByText(/Mastered/)).toHaveCount(0);
@@ -234,7 +241,7 @@ test('the quiz mixes the lines, scores each as a Hard run, and closes after a pa
 	await expect(page.getByRole('link', { name: 'Start quiz prep' })).toBeVisible();
 
 	await page.goto('/openings/italian-game/quiz');
-	await expect(heading(page, 'The quiz opens tomorrow.')).toBeVisible();
+	await expect(heading(page, /^The quiz opens tomorrow at \d{1,2}:\d{2} [AP]M\.$/)).toBeVisible();
 	await expect(page.getByText(/You passed it today, and that pass is safe\./)).toBeVisible();
 	await expect(page.getByRole('link', { name: /Do quiz prep/ })).toBeVisible();
 	await expect(page.getByRole('main').getByRole('button')).toHaveCount(0);
@@ -242,7 +249,9 @@ test('the quiz mixes the lines, scores each as a Hard run, and closes after a pa
 	// Signed out, Home asks to sign in so the pass is kept.
 	await page.goto('/');
 	await expect(heading(page, 'Sign in to keep this pass')).toBeVisible();
-	await expect(page.getByText(/^The next try opens tomorrow\./)).toBeVisible();
+	await expect(
+		page.getByText(/^The next try opens tomorrow at \d{1,2}:\d{2} [AP]M\./)
+	).toBeVisible();
 	await expect(page.getByRole('img', { name: 'Passed 1 of 3, not saved' })).toBeVisible();
 	await expect(page.getByText('Quiz passed 1 of 3 · not saved')).toBeVisible();
 	await expect(page.getByRole('link', { name: 'Start quiz prep' })).toBeVisible();
@@ -298,6 +307,145 @@ test('a wrong move in the quiz shows the lesson move, and the try is not a pass'
 	await page.goto('/openings/italian-game');
 	await expect(page.getByText(/Last try: 5 of 6 clean\./)).toBeVisible();
 	await expect(page.getByRole('link', { name: 'Start the quiz' })).toBeVisible();
+});
+
+test('a quiz try counts from its first move, and leaving it or reloading is not a pass', async ({
+	page
+}) => {
+	test.setTimeout(90_000);
+	await seed(page, lineIds);
+
+	// Leaving before the first move is not a try.
+	await page.goto('/openings/italian-game/quiz');
+	await page.getByRole('button', { name: 'Start the quiz' }).click();
+	await expect(heading(page, 'Find White’s move 1')).toBeVisible();
+	await page.getByRole('link', { name: 'Leave quiz' }).click();
+	await expect(page.getByText('No passes yet')).toBeVisible();
+	await expect(page.getByText(/Last try:/)).toHaveCount(0);
+
+	// Leaving after a clean scenario counts as a try that was not passed.
+	await page.getByRole('link', { name: 'Start the quiz' }).click();
+	await page.getByRole('button', { name: 'Start the quiz' }).click();
+	await playScenario(page, startOf(0));
+	await expect(heading(page, 'Clean.')).toBeVisible();
+	await page.getByRole('link', { name: 'Leave quiz' }).click();
+	await expect(page.getByText(/Last try: 1 of 6 clean\./)).toBeVisible();
+
+	// So does reloading the page, or closing the tab, after the first move.
+	await page.getByRole('link', { name: 'Start the quiz' }).click();
+	await page.getByRole('button', { name: 'Start the quiz' }).click();
+	await move(page, 'e2', 'e4');
+	await expect(waiting(page)).toHaveAttribute('aria-label', 'White to move after 1…e5.');
+	await page.reload();
+	await page.goto('/openings/italian-game');
+	await expect(page.getByText(/Last try: 0 of 6 clean\./)).toBeVisible();
+	await expect(page.getByText('No passes yet')).toBeVisible();
+});
+
+test('starting the quiz again after a miss counts the try, and the scenario left partway counts for nothing', async ({
+	page
+}) => {
+	await seed(page, lineIds);
+	await page.goto('/openings/italian-game/quiz');
+	await page.getByRole('button', { name: 'Start the quiz' }).click();
+	await move(page, 'e2', 'e4');
+	await expect(waiting(page)).toHaveAttribute('aria-label', 'White to move after 1…e5.');
+	await move(page, 'f1', 'a6');
+	await expect(page.getByText('Miss', { exact: true })).toBeVisible({ timeout: 20_000 });
+	await page.getByRole('button', { name: 'Start the quiz again' }).click();
+	await expect(heading(page, 'Find White’s move 1')).toBeVisible();
+
+	await page.getByRole('link', { name: 'Leave quiz' }).click();
+	await expect(page.getByText(/Last try: 0 of 6 clean\./)).toBeVisible();
+	// As with a drill left partway, the missed scenario is not a run, so no line has a score yet.
+	await expect(page.getByRole('link').getByText('Learned', { exact: true })).toHaveCount(count);
+});
+
+test('the quiz does not start without the chess engine, and quiz prep needs none', async ({
+	page
+}) => {
+	await seed(page, lineIds, { drilled: lineIds });
+	await page.route(ENGINE_FILES, (route) => route.abort());
+	await page.goto('/openings/italian-game/quiz');
+	await expect(page.getByText(/The quiz can’t start right now\./)).toBeVisible({
+		timeout: 20_000
+	});
+	await expect(page.getByRole('button', { name: 'Start the quiz' })).toHaveCount(0);
+	await expect(page.getByRole('link', { name: /Warm up with quiz prep/ })).toBeVisible();
+
+	// Once the engine loads, the quiz can start.
+	await page.unroute(ENGINE_FILES);
+	await page.getByRole('button', { name: 'Try again' }).click();
+	await expect(page.getByRole('button', { name: 'Start the quiz' })).toBeEnabled({
+		timeout: 20_000
+	});
+	await expect(page.getByText(/The quiz can’t start right now\./)).toHaveCount(0);
+});
+
+test('if the chess engine stops during a quiz, the try counts neither way', async ({ page }) => {
+	await seed(page, lineIds);
+	await page.goto('/openings/italian-game/quiz');
+	await page.getByRole('button', { name: 'Start the quiz' }).click();
+	await move(page, 'e2', 'e4');
+	await expect(waiting(page)).toHaveAttribute('aria-label', 'White to move after 1…e5.');
+
+	// The engine breaks: it takes no more messages, and a new one cannot load.
+	await page.route(ENGINE_FILES, (route) => route.abort());
+	await page.evaluate(() => {
+		Worker.prototype.postMessage = () => {
+			throw new Error('The engine is broken for this test');
+		};
+	});
+	// No lesson writes about 2. a3, so it goes to the engine.
+	await move(page, 'a2', 'a3');
+	await expect(page.getByText(/The chess engine stopped during your try/)).toBeVisible({
+		timeout: 20_000
+	});
+	await expect(page.getByText(/The quiz can’t start right now\./)).toBeVisible();
+	await expect(page.getByRole('button', { name: 'Try again' })).toBeVisible();
+
+	await page.goto('/openings/italian-game');
+	await expect(page.getByText('No passes yet')).toBeVisible();
+	await expect(page.getByText(/Last try:/)).toHaveCount(0);
+});
+
+test('if the chess engine stops after a miss, the try stays not passed', async ({ page }) => {
+	await seed(page, lineIds);
+	await page.goto('/openings/italian-game/quiz');
+	await page.getByRole('button', { name: 'Start the quiz' }).click();
+	await move(page, 'e2', 'e4');
+	await expect(waiting(page)).toHaveAttribute('aria-label', 'White to move after 1…e5.');
+	await move(page, 'f1', 'a6');
+	await expect(page.getByText('Miss', { exact: true })).toBeVisible({ timeout: 20_000 });
+	await move(page, 'g1', 'f3');
+	// The heading names Black's reply when it gives the line away, so the board is what to wait on.
+	await expect(waiting(page)).toHaveAttribute('aria-label', /^White to move after 2…/);
+
+	// The engine breaks, as in the test before.
+	await page.route(ENGINE_FILES, (route) => route.abort());
+	await page.evaluate(() => {
+		Worker.prototype.postMessage = () => {
+			throw new Error('The engine is broken for this test');
+		};
+	});
+	await move(page, 'a2', 'a3');
+	await expect(page.getByText(/The try already had a miss/)).toBeVisible({ timeout: 20_000 });
+	await expect(page.getByText(/so it doesn’t count as a try/)).toHaveCount(0);
+
+	await page.goto('/openings/italian-game');
+	await expect(page.getByText(/Last try: 0 of 6 clean\./)).toBeVisible();
+});
+
+test('a closed quiz opens at the minute its wait ends, with the page up', async ({ page }) => {
+	await page.clock.install();
+	await seed(page, lineIds, { quiz: { passes: 1, daysAgo: 0 }, drilled: lineIds });
+	await page.goto('/openings/italian-game/quiz');
+	await expect(heading(page, /^The quiz opens tomorrow at \d{1,2}:\d{2} [AP]M\.$/)).toBeVisible();
+
+	await page.clock.fastForward('24:00:00');
+	await expect(page.getByRole('button', { name: 'Start the quiz' })).toBeEnabled({
+		timeout: 20_000
+	});
 });
 
 test('after a second pass the quiz waits three days', async ({ page }) => {

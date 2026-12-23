@@ -3,6 +3,7 @@
 	import { resolve } from '$app/paths';
 	import Board from '#lib/board/Board.svelte';
 	import { legalMoves, type Shape } from '#lib/board/moves.ts';
+	import { engineWorks } from '#lib/engine/stockfish.ts';
 	import {
 		commonPlies,
 		pendingChip,
@@ -19,6 +20,7 @@
 		type Mistake,
 		type Played
 	} from '#lib/lessons/judge.ts';
+	import { eventId } from '#lib/progress/log.ts';
 	import {
 		ago,
 		drilled,
@@ -29,7 +31,8 @@
 		QUIZ_PASSES,
 		quizGap,
 		quizStanding,
-		shortDate
+		shortDate,
+		waitWords
 	} from '#lib/progress/quiz.ts';
 	import {
 		daysBetween,
@@ -67,6 +70,12 @@
 	 * A session is a page (the intro, the closed quiz, the results) or a scenario
 	 * on the board. Prep is drawn in blue with dashed edges throughout, so nobody
 	 * takes it for the quiz.
+	 *
+	 * The quiz is meant to be serious. A try is saved at its first move, as not
+	 * passed, and again after each scenario, so leaving it or starting again
+	 * counts as a try that was not passed, even when the tab is closed. It needs
+	 * the engine: it does not start without one, and a try the engine fails
+	 * during is canceled and counts neither way, unless it already had a miss.
 	 */
 	let { opening, prep = false }: { opening: Opening; prep?: boolean } = $props();
 
@@ -121,9 +130,20 @@
 		opening.lines.filter((l) => !progress.line(opening.id, l.id).learned)
 	);
 	/** The quiz was passed and has not come open again yet. Each pass closes it for longer. */
-	const closed = untrack(
-		() => !prep && (standing.status === 'waiting' || standing.status === 'mastered')
+	let closed = $state(
+		untrack(() => !prep && (standing.status === 'waiting' || standing.status === 'mastered'))
 	);
+	// The closed quiz opens at the minute its wait ends, even with the page up.
+	untrack(() => {
+		const wait = (standing.opensAt ?? 0) - Date.now();
+		// A browser timer waits about 24 days at most. No one keeps the page up that long.
+		if (!closed || wait > 2 ** 31 - 1) return;
+		const timer = setTimeout(() => {
+			closed = false;
+			if (!unlearned.length) checkEngine();
+		}, wait);
+		onDestroy(() => clearTimeout(timer));
+	});
 
 	/** The quiz's lines, in the order they are asked. */
 	let order = $state<string[]>([]);
@@ -152,8 +172,26 @@
 	let numbers: number[] = [];
 	/** Bumped whenever the session moves on, so late timers and engine answers are dropped. */
 	let token = 0;
+	/** The id of the quiz try under way, from its first move to its end. Prep has none. */
+	let attempt: string | undefined;
+	/** Whether the engine is working. The quiz needs it to judge moves the lessons do not cover. */
+	let engine = $state<'loading' | 'ready' | 'down'>('loading');
+	/** The engine stopped during the last try, which was canceled, or which had a miss and stays not passed. */
+	let stopped = $state<'canceled' | 'missed' | undefined>();
 
-	onDestroy(() => token++);
+	function checkEngine() {
+		engine = 'loading';
+		void engineWorks().then((works) => (engine = works ? 'ready' : 'down'));
+	}
+	// Loaded while the intro is read, so the quiz can start once it is.
+	untrack(() => {
+		if (!prep && !closed && !unlearned.length) checkEngine();
+	});
+
+	onDestroy(() => {
+		token++;
+		abandon();
+	});
 
 	const line = $derived(opening.lines.find((l) => l.id === order[n]));
 	const asked = $derived(plies[at]);
@@ -185,6 +223,8 @@
 	);
 
 	function start() {
+		abandon();
+		stopped = undefined;
 		const now = Date.now();
 		const lines = saved();
 		order = pickScenarios(
@@ -219,6 +259,11 @@
 
 	function onmove(from: string, to: string) {
 		if (phase.kind !== 'ask' && phase.kind !== 'miss') return;
+		// The try counts from its first move: saved now as not passed, it stays that way if left.
+		if (!prep && !attempt) {
+			attempt = eventId();
+			progress.quizTry(opening.id, attempt, 0, order.length);
+		}
 		const p = asked;
 		const verdict = classify(p, from, to);
 		if (verdict.kind === 'correct') return correct();
@@ -232,9 +277,41 @@
 
 		const id = ++token;
 		phase = { kind: 'checking', move: verdict.move };
-		void askEngine(p, verdict.move, them).then((answer) => {
+		void askEngine(p, verdict.move, them).then(async (answer) => {
+			if (id !== token) return;
+			// A move the engine could not judge is let through, unless the engine has stopped altogether.
+			if (answer.kind === 'alt' && answer.unchecked && !(await engineWorks())) {
+				if (id === token) engineStopped();
+				return;
+			}
 			if (id === token) settle(answer);
 		});
+	}
+
+	/**
+	 * The engine stopped during the quiz. A try that could still be a pass is
+	 * canceled and counts neither way. One with a miss already stays not passed:
+	 * the miss came before the engine failed.
+	 */
+	function engineStopped() {
+		token++;
+		stopped = slips.length ? 'missed' : 'canceled';
+		if (slips.length) abandon();
+		else if (attempt) progress.voidQuiz(opening.id, attempt, order.length);
+		attempt = undefined;
+		engine = 'down';
+		phase = { kind: 'intro' };
+	}
+
+	/**
+	 * Ends a quiz try left before its end, by leaving or starting again. It counts
+	 * as not passed. A scenario left partway counts for nothing, as a drill left
+	 * partway does, so leaving never costs a line more than finishing would.
+	 */
+	function abandon() {
+		if (prep || !attempt) return;
+		progress.quizTry(opening.id, attempt, outcomes.filter(spotless).length, order.length);
+		attempt = undefined;
 	}
 
 	function settle(verdict: Mistake | Alternative) {
@@ -293,7 +370,8 @@
 
 	/**
 	 * Saves the scenario just played, once. A quiz scenario counts as a Hard run
-	 * of its line. A prep scenario counts for nothing. The last one ends the session.
+	 * of its line, and the try is saved as it now stands. A prep scenario counts
+	 * for nothing. The last one ends the session.
 	 */
 	function recordScenario() {
 		if (outcomes.length > n) return;
@@ -309,9 +387,12 @@
 			before: was,
 			after: score(progress.line(opening.id, played.id), Date.now())
 		});
-		if (n + 1 < order.length) return;
-		if (prep) progress.studied();
-		else progress.finishQuiz(opening.id, outcomes.filter(spotless).length, outcomes.length);
+		const last = n + 1 >= order.length;
+		if (attempt) {
+			progress.quizTry(opening.id, attempt, outcomes.filter(spotless).length, order.length);
+			if (last) attempt = undefined;
+		}
+		if (last && prep) progress.studied();
 	}
 
 	function takeBack() {
@@ -513,9 +594,9 @@
 
 	const hero = $derived.by((): Hero | undefined => {
 		const name = opening.name;
-		const { days, since = 0, next } = standing;
+		const { since = 0, next } = standing;
 		const now = Date.now();
-		const on = standing.on ?? now;
+		const opensAt = standing.opensAt ?? now;
 		const passedAt = record?.passedAt ?? now;
 
 		if (page === 'locked' && prep) {
@@ -554,7 +635,7 @@
 			if (passes >= QUIZ_PASSES) {
 				return {
 					kicker: `${name} · mastered`,
-					title: `Mastered. The quiz opens ${opensWhen(days, on)}.`,
+					title: `Mastered. The quiz opens ${opensWhen(opensAt, now)}.`,
 					sub: `The mastery stands until then. Passing the quiz when it opens makes it stand for ${next} days. Here is what you can do now.`,
 					pips: { passes, label: passLabel(passes) },
 					ladder: passes
@@ -562,7 +643,7 @@
 			}
 			return {
 				kicker: `${name} quiz · passed ${passes} of ${QUIZ_PASSES}`,
-				title: `The quiz opens ${opensWhen(days, on)}.`,
+				title: `The quiz opens ${opensWhen(opensAt, now)}.`,
 				sub:
 					passes + 1 === QUIZ_PASSES
 						? `You passed it ${ago(since, passedAt)}, and that pass is safe. The next one masters the ${name}. Here is what you can do now.`
@@ -608,6 +689,11 @@
 				bold: 'Line names are hidden',
 				text: 'until the results, and so is the list of what’s coming.'
 			};
+			const counts = {
+				mark: '!',
+				bold: 'Your first move starts the try.',
+				text: 'Leaving or starting again before the end counts as a try that wasn’t a pass.'
+			};
 			if (renewal) {
 				return {
 					kicker: `${name} quiz · renewal`,
@@ -621,6 +707,7 @@
 							bold: 'No hints.',
 							text: 'A wrong move shows the lesson move and counts as a miss.'
 						},
+						counts,
 						{
 							mark: '→',
 							bold: `After a pass the quiz closes for ${next} days.`,
@@ -653,11 +740,12 @@
 						bold: 'No hints.',
 						text: 'A wrong move shows the lesson move and counts as a miss. A try with a miss costs nothing, and you can go again right away.'
 					},
+					counts,
 					{
 						mark: '→',
-						bold: 'After a pass the quiz closes until a later day:',
-						text: `${
-							passes === 0 ? 'tomorrow, after a first pass' : `${count(next, 'day')} this time`
+						bold: 'After a pass the quiz closes for a while:',
+						text: `${waitWords(next)}${
+							passes === 0 ? ', after a first pass' : ' this time'
 						}. Coming back after a gap is what makes an opening stick.`
 					}
 				],
@@ -738,7 +826,7 @@
 			return {
 				kicker: `${name} quiz · pass ${passes} of ${QUIZ_PASSES}`,
 				title: `Passed. ${NumberWord(more)} more ${more === 1 ? 'masters' : 'master'} it.`,
-				sub: `All ${numberWord(total)} clean. The quiz is closed for ${count(gap, 'day')} and opens again ${onDay(days, on)}.`,
+				sub: `All ${numberWord(total)} clean. The quiz is closed for ${waitWords(gap)} and opens again ${onDay(opensAt, now)}.`,
 				ring,
 				pips: { passes, label: passLabel(passes) },
 				ladder: passes,
@@ -774,8 +862,8 @@
 			title: 'Mastery renewed',
 			sub:
 				last < gap
-					? `It now stands for ${gap} days, until ${shortDate(on)}. Last time it stood for ${last}.`
-					: `It stands for another ${gap} days, until ${shortDate(on)}.`,
+					? `It now stands for ${gap} days, until ${shortDate(opensAt)}. Last time it stood for ${last}.`
+					: `It stands for another ${gap} days, until ${shortDate(opensAt)}.`,
 			ring,
 			pips: { passes: QUIZ_PASSES, label: passLabel(passes) },
 			ladder: passes,
@@ -884,9 +972,44 @@
 				</button>
 				<a href={overview} class={ACTION_LINK}>Back to {opening.name}</a>
 			{:else if page === 'intro'}
-				<button type="button" class="{ACTION} {ACTION_SOLID}" onclick={start}>
-					Start the quiz
-				</button>
+				{#if stopped || engine === 'down'}
+					<div
+						role="status"
+						class="flex flex-col gap-1.5 rounded-2xl border border-amber bg-amber-wash px-4 py-3 text-[15px] leading-[1.45]"
+					>
+						{#if stopped === 'canceled'}
+							<p>
+								<b>The chess engine stopped during your try,</b> so it doesn’t count as a try. The scenarios
+								you finished still count for their lines.
+							</p>
+						{:else if stopped === 'missed'}
+							<p>
+								<b>The chess engine stopped during your try.</b> The try already had a miss, so it counts
+								as a try that wasn’t a pass.
+							</p>
+						{/if}
+						{#if engine === 'down'}
+							<p>
+								<b>The quiz can’t start right now.</b> It needs the chess engine to check moves, and the
+								engine isn’t working. Check your connection and try again. Quiz prep works without it.
+							</p>
+						{/if}
+					</div>
+				{/if}
+				{#if engine === 'down'}
+					<button type="button" class="{ACTION} {ACTION_SOLID}" onclick={checkEngine}>
+						Try again
+					</button>
+				{:else}
+					<button
+						type="button"
+						class={[ACTION, ACTION_SOLID, engine === 'loading' && 'opacity-60']}
+						disabled={engine === 'loading'}
+						onclick={start}
+					>
+						{engine === 'loading' ? 'Getting the quiz ready…' : 'Start the quiz'}
+					</button>
+				{/if}
 				<a href={prepHref} class="{ACTION} {ACTION_PREP_OUTLINE}">
 					Warm up with quiz prep first · not scored
 				</a>

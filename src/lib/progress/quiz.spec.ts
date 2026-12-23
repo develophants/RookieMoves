@@ -1,25 +1,26 @@
 import { describe, expect, it } from 'vitest';
 import {
 	ago,
+	clock,
 	drilled,
-	inDays,
 	onDay,
 	opensWhen,
 	passesOf,
 	pickScenarios,
 	QUIZ_MAX,
 	quizGap,
-	quizOpensIn,
-	quizOpensOn,
+	quizOpen,
+	quizOpensAt,
 	quizStanding,
 	quizStatus,
 	recordQuiz,
 	shortDate,
 	standsFor,
+	waitWords,
 	type QuizLine,
 	type QuizRecord
 } from './quiz.ts';
-import { daysBetween, emptyLine, recordRun, type LineProgress } from './scoring.ts';
+import { emptyLine, recordRun, type LineProgress } from './scoring.ts';
 
 const DAY = 24 * 60 * 60 * 1000;
 /** Midday, local time, so that a day either side is a different calendar day. */
@@ -122,30 +123,44 @@ describe('the quiz over days', () => {
 		expect(quizStatus(lines, missed, NOW + DAY)).toBe('ready');
 	});
 
-	it('closes for a day after the first pass and three after the second', () => {
+	it('closes for 24 hours after the first pass and three days after the second', () => {
 		expect(quizStatus(lines, first, NOW)).toBe('waiting');
-		expect(quizOpensIn(first, NOW)).toBe(1);
+		expect(quizOpensAt(first)).toBe(NOW + DAY);
+		expect(quizStatus(lines, first, NOW + DAY - 60_000)).toBe('waiting');
 		expect(quizStatus(lines, first, NOW + DAY)).toBe('ready');
 
-		expect(quizOpensIn(second, NOW + DAY)).toBe(3);
-		expect(quizStatus(lines, second, NOW + 3 * DAY)).toBe('waiting');
-		expect(quizOpensIn(second, NOW + 3 * DAY)).toBe(1);
+		expect(quizOpensAt(second)).toBe(NOW + 4 * DAY);
+		expect(quizStatus(lines, second, NOW + 4 * DAY - 60_000)).toBe('waiting');
 		expect(quizStatus(lines, second, NOW + 4 * DAY)).toBe('ready');
 	});
 
-	it('goes by the calendar day, not by 24 hours', () => {
+	it('counts the wait in hours from the pass, not by the calendar', () => {
 		const lateEvening = new Date(2026, 11, 19, 23, 30).getTime();
-		const afterMidnight = new Date(2026, 11, 20, 0, 30).getTime();
+		const nextMorning = new Date(2026, 11, 20, 8, 0).getTime();
 		const record = pass(undefined, lateEvening);
-		expect(quizOpensIn(record, lateEvening + 60_000)).toBe(1);
-		expect(quizOpensIn(record, afterMidnight)).toBe(0);
+		expect(quizOpen(record, nextMorning)).toBe(false);
+		expect(passesOf(pass(record, nextMorning))).toBe(1);
+		expect(quizOpen(record, lateEvening + DAY)).toBe(true);
+		expect(passesOf(pass(record, lateEvening + DAY))).toBe(2);
+	});
+
+	it('keeps the calendar rule for a try saved before waits were counted in hours', () => {
+		const lateEvening = new Date(2026, 11, 19, 23, 30).getTime();
+		const nextMorning = new Date(2026, 11, 20, 8, 0).getTime();
+		const record = pass(undefined, lateEvening);
+		expect(passesOf(recordQuiz(record, 2, 2, nextMorning, false))).toBe(2);
+		expect(passesOf(recordQuiz(record, 2, 2, lateEvening + 60_000, false))).toBe(1);
+	});
+
+	it('never counts a try with no scenarios as a pass', () => {
+		expect(passesOf(recordQuiz(undefined, 0, 0, NOW))).toBe(0);
 	});
 
 	it('masters the opening on the third pass, for a week', () => {
 		expect(passesOf(third)).toBe(3);
 		expect(quizStatus(lines, third, NOW + 4 * DAY)).toBe('mastered');
-		expect(quizOpensIn(third, NOW + 4 * DAY)).toBe(7);
-		expect(quizStatus(lines, third, NOW + 10 * DAY)).toBe('mastered');
+		expect(quizOpensAt(third)).toBe(NOW + 11 * DAY);
+		expect(quizStatus(lines, third, NOW + 11 * DAY - 60_000)).toBe('mastered');
 		// Then it has to be renewed, however long ago that was.
 		expect(quizStatus(lines, third, NOW + 11 * DAY)).toBe('retake');
 		expect(quizStatus(lines, third, NOW + 400 * DAY)).toBe('retake');
@@ -157,7 +172,7 @@ describe('the quiz over days', () => {
 		let record = third;
 		let at = NOW + 4 * DAY;
 		for (const gap of [7, 14, 30, 60, 90, 90]) {
-			expect(quizStatus(lines, record, at + (gap - 1) * DAY)).toBe('mastered');
+			expect(quizStatus(lines, record, at + gap * DAY - 60_000)).toBe('mastered');
 			at += gap * DAY;
 			expect(quizStatus(lines, record, at)).toBe('retake');
 			record = pass(record, at);
@@ -166,7 +181,7 @@ describe('the quiz over days', () => {
 	});
 
 	it('does not count a pass while the quiz is closed', () => {
-		const early = pass(first, NOW + 60_000);
+		const early = pass(first, NOW + DAY - 60_000);
 		expect(passesOf(early)).toBe(1);
 		expect(early.passedAt).toBe(NOW);
 	});
@@ -185,21 +200,21 @@ describe('the quiz over days', () => {
 		expect(third.passDates).toEqual([NOW, NOW + DAY, NOW + 4 * DAY]);
 		// A quiz with a miss, or a pass while the quiz is closed, adds none.
 		expect(recordQuiz(third, 1, 2, NOW + 5 * DAY).passDates).toEqual(third.passDates);
-		expect(pass(first, NOW + 60_000).passDates).toEqual([NOW]);
+		expect(pass(first, NOW + DAY - 60_000).passDates).toEqual([NOW]);
 	});
 
-	it('knows the day the quiz opens again', () => {
-		expect(quizOpensOn(undefined)).toBeUndefined();
-		expect(daysBetween(NOW, quizOpensOn(first)!)).toBe(1);
-		expect(daysBetween(NOW + 4 * DAY, quizOpensOn(third)!)).toBe(7);
+	it('knows when the quiz opens again', () => {
+		expect(quizOpensAt(undefined)).toBeUndefined();
+		expect(quizOpen(undefined, NOW)).toBe(true);
+		expect(quizOpensAt(first)).toBe(NOW + DAY);
+		expect(quizOpensAt(third)).toBe(NOW + 11 * DAY);
 	});
 
 	it('sums up where the quiz stands', () => {
 		expect(quizStanding(lines, undefined, NOW)).toEqual({
 			status: 'ready',
 			passes: 0,
-			days: 0,
-			on: undefined,
+			opensAt: undefined,
 			since: undefined,
 			next: 1
 		});
@@ -207,8 +222,7 @@ describe('the quiz over days', () => {
 		expect(quizStanding(lines, third, NOW + 6 * DAY)).toEqual({
 			status: 'mastered',
 			passes: 3,
-			days: 5,
-			on: quizOpensOn(third),
+			opensAt: NOW + 11 * DAY,
 			since: 2,
 			next: 14
 		});
@@ -217,27 +231,37 @@ describe('the quiz over days', () => {
 
 describe('saying when', () => {
 	const on = (days: number) => NOW + days * DAY;
+	const HOUR = 60 * 60 * 1000;
 
-	it('says tomorrow or counts the days', () => {
-		expect(inDays(1)).toBe('tomorrow');
-		expect(inDays(3)).toBe('in 3 days');
+	it('tells the time on a clock', () => {
+		expect(clock(NOW)).toBe('12:00 PM');
+		expect(clock(new Date(2026, 11, 19, 0, 5).getTime())).toBe('12:05 AM');
+		expect(clock(new Date(2026, 11, 19, 20, 5).getTime())).toBe('8:05 PM');
 	});
 
-	it('counts a wait in days up to a week, and gives a date past that', () => {
-		expect(opensWhen(1, on(1))).toBe('tomorrow');
-		expect(opensWhen(7, on(7))).toBe('in 7 days');
-		expect(opensWhen(8, on(8))).toBe('on Dec 27');
+	it('gives the first wait in hours and the rest in days', () => {
+		expect(waitWords(1)).toBe('24 hours');
+		expect(waitWords(3)).toBe('3 days');
+	});
 
-		expect(standsFor(1, on(1))).toBe('for 1 more day');
-		expect(standsFor(7, on(7))).toBe('for 7 more days');
-		expect(standsFor(14, on(14))).toBe('until Jan 2');
+	it('gives the time today and tomorrow, counts days up to a week, and gives a date past that', () => {
+		expect(opensWhen(NOW + 2 * HOUR, NOW)).toBe('today at 2:00 PM');
+		expect(opensWhen(on(1), NOW)).toBe('tomorrow at 12:00 PM');
+		expect(opensWhen(on(3), NOW)).toBe('in 3 days');
+		expect(opensWhen(on(7), NOW)).toBe('in 7 days');
+		expect(opensWhen(on(8), NOW)).toBe('on Dec 27');
+
+		expect(standsFor(NOW + 2 * HOUR, NOW)).toBe('until 2:00 PM today');
+		expect(standsFor(on(1), NOW)).toBe('until tomorrow at 12:00 PM');
+		expect(standsFor(on(5), NOW)).toBe('for 5 more days');
+		expect(standsFor(on(14), NOW)).toBe('until Jan 2');
 	});
 
 	it('names a day that is near', () => {
-		expect(onDay(1, on(1))).toBe('tomorrow');
-		expect(onDay(3, on(3))).toBe('on Tuesday');
-		expect(onDay(7, on(7))).toBe('next Saturday');
-		expect(onDay(30, on(30))).toBe('on Jan 18');
+		expect(onDay(on(1), NOW)).toBe('tomorrow at 12:00 PM');
+		expect(onDay(on(3), NOW)).toBe('on Tuesday');
+		expect(onDay(on(7), NOW)).toBe('next Saturday');
+		expect(onDay(on(30), NOW)).toBe('on Jan 18');
 	});
 
 	it('says how long ago a day was', () => {

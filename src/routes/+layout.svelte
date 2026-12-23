@@ -27,6 +27,9 @@
 	<title>Rookie Moves</title>
 </svelte:head>
 
+<!-- What could not be saved while offline is sent as soon as the connection is back. -->
+<svelte:window ononline={() => void progress.send()} />
+
 <div class="flex min-h-screen flex-col">
 	<header class="relative z-10 border-b border-line bg-paper">
 		<nav

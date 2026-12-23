@@ -40,7 +40,21 @@ export type ProgressEvent = Base &
 		| { kind: 'run'; opening: string; line: string; level: Level; results: MoveResult[] }
 		/** A finished quiz prep session: a day of practice that changes no score. */
 		| { kind: 'study' }
-		| { kind: 'quiz'; opening: string; clean: number; total: number }
+		/**
+		 * Where a quiz try stands. A try is saved at its first move, as not passed,
+		 * and again after each scenario, and its latest record is the one that
+		 * counts, so a try left partway counts as not passed. `voided` cancels a
+		 * try the engine failed during. Tries saved before `attempt` was kept are
+		 * one record each.
+		 */
+		| {
+				kind: 'quiz';
+				opening: string;
+				clean: number;
+				total: number;
+				attempt?: string;
+				voided?: true;
+		  }
 		/**
 		 * Progress the prototype kept in the browser before sign-in existed. It has
 		 * no history, so it is carried over as it was.
@@ -101,7 +115,19 @@ function mergeQuiz(a: QuizRecord | undefined, b: QuizRecord): QuizRecord {
 export function fold(events: readonly ProgressEvent[]): Progress {
 	const out = emptyProgress();
 	const days = new Set<string>();
-	for (const e of [...events].sort(byTime)) {
+	const sorted = [...events].sort(byTime);
+	/**
+	 * The record that stands for each quiz try, by its attempt id: a void, or
+	 * else the one with the most scenarios clean. A try's clean count only
+	 * grows, so this is its furthest point, whatever the clock said.
+	 */
+	const latest = new Map<string, ProgressEvent & { kind: 'quiz' }>();
+	for (const e of sorted) {
+		if (e.kind !== 'quiz' || !e.attempt) continue;
+		const held = latest.get(e.attempt);
+		if (!held || (!held.voided && (e.voided || e.clean >= held.clean))) latest.set(e.attempt, e);
+	}
+	for (const e of sorted) {
 		switch (e.kind) {
 			case 'learned': {
 				const k = lineKey(e.opening, e.line);
@@ -117,9 +143,20 @@ export function fold(events: readonly ProgressEvent[]): Progress {
 			case 'study':
 				days.add(dayKey(e.at));
 				break;
-			case 'quiz':
-				out.quizzes[e.opening] = recordQuiz(out.quizzes[e.opening], e.clean, e.total, e.at);
+			case 'quiz': {
+				if (e.attempt && latest.get(e.attempt) !== e) break;
+				if (e.voided) break;
+				// A try saved with an attempt id was made under waits counted in hours.
+				const byHours = e.attempt !== undefined;
+				out.quizzes[e.opening] = recordQuiz(
+					out.quizzes[e.opening],
+					e.clean,
+					e.total,
+					e.at,
+					byHours
+				);
 				break;
+			}
 			case 'import': {
 				for (const [k, line] of Object.entries(e.progress.lines)) {
 					out.lines[k] = mergeLine(out.lines[k], line);
@@ -260,10 +297,26 @@ export function readEvent(v: unknown, now: number): ProgressEvent | null {
 		}
 		case 'study':
 			return { ...base, kind: 'study' };
-		case 'quiz':
+		case 'quiz': {
 			if (!isSlug(v.opening) || !isCount(v.total, 100) || !isCount(v.clean, 100)) return null;
 			if (v.clean > v.total) return null;
-			return { ...base, kind: 'quiz', opening: v.opening, clean: v.clean, total: v.total };
+			const quiz: Extract<ProgressEvent, { kind: 'quiz' }> = {
+				...base,
+				kind: 'quiz',
+				opening: v.opening,
+				clean: v.clean,
+				total: v.total
+			};
+			if (v.attempt !== undefined) {
+				if (typeof v.attempt !== 'string' || !ID.test(v.attempt)) return null;
+				quiz.attempt = v.attempt;
+			}
+			if (v.voided !== undefined) {
+				if (v.voided !== true) return null;
+				quiz.voided = true;
+			}
+			return quiz;
+		}
 		case 'import': {
 			const progress = readProgress(v.progress, now);
 			return progress && { ...base, kind: 'import', progress };

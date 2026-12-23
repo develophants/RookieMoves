@@ -44,8 +44,8 @@
 	}
 
 	const card = $derived.by((): Card => {
-		const { status, passes, days, since = 0, next } = standing;
-		const on = standing.on ?? now;
+		const { status, passes, since = 0, next } = standing;
+		const opensAt = standing.opensAt ?? now;
 		const name = `the ${opening.name}`;
 		switch (status) {
 			case 'locked':
@@ -80,7 +80,7 @@
 				};
 			case 'waiting':
 				return {
-					title: `Passed ${passes} of ${QUIZ_PASSES} · opens ${opensWhen(days, on)}`,
+					title: `Passed ${passes} of ${QUIZ_PASSES} · opens ${opensWhen(opensAt, now)}`,
 					icon: 'check',
 					label:
 						passes + 1 === QUIZ_PASSES
@@ -88,13 +88,13 @@
 							: `Passed ${ago(since, record?.passedAt ?? now)}`,
 					text:
 						passes + 1 === QUIZ_PASSES
-							? `The next try opens ${onDay(days, on)}. Pass that one and ${name} is mastered.`
+							? `The next try opens ${onDay(opensAt, now)}. Pass that one and ${name} is mastered.`
 							: 'That pass is safe. A night’s sleep before the next try is the part that makes it stick.'
 				};
 			case 'mastered': {
-				const again = `The quiz opens again ${onDay(days, on)}, and passing it then makes the mastery stand for ${next} days.`;
+				const again = `The quiz opens again ${onDay(opensAt, now)}, and passing it then makes the mastery stand for ${next} days.`;
 				return {
-					title: `Mastered · stands ${standsFor(days, on)}`,
+					title: `Mastered · stands ${standsFor(opensAt, now)}`,
 					icon: 'rook',
 					label:
 						passes === QUIZ_PASSES

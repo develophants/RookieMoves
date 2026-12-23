@@ -29,7 +29,7 @@ export const LEVEL_CAP: Record<Level, number> = { easy: 40, medium: 70, hard: 10
  */
 export const INTERVAL_DAYS = [1, 3, 7, 14, 30, 60, 90];
 
-const DAY = 24 * 60 * 60 * 1000;
+export const DAY = 24 * 60 * 60 * 1000;
 
 /** Whole calendar days from one time to another: 1 from late evening to the next morning. */
 export function daysBetween(from: number, to: number): number {

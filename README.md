@@ -56,13 +56,13 @@ flowchart LR
     MA -->|renew when it opens again| Q
 ```
 
-| Step          | What you do                                                                                                                                                                                    |
-| ------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Learn**     | Walk through a line one move at a time. On your moves you get the idea and find the move, then read why it works. Now and then a quick check asks you to tap the square a piece is aiming at.  |
-| **Drill**     | Play the line yourself. **Easy** shows the idea, **Medium** gives it when you ask, and **Hard** gives no help. All three are open from the start, and their best scores are 40, 70 and 100.    |
-| **Quiz**      | Opens once you have learned every line of an opening. The opponent picks lines at random, doesn't say which, and gives no hints.                                                               |
-| **Quiz prep** | A practice quiz on the lines you have drilled so far, open from your first drill: two hints for each move if you want them, wrong moves are taken back, and nothing is scored.                 |
-| **Mastery**   | Pass the quiz three times, on different days, to master the opening. After each pass the quiz closes for longer (1, 3, 7, 14, 30, 60, then 90 days), and a mastered opening has to be renewed. |
+| Step          | What you do                                                                                                                                                                                                                                                                                  |
+| ------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Learn**     | Walk through a line one move at a time. On your moves you get the idea and find the move, then read why it works. Now and then a quick check asks you to tap the square a piece is aiming at.                                                                                                |
+| **Drill**     | Play the line yourself. **Easy** shows the idea, **Medium** gives it when you ask, and **Hard** gives no help. All three are open from the start, and their best scores are 40, 70 and 100.                                                                                                  |
+| **Quiz**      | Opens once you have learned every line of an opening. The opponent picks lines at random, doesn't say which, and gives no hints.                                                                                                                                                             |
+| **Quiz prep** | A practice quiz on the lines you have drilled so far, open from your first drill: two hints for each move if you want them, wrong moves are taken back, and nothing is scored.                                                                                                               |
+| **Mastery**   | Pass the quiz three times, on different days, to master the opening. After each pass the quiz closes for longer (24 hours, then 3, 7, 14, 30, 60 and 90 days), and a mastered opening has to be renewed. Once you play your first move, leaving the quiz counts as a try that wasn't a pass. |
 
 A line with a clean run on Hard scores 100 and is called **solid**. Each line comes back for a refresh after a while, and the wait grows with every clean run, because what you recall again after a gap is what lasts.
 
