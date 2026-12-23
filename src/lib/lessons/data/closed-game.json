@@ -72,12 +72,12 @@
 				},
 				{
 					"san": "Nbd7",
-					"why": "Bring out the other knight to back up the pinned one. This is the rule of this lesson: when a bishop pins from g5, the other knight comes to d7. It looks as if d5 is now hanging. It is not: that is the Elephant Trap.",
+					"why": "Bring out the other knight to back up the pinned one. This is the rule of this lesson against the Queen’s Gambit: when a bishop pins from g5, the other knight comes to d7. It looks as if d5 is now hanging. It is not: that is the Elephant Trap.",
 					"ask": {
 						"text": "Which pinned piece does the new knight back up?",
 						"squares": ["f6"]
 					},
-					"hint": "Your knight is pinned. Bring out your other knight to stand behind it.",
+					"hint": "Your knight is pinned. Bring out your other knight to guard it.",
 					"alternatives": [
 						{
 							"san": "Be7",
@@ -147,12 +147,12 @@
 				},
 				{
 					"san": "Nbd7",
-					"why": "Bring out the other knight to back up the pinned one. This is the rule of this lesson: when a bishop pins from g5, the other knight comes to d7. It looks as if d5 is now hanging. It is not: that is the Elephant Trap.",
+					"why": "Bring out the other knight to back up the pinned one. This is the rule of this lesson against the Queen’s Gambit: when a bishop pins from g5, the other knight comes to d7. It looks as if d5 is now hanging. It is not: that is the Elephant Trap.",
 					"ask": {
 						"text": "Which pinned piece does the new knight back up?",
 						"squares": ["f6"]
 					},
-					"hint": "Your knight is pinned. Bring out your other knight to stand behind it.",
+					"hint": "Your knight is pinned. Bring out your other knight to guard it.",
 					"alternatives": [
 						{
 							"san": "Be7",
@@ -166,7 +166,7 @@
 				},
 				{
 					"san": "exd5",
-					"why": "Take back with the pawn. Now the path of your bishop on c8 is open.",
+					"why": "Take back with the pawn, so you keep a pawn in the center. Only the pinned knight guards it now. That is the bait.",
 					"hint": "Take back with a pawn, so that you keep a pawn in the center."
 				},
 				{
@@ -198,7 +198,7 @@
 						{
 							"san": "Kxd8",
 							"title": "Too soon",
-							"text": "You have a knight for a queen. Give the check first: the bishop on d8 is not going anywhere."
+							"text": "Now you have a knight and a bishop for your queen. Give the check first and you win White’s queen too. The bishop on d8 can wait."
 						}
 					]
 				},
@@ -249,7 +249,7 @@
 						"text": "Which pinned piece does the new knight back up?",
 						"squares": ["f6"]
 					},
-					"hint": "Your knight is pinned. Bring out your other knight to stand behind it.",
+					"hint": "Your knight is pinned. Bring out your other knight to guard it.",
 					"alternatives": [
 						{
 							"san": "Be7",
@@ -389,7 +389,7 @@
 		{
 			"id": "knight-first",
 			"title": "The knight comes first",
-			"summary": "Another order, the same setup. If the pin comes after your bishop is out, castle first, and then the knight goes to d7 all the same.",
+			"summary": "Another order, the same setup. If White’s bishop comes to g5 after yours is out, there is no pin: castle first, and then the knight goes to d7 all the same.",
 			"from": 4,
 			"moves": [
 				{
@@ -431,7 +431,7 @@
 				{
 					"san": "Nbd7",
 					"why": "The knight goes to d7 as usual. This is the position of “The main line”, by another road.",
-					"hint": "Bring out your last knight, behind the one on the king’s side.",
+					"hint": "Bring out your last knight.",
 					"alternatives": [
 						{
 							"san": "h6",
@@ -482,7 +482,7 @@
 				},
 				{
 					"san": "Be7",
-					"why": "Break the pin.",
+					"why": "Break the pin. Not Nbd7 this time: that knight would block your bishop’s road to f5.",
 					"hint": "Put a piece between the pinning bishop and your queen."
 				},
 				{
@@ -672,7 +672,7 @@
 					"why": "This is the Colle System. It also comes from 2.Nf3 and 3.e3.",
 					"aside": {
 						"title": "Two other third moves",
-						"text": "3.c4 e6 4.Nc3 is the Queen’s Gambit, in the line “White plays e3 early”. 3.Bd3 stops your bishop from coming to f5: play c5 and Nc6, and bring the bishop out to g4 instead. If White plays f4 later, no white pawn can ever guard e4 again: put a knight there."
+						"text": "3.c4 e6 4.Nc3 is the Queen’s Gambit, in the line “White plays e3 early”. 3.Bd3 stops your bishop from coming to f5: play c5 and Nc6, and bring the bishop out to g4 instead. If White plays f4 later, no white pawn can easily guard e4 again: put a knight there."
 					}
 				},
 				{
@@ -692,13 +692,13 @@
 					"why": "White offers a trade of bishops.",
 					"aside": {
 						"title": "Other fourth moves",
-						"text": "After 4.c4 play e6, and after 5.Nc3 c6 you have a triangle of pawns. If White’s queen comes to b3, guard b7 with Qc8. Against 4.Nc3, 4.Be2 or 4.Nbd2, play e6."
+						"text": "After 4.c4 play e6, and after 5.Nc3 c6 you have a triangle of pawns. If White’s queen comes to b3, meet it with Qb6, which offers a trade of queens. Against 4.Nc3, 4.Be2 or 4.Nbd2, play e6."
 					}
 				},
 				{
 					"san": "Bg6",
 					"why": "Step back. If White takes, your h-pawn takes back and your rook gets an open file.",
-					"hint": "Do not trade. Step back on the same diagonal.",
+					"hint": "Do not trade. Step back one square on the same diagonal.",
 					"aside": {
 						"title": "Why not trade?",
 						"text": "4…Bxd3 5.Qxd3 is fine, but then the natural 5…e6 loses a pawn: 6.Qb5+ checks and attacks b7 at once. If you do trade, play c6 first."
@@ -798,7 +798,7 @@
 		{
 			"id": "two-knights",
 			"title": "Two knights and no c-pawn",
-			"summary": "When White blocks the c-pawn with a knight, nothing attacks d5. Get your bishop out first, then build a triangle of pawns.",
+			"summary": "When White blocks the c-pawn with a knight, no pawn can attack d5. Get your bishop out first, then build a triangle of pawns.",
 			"from": 2,
 			"moves": [
 				{
@@ -816,9 +816,9 @@
 				},
 				{
 					"san": "Bf5",
-					"why": "Bring your bishop out before e6 shuts it in. Nothing attacks d5, so you have time.",
+					"why": "Bring your bishop out before e6 shuts it in. No white pawn can attack d5, so you have time.",
 					"marks": [{ "square": "f5", "kind": "aim" }],
-					"hint": "Nothing attacks your center pawn. Bring your bishop from c8 out in front of your pawns.",
+					"hint": "White’s c-pawn is stuck behind the knight. Bring your bishop from c8 out in front of your pawns.",
 					"alternatives": [
 						{
 							"san": "c5",
@@ -922,6 +922,10 @@
 					"san": "Qg4",
 					"why": "Offer a [trade of queens](aim). If White takes, the attack is over and you are two pawns up. If not, your queen is safe on the king’s side.",
 					"arrows": [{ "from": "g4", "to": "f3", "kind": "aim" }],
+					"ask": {
+						"text": "Which white piece does your queen offer to trade with?",
+						"squares": ["f3"]
+					},
 					"hint": "Your queen is attacked. Move her to a square where she offers a trade.",
 					"mistakes": [
 						{
