@@ -441,11 +441,11 @@
 				},
 				{
 					"san": "Bxc3",
-					"why": "Take the knight with your bishop, not your knight. White has to take back, and your knight stays strong in the middle of the board.",
-					"hint": "Remove White’s pinned knight. Capture with the piece that keeps your other knight in the center.",
+					"why": "Take the knight with your bishop, not your knight. Most players take back, and your knight stays strong in the middle of the board.",
+					"hint": "Take White’s knight. Capture with the piece that keeps your other knight in the center.",
 					"aside": {
 						"title": "Why not the knight?",
-						"text": "8…Nxc3 9.bxc3 Bxc3 looks like it wins two more pawns. But White plays 10.Ba3, your king can no longer castle, and White’s attack is too strong. This is one of the oldest traps in chess."
+						"text": "8…Nxc3 9.bxc3 Bxc3 looks like it wins another pawn and the rook in the corner. But White plays 10.Ba3, your king can no longer castle, and White’s attack is too strong. This is one of the oldest traps in chess."
 					}
 				},
 				{
@@ -600,7 +600,7 @@
 					"alternatives": [
 						{
 							"san": "Be6",
-							"text": "6…Be6 is fine too: the bishop guards d5, so the knight cannot jump there."
+							"text": "6…Be6 is fine too: it challenges White’s bishop, and it is ready to take a knight that lands on d5."
 						},
 						{
 							"san": "Na5",
@@ -1805,7 +1805,7 @@
 					"san": "Bc5",
 					"why": "Now bring out your bishop. It [aims at f2](aim), next to White’s king.",
 					"arrows": [{ "from": "c5", "to": "f2", "kind": "aim" }],
-					"hint": "Now develop your other bishop to its best diagonal.",
+					"hint": "Now develop your kingside bishop to its best diagonal.",
 					"alternatives": [
 						{
 							"san": "Na5",
@@ -1837,7 +1837,7 @@
 				},
 				{
 					"san": "Be7",
-					"why": "Step back with the bishop. It stands between the knight and your queen, so [your knight](aim) is no longer pinned. If White jumps to d5 now, you take the knight and win a piece. Castle next.",
+					"why": "Step back with the bishop. It stands between the knight and your queen, so [your knight](aim) is no longer pinned. If White jumps to d5 now, you take the knight and come out well ahead. Castle next.",
 					"marks": [{ "square": "f6", "kind": "aim" }],
 					"hint": "Your knight is pinned to your queen. Put a piece in between.",
 					"aside": {
