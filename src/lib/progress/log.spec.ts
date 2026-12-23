@@ -8,7 +8,7 @@ import {
 	readProgress,
 	type ProgressEvent
 } from './log.ts';
-import { dayKey, emptyLine, recordRun, type Level, type MoveResult } from './scoring.ts';
+import { dayKey, emptyLine, rawScore, recordRun, type Level, type MoveResult } from './scoring.ts';
 import { recordQuiz } from './quiz.ts';
 
 const DAY = 24 * 60 * 60 * 1000;
@@ -93,19 +93,11 @@ describe('fold', () => {
 		expect(out.quizzes.o).toEqual(quiz);
 	});
 
-	it('keeps the newer record of a line when an import meets runs made elsewhere', () => {
+	it('keeps the latest result at each level when an import meets runs made elsewhere', () => {
 		const newer = recordRun(emptyLine(), 'medium', clean, T + DAY);
 		const older = { ...recordRun(emptyLine(), 'easy', clean, T - DAY), learned: true };
 		const events: ProgressEvent[] = [
-			{
-				id: id(),
-				at: T + DAY,
-				kind: 'run',
-				opening: 'o',
-				line: 'a',
-				level: 'medium',
-				results: clean
-			},
+			run(T + DAY, clean, 'medium'),
 			{
 				id: id(),
 				at: T + 2 * DAY,
@@ -113,7 +105,46 @@ describe('fold', () => {
 				progress: { lines: { 'o/a': older }, days: [], quizzes: {} }
 			}
 		];
-		expect(fold(events).lines['o/a']).toEqual({ ...newer, learned: true });
+		expect(fold(events).lines['o/a']).toEqual({
+			...newer,
+			levels: { easy: older.levels.easy, medium: newer.levels.medium },
+			learned: true
+		});
+	});
+
+	it('does not lose an imported Hard result to a later Easy run made elsewhere', () => {
+		const older = { ...recordRun(emptyLine(), 'hard', clean, T - DAY), learned: true };
+		const events: ProgressEvent[] = [
+			run(T + DAY, clean, 'easy'),
+			// The import is dated by when the old browser first loaded the new code.
+			{
+				id: id(),
+				at: T + 2 * DAY,
+				kind: 'import',
+				progress: { lines: { 'o/a': older }, days: [], quizzes: {} }
+			}
+		];
+		const line = fold(events).lines['o/a'];
+		expect(rawScore(line)).toBe(100);
+		expect(line.lastRun).toBe(T + DAY);
+	});
+
+	it('keeps imported quiz passes when a later try elsewhere missed', () => {
+		const passes = recordQuiz(recordQuiz(undefined, 6, 6, T - 3 * DAY), 6, 6, T - 2 * DAY);
+		const events: ProgressEvent[] = [
+			{ id: id(), at: T, kind: 'quiz', opening: 'o', clean: 5, total: 6 },
+			{
+				id: id(),
+				at: T + DAY,
+				kind: 'import',
+				progress: { lines: {}, days: [], quizzes: { o: passes } }
+			}
+		];
+		const quiz = fold(events).quizzes.o;
+		expect(quiz.passes).toBe(2);
+		expect(quiz.passDates).toEqual(passes.passDates);
+		// The latest try is still the one that missed.
+		expect([quiz.at, quiz.clean]).toEqual([T, 5]);
 	});
 });
 

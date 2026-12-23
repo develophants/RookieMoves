@@ -7,7 +7,7 @@ import {
 	type LineProgress,
 	type MoveResult
 } from './scoring.ts';
-import { recordQuiz, type QuizRecord } from './quiz.ts';
+import { passesOf, recordQuiz, type QuizRecord } from './quiz.ts';
 
 /**
  * Progress is a log of what the learner did. Scores, quiz passes, due dates and
@@ -68,11 +68,34 @@ function byTime(a: ProgressEvent, b: ProgressEvent): number {
 	return a.at - b.at || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0);
 }
 
-/** The newer of two records of one line, keeping "learned" from either. */
+/**
+ * Two records of one line, joined: the latest result at each level, "learned"
+ * from either, and the run streak of the one played last.
+ */
 function mergeLine(a: LineProgress | undefined, b: LineProgress): LineProgress {
 	if (!a) return b;
 	const newer = (b.lastRun ?? -1) > (a.lastRun ?? -1) ? b : a;
-	return { ...newer, learned: a.learned || b.learned };
+	const levels: LineProgress['levels'] = {};
+	for (const level of LEVELS) {
+		const x = a.levels[level];
+		const y = b.levels[level];
+		const latest = x && y ? (y.at > x.at ? y : x) : (x ?? y);
+		if (latest) levels[level] = latest;
+	}
+	return { ...newer, levels, learned: a.learned || b.learned };
+}
+
+/** Two records of one quiz, joined: the latest try, and the passes of the one with more. */
+function mergeQuiz(a: QuizRecord | undefined, b: QuizRecord): QuizRecord {
+	if (!a) return b;
+	const latest = b.at > a.at ? b : a;
+	const passed = passesOf(b) > passesOf(a) ? b : passesOf(a) > passesOf(b) ? a : latest;
+	return {
+		...latest,
+		passedAt: passed.passedAt,
+		passes: passed.passes,
+		passDates: passed.passDates
+	};
 }
 
 export function fold(events: readonly ProgressEvent[]): Progress {
@@ -103,8 +126,7 @@ export function fold(events: readonly ProgressEvent[]): Progress {
 				}
 				for (const day of e.progress.days) days.add(day);
 				for (const [opening, quiz] of Object.entries(e.progress.quizzes)) {
-					const current = out.quizzes[opening];
-					if (!current || quiz.at > current.at) out.quizzes[opening] = quiz;
+					out.quizzes[opening] = mergeQuiz(out.quizzes[opening], quiz);
 				}
 				break;
 			}
@@ -129,7 +151,8 @@ export function mergeEvents(
  */
 
 const ID = /^[A-Za-z0-9_-]{8,64}$/;
-const SLUG = /^[a-z0-9-]{1,64}$/;
+/** An opening or line id. Lesson ids are checked against it, so no line's progress is dropped. */
+export const SLUG = /^[a-z0-9-]{1,64}$/;
 /** No learner played before the project began, or will play far ahead of the server's clock. */
 const EARLIEST = Date.UTC(2026, 0, 1);
 const AHEAD = 24 * 60 * 60 * 1000;

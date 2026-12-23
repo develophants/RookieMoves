@@ -198,21 +198,22 @@ A claim in the text, such as "the queen takes on f7 and it is checkmate", has to
 
 ## Project layout
 
-| Path               | What it holds                                                                     |
-| ------------------ | --------------------------------------------------------------------------------- |
-| `src/lib/lessons`  | The lesson format, the lesson files and their validation                          |
-| `src/lib/progress` | Scoring, the quiz rules, the progress log and the progress store                  |
-| `src/lib/server`   | Sign-in, sessions, the database schema and the saved progress log                 |
-| `src/lib/board`    | The board component (chessground) and its theme                                   |
-| `src/lib/engine`   | The Stockfish web worker wrapper                                                  |
-| `src/lib/ui`       | Shared components, class strings and helpers for wording                          |
-| `src/routes`       | Home, and under `openings/` the catalog, the opening page, lessons, quiz and prep |
-| `drizzle`          | Database migrations, applied at build time                                        |
-| `scripts`          | The engine check, the explorer and build helpers                                  |
-| `e2e`              | The browser tests                                                                 |
-| `docs/plan.md`     | Product decisions and milestones                                                  |
-| `docs/design`      | Notes exchanged with the designer                                                 |
-| `docs/images`      | The screenshots in this README                                                    |
+| Path               | What it holds                                                                        |
+| ------------------ | ------------------------------------------------------------------------------------ |
+| `src/lib/lessons`  | The lesson format, the lesson files and their validation                             |
+| `src/lib/progress` | Scoring, the quiz rules, the progress log and the progress store                     |
+| `src/lib/server`   | Sign-in, sessions, the database schema and the saved progress log                    |
+| `src/lib/board`    | The board component (chessground) and its theme                                      |
+| `src/lib/engine`   | The Stockfish web worker wrapper                                                     |
+| `src/lib/ui`       | Shared components, class strings and helpers for wording                             |
+| `src/routes`       | Home, and under `openings/` the catalog, the opening page, lessons, quiz and prep    |
+| `src/lib/home`     | The landing page and the first-visit page that Home shows before anything is started |
+| `drizzle`          | Database migrations, applied at build time                                           |
+| `scripts`          | The engine check, the explorer and build helpers                                     |
+| `e2e`              | The browser tests                                                                    |
+| `docs/plan.md`     | Product decisions and milestones                                                     |
+| `docs/design`      | Notes exchanged with the designer                                                    |
+| `docs/images`      | The screenshots in this README                                                       |
 
 ## Contributing
 

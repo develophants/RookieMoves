@@ -31,7 +31,7 @@
 		type Level,
 		type MoveResult
 	} from '#lib/progress/scoring.ts';
-	import { QUIZ_MAX, QUIZ_PASSES } from '#lib/progress/quiz.ts';
+	import { passesOf, QUIZ_MAX, QUIZ_PASSES } from '#lib/progress/quiz.ts';
 	import { progress } from '#lib/progress/store.svelte.ts';
 	import Feedback from '#lib/ui/Feedback.svelte';
 	import RichText from '#lib/ui/RichText.svelte';
@@ -107,9 +107,13 @@
 	let tapped = $state<{ square: string; right: boolean } | undefined>();
 	/** Learn has just ended on the last line still to learn, which is what opens the quiz. */
 	let opened = $state(false);
-	/** Finishing Learn on this line would open the quiz. */
+	/**
+	 * Finishing Learn on this line would open the quiz for the first time. Once
+	 * it has a pass, a line added later reopens nothing: the quiz keeps its wait.
+	 */
 	const opensQuiz = $derived(
-		opening.lines.every((l) => progress.line(opening.id, l.id).learned !== (l.id === line.id))
+		passesOf(progress.quiz(opening.id)) === 0 &&
+			opening.lines.every((l) => progress.line(opening.id, l.id).learned !== (l.id === line.id))
 	);
 
 	// Drill mode: the learner's ply being asked, and how it is going.
@@ -351,10 +355,15 @@
 	function correct() {
 		results.push({ hints, missed });
 		phase = { kind: 'correct' };
+		// The run is saved with its last move, so leaving during the pause loses nothing.
+		const done = at + 2 >= plies.length ? finish() : undefined;
 		const id = ++token;
 		setTimeout(() => {
 			if (id !== token) return;
-			if (at + 2 >= plies.length) return finish();
+			if (done) {
+				phase = done;
+				return;
+			}
 			at += 2;
 			hints = 0;
 			missed = false;
@@ -368,11 +377,12 @@
 			Date.now()
 		);
 
-	function finish() {
+	/** Saves the run and gives the page that sums it up. */
+	function finish(): Phase {
 		const was = score(progress.line(opening.id, line.id), Date.now());
 		const openingWas = openingNow();
 		progress.finishRun(opening.id, line.id, level, results);
-		phase = {
+		return {
 			kind: 'done',
 			run: runScore(level, accuracyOf(results)),
 			right: results.filter((r) => !r.missed && r.hints < 2).length,

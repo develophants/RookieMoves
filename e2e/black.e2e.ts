@@ -10,12 +10,8 @@ const { lineIds, scenarios, tap, move, seed, waiting, playScenario, startOf } =
 test('Learn starts on White’s move and shows the board from Black’s side', async ({ page }) => {
 	test.setTimeout(90_000);
 
-	// Home says which side the learner plays, and the map's key follows it.
-	await page.goto('/');
-	await page
-		.getByRole('link', { name: /Open Game/ })
-		.filter({ hasText: 'You play Black' })
-		.click();
+	// The overview says which side the learner plays, and the map's key follows it.
+	await page.goto('/openings/open-game');
 	await expect(page.getByText(/^You play Black\./)).toBeVisible();
 	await expect(page.getByText(/^Nc6\s*your move$/)).toBeVisible();
 	await expect(page.getByText(/^2\. Nf3\s*opponent’s move$/)).toBeVisible();
@@ -158,7 +154,8 @@ test('the quiz asks for Black’s moves, and a clean try is a pass', async ({ pa
 	await expect(page.getByText('Clean', { exact: true })).toHaveCount(scenarios);
 
 	await page.goto('/');
-	await expect(page.getByText('Quiz passed 1 of 3 · opens tomorrow')).toBeVisible();
+	await expect(heading(page, 'Sign in to keep this pass')).toBeVisible();
+	await expect(page.getByText('Quiz passed 1 of 3 · not saved')).toBeVisible();
 });
 
 test('a miss in the quiz and the help in quiz prep read right for Black', async ({ page }) => {

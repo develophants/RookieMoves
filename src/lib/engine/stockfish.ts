@@ -28,19 +28,30 @@ let worker: Worker | undefined;
 let ready: Promise<void> | undefined;
 let queue: Promise<unknown> = Promise.resolve();
 
+/** Ends the engine, so the next analysis starts a fresh one. */
+function reset() {
+	worker?.terminate();
+	worker = undefined;
+	ready = undefined;
+}
+
 function start(): Promise<void> {
-	ready ??= new Promise<void>((resolve, reject) => {
-		worker = new Worker(ENGINE_URL);
-		const onMessage = (e: MessageEvent) => {
-			if (String(e.data).startsWith('uciok')) {
-				worker?.removeEventListener('message', onMessage);
-				resolve();
-			}
-		};
-		worker.addEventListener('message', onMessage);
-		worker.addEventListener('error', () => reject(new Error('The engine failed to load')));
-		worker.postMessage('uci');
-	});
+	if (!ready) {
+		ready = new Promise<void>((resolve, reject) => {
+			worker = new Worker(ENGINE_URL);
+			const onMessage = (e: MessageEvent) => {
+				if (String(e.data).startsWith('uciok')) {
+					worker?.removeEventListener('message', onMessage);
+					resolve();
+				}
+			};
+			worker.addEventListener('message', onMessage);
+			worker.addEventListener('error', () => reject(new Error('The engine failed to load')));
+			worker.postMessage('uci');
+		});
+		// A failed load is tried again next time, not kept for the rest of the visit.
+		ready.catch(reset);
+	}
 	return ready;
 }
 
@@ -50,7 +61,8 @@ function search(fen: string): Promise<Analysis> {
 		let score = 0;
 		const timer = setTimeout(() => {
 			w.removeEventListener('message', onMessage);
-			w.postMessage('stop');
+			// A stopped search still answers later, and the next search would take that answer for its own.
+			reset();
 			reject(new Error('The engine took too long'));
 		}, TIMEOUT_MS);
 		const onMessage = (e: MessageEvent) => {
@@ -58,7 +70,9 @@ function search(fen: string): Promise<Analysis> {
 			const found = /\bscore (cp|mate) (-?\d+)/.exec(line);
 			if (line.startsWith('info') && found) {
 				const n = Number(found[2]);
-				score = found[1] === 'cp' ? n : Math.sign(n) * (MATE - Math.abs(n));
+				// "mate 0": the side to move is already checkmated.
+				if (found[1] === 'cp') score = n;
+				else score = n === 0 ? -MATE : Math.sign(n) * (MATE - Math.abs(n));
 			} else if (line.startsWith('bestmove')) {
 				clearTimeout(timer);
 				w.removeEventListener('message', onMessage);
